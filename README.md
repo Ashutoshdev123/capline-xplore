@@ -9,8 +9,6 @@
 - **Start:** `yarn dev`
 - **Build:** `yarn build`
 
-## Upgrade to PRO Version
-
 ## Contact us
 
 Email: swteam@caplineservices.com
