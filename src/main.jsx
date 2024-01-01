@@ -13,6 +13,7 @@ import App from './app';
 // eslint-disable-next-line import/no-cycle
 import sagas from './redux/sagas';
 import reducers from './redux/reducers';
+import SuspenseLoader from './components/suspense-loder';
 
 // ----------------------------------------------------------------------
 
@@ -40,7 +41,7 @@ root.render(
   <Provider store={store}>
     <HelmetProvider>
       <Router history={history}>
-        <Suspense>
+        <Suspense fallback={SuspenseLoader()}>
           <App />
         </Suspense>
       </Router>
