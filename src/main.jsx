@@ -1,20 +1,51 @@
 import { Suspense } from 'react';
+import logger from 'redux-logger';
+import { Provider } from 'react-redux';
 import ReactDOM from 'react-dom/client';
-import { BrowserRouter } from 'react-router-dom';
+import createSagaMiddleware from 'redux-saga';
+import { createBrowserHistory } from 'history';
 import { HelmetProvider } from 'react-helmet-async';
+import { routerMiddleware } from 'connected-react-router';
+import { unstable_HistoryRouter as Router } from 'react-router-dom';
+import { compose, applyMiddleware, legacy_createStore as createStore } from 'redux';
 
 import App from './app';
+// eslint-disable-next-line import/no-cycle
+import sagas from './redux/sagas';
+import reducers from './redux/reducers';
 
 // ----------------------------------------------------------------------
+
+const history = createBrowserHistory();
+const sagaMiddleware = createSagaMiddleware({
+  onError: (err) => {
+    console.log(err);
+  },
+});
+
+const routeMiddleware = routerMiddleware(history);
+const middlewares = [sagaMiddleware, routeMiddleware];
+
+if (process.env.NODE_ENV === 'development') {
+  middlewares.push(logger);
+}
+
+const store = createStore(reducers(history), compose(applyMiddleware(...middlewares)));
+
+sagaMiddleware.run(sagas);
 
 const root = ReactDOM.createRoot(document.getElementById('root'));
 
 root.render(
-  <HelmetProvider>
-    <BrowserRouter>
-      <Suspense>
-        <App />
-      </Suspense>
-    </BrowserRouter>
-  </HelmetProvider>
+  <Provider store={store}>
+    <HelmetProvider>
+      <Router history={history}>
+        <Suspense>
+          <App />
+        </Suspense>
+      </Router>
+    </HelmetProvider>
+  </Provider>
 );
+
+export { store, history };
