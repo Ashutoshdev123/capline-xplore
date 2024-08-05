@@ -1,12 +1,12 @@
 import { combineReducers } from 'redux';
 import { connectRouter } from 'connected-react-router';
 
-import { userReducer } from './user/reducer';
 import { authReducer } from './auth/reducers';
+import { patientReducer } from './patient/reducer';
 
 export default (history) =>
   combineReducers({
     router: connectRouter(history),
     authReducer,
-    userReducer,
+    patientReducer,
   });

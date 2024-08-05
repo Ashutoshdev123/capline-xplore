@@ -1,10 +1,12 @@
 /* eslint-disable no-unused-vars */
 import { useState } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
 
 // import SearchIcon from '@mui/icons-material/Search';
 import { Box, Card, Grid, Button, Select, MenuItem, TextField, Container, Typography, InputLabel, CardContent, FormControl } from '@mui/material';
 
 import { OFFICE_NAMES } from 'src/constants';
+import { PATIENT_ACTIONS } from 'src/redux/patient/action';
 
 import PatientInfoCard from '../patient-info-card';
 
@@ -31,12 +33,23 @@ const MenuProps = {
 export default function AppView() {
   const [patientID, setPatientID] = useState('');
   const [officeName, setOfficeName] = useState('');
-  // const patientData = useSelector((state) => state.patient.data); // Assuming this is where the patient data is stored in your Redux store
-  const patientData = {} 
+  const dispatch = useDispatch();
+  const {patientData} = useSelector((reducer) => reducer.patientReducer);
+
+  console.log("### P:",patientData)
 
   const handleSearch = () => {
     // Implement your search logic here
     console.log('Searching for Patient ID:', patientID, 'Office:', officeName);
+    dispatch({
+      type: PATIENT_ACTIONS.GET_PATIENT_DATA,
+      payload: {
+        queryParams: {
+          patientID,
+          officeName,
+        },
+      },
+    });
   };
 
   const handleOfficeChange = (event) => {
@@ -86,11 +99,11 @@ export default function AppView() {
 
               <Grid item xs={12} sm={4} sx={{display: 'flex', justifyContent: 'center',alignItems : 'center'}}>
                 <Button
+                  disabled={!patientID || !officeName}
                   fullWidth
                   variant="contained"
                   // startIcon={<SearchIcon />}
                   onClick={handleSearch}
-                  
                 >
                   Search
                 </Button>
