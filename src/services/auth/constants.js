@@ -1,3 +1,3 @@
 export const AUTH_API_ROUTES = {
-  LOGIN: '/admin/auth/login',
+  LOGIN: '/patient-details/login',
 };

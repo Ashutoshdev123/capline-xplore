@@ -1,4 +1,9 @@
+/* eslint-disable no-unused-vars */
+/* eslint-disable import/no-extraneous-dependencies */
+import * as Yup from 'yup';
 import { useState } from 'react';
+import { useDispatch } from 'react-redux';
+import { Form, useFormik, FormikProvider } from 'formik';
 
 import { LoadingButton } from '@mui/lab';
 import { alpha, useTheme } from '@mui/material/styles';
@@ -11,6 +16,8 @@ import { bgGradient } from 'src/theme/css';
 import Logo from 'src/components/logo';
 import Iconify from 'src/components/iconify';
 
+import { AUTH_ACTIONS } from '../../redux/auth/actions';
+
 // ----------------------------------------------------------------------
 
 export default function LoginView() {
@@ -18,11 +25,37 @@ export default function LoginView() {
 
   const router = useRouter();
 
+  const dispatch = useDispatch();
+
   const [showPassword, setShowPassword] = useState(false);
 
-  const handleClick = () => {
-    router.push('/dashboard');
-  };
+  const LoginSchema = Yup.object().shape({
+    email: Yup.string().email('Invalid email address').required('Email is required'),
+    password: Yup.string()
+      .min(4, 'Password must be at least 4 characters')
+      .required('Password is required'),
+  });
+
+  const formik = useFormik({
+    initialValues: {
+      emailId: '',
+      password: '',
+    },
+    validationSchema: LoginSchema,
+    onSubmit: (values, action) => {
+      dispatch({
+        type: AUTH_ACTIONS.LOGIN,
+        payload: {
+          body: {
+            emailId: values.email,
+            password: values.password,
+          },
+        },
+      });
+    },
+  });
+
+  const { errors, touched, isSubmitting, handleSubmit, getFieldProps } = formik;
 
   return (
     <Box
@@ -58,34 +91,50 @@ export default function LoginView() {
           </Typography>
 
           <Stack spacing={3} my={2}>
-            <TextField name="email" label="Email address" />
+            <FormikProvider value={formik}>
+              <Form autoComplete="off" noValidate onSubmit={handleSubmit}>
+                <Stack spacing={3} my={2}>
+                  <TextField
+                    autoComplete="username"
+                    type="email"
+                    label="Email address"
+                    {...getFieldProps('email')}
+                    error={Boolean(touched.email && errors.email)}
+                    helperText={touched.email && errors.email}
+                  />
 
-            <TextField
-              name="password"
-              label="Password"
-              type={showPassword ? 'text' : 'password'}
-              InputProps={{
-                endAdornment: (
-                  <InputAdornment position="end">
-                    <IconButton onClick={() => setShowPassword(!showPassword)} edge="end">
-                      <Iconify icon={showPassword ? 'eva:eye-fill' : 'eva:eye-off-fill'} />
-                    </IconButton>
-                  </InputAdornment>
-                ),
-              }}
-            />
+                  <TextField
+                    {...getFieldProps('password')}
+                    type={showPassword ? 'text' : 'password'}
+                    label="Password"
+                    {...getFieldProps('password')}
+                    InputProps={{
+                      endAdornment: (
+                        <InputAdornment position="end">
+                          <IconButton onClick={() => setShowPassword(!showPassword)} edge="end">
+                            <Iconify icon={showPassword ? 'eva:eye-fill' : 'eva:eye-off-fill'} />
+                          </IconButton>
+                        </InputAdornment>
+                      ),
+                    }}
+                    error={Boolean(touched.password && errors.password)}
+                    helperText={touched.password && errors.password}
+                  />
+                </Stack>
+
+                <LoadingButton
+                  fullWidth
+                  size="large"
+                  type="submit"
+                  variant="contained"
+                  color="inherit"
+                  // onClick={handleClick}
+                >
+                  Login
+                </LoadingButton>
+              </Form>
+            </FormikProvider>
           </Stack>
-
-          <LoadingButton
-            fullWidth
-            size="large"
-            type="submit"
-            variant="contained"
-            color="inherit"
-            onClick={handleClick}
-          >
-            Login
-          </LoadingButton>
         </Card>
       </Stack>
     </Box>
