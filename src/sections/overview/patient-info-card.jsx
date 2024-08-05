@@ -19,7 +19,7 @@ const PatientInfoCard = ({ patientData }) => {
   const a = 10;
 
   return (
-    <Card sx={{ maxWidth: 600, margin: 'auto', mt: 4 }}>
+    <Card sx={{ width :'100%', margin: 'auto', mt: 4, border: '1px solid #E0E0E0' }}>
       <CardContent>
         <Typography variant="h5" component="div" gutterBottom>
           Patient Information
