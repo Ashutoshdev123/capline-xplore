@@ -5,18 +5,7 @@ const authInitialState = {
     accessToken: null,
     refreshToken: null,
   },
-  user: {
-    id: null,
-    uuid: null,
-    adminLoginId: null,
-    name: null,
-    email: null,
-    profilePicture: null,
-    mobileNumber: null,
-    status: null,
-    createdAt: null,
-    updatedAt: null,
-  },
+  user: {},
   isAuthenticated: false,
   loading: false,
 };
@@ -27,6 +16,6 @@ export function authReducer(state = authInitialState, action) {
     case AUTH_ACTIONS.SET_STATE:
       return { ...state, ...action.payload };
     default:
-      return authInitialState;
+      return state;
   }
 }

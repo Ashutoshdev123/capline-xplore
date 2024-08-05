@@ -54,7 +54,7 @@ export default function LoginView() {
             <Logo />
           </Box>
           <Typography variant="h4" my={2}>
-            Capline Services Admin
+            Patient Details Information
           </Typography>
 
           <Stack spacing={3} my={2}>
