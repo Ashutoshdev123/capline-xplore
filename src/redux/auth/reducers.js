@@ -5,7 +5,7 @@ const authInitialState = {
     accessToken: null,
     refreshToken: null,
   },
-  user: {},
+  userDetails: {},
   isAuthenticated: false,
   loading: false,
 };

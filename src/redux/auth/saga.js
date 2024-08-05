@@ -56,7 +56,7 @@ export function* CURRENT_USER() {
           accessToken: store.get('accessToken'),
           refreshToken: store.get('refreshToken'),
         },
-        user: { ...data },
+        userDetails: { ...data },
         isAuthenticated: true,
       },
     });
