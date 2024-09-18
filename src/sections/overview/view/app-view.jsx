@@ -4,12 +4,27 @@ import { useState, useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 
 // import SearchIcon from '@mui/icons-material/Search';
-import { Box, Card, Grid, Button, Select, MenuItem, TextField, Container, Typography, InputLabel, CardContent, FormControl, CircularProgress } from '@mui/material';
+import {
+  Box,
+  Card,
+  Grid,
+  Button,
+  Select,
+  MenuItem,
+  TextField,
+  Container,
+  Typography,
+  InputLabel,
+  CardContent,
+  FormControl,
+  CircularProgress,
+} from '@mui/material';
 
 import { OFFICE_NAMES } from 'src/constants';
 import { PATIENT_ACTIONS } from 'src/redux/patient/action';
 
 import PatientInfoCard from '../patient-info-card';
+import PatientInfoCardSkeleton from '../patient-info-skletion';
 
 // ----------------------------------------------------------------------
 
@@ -35,11 +50,11 @@ export default function AppView() {
   const [patientID, setPatientID] = useState('');
   const [officeName, setOfficeName] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  const [localPatientData,setLocalPatientData] = useState(null);
+  const [localPatientData, setLocalPatientData] = useState(null);
   const dispatch = useDispatch();
   const { patientData } = useSelector((reducer) => reducer.patientReducer);
 
-  console.log("### P:", patientData)
+  console.log('### P:', patientData);
 
   const handleSearch = () => {
     setIsLoading(true);
@@ -51,17 +66,17 @@ export default function AppView() {
           officeName,
         },
       },
-    })
+    });
   };
 
-  useEffect(()=>{
-    console.log("### isLoading: ",isLoading)
-  },[isLoading])
+  useEffect(() => {
+    console.log('### isLoading: ', isLoading);
+  }, [isLoading]);
 
-  useEffect(()=>{
+  useEffect(() => {
     setIsLoading(false);
-    setLocalPatientData(patientData)
-  },[patientData])
+    setLocalPatientData(patientData);
+  }, [patientData]);
 
   const handleOfficeChange = (event) => {
     setOfficeName(event.target.value);
@@ -73,14 +88,14 @@ export default function AppView() {
         Hi, Welcome back 👋
       </Typography>
 
-      <Card sx={{ width: "100%", margin: 'auto', p: 2 }}>
+      <Card sx={{ width: '100%', margin: 'auto', p: 2 }}>
         <CardContent>
           <Typography variant="h5" component="div" gutterBottom>
             Patient Details Search
           </Typography>
-          <Box component="form" noValidate autoComplete="off" >
+          <Box component="form" noValidate autoComplete="off">
             <Grid container spacing={2} alignItems="center">
-              <Grid item xs={12} sm={6} md={4} xl={4} >
+              <Grid item xs={12} sm={6} md={4} xl={4}>
                 <FormControl fullWidth>
                   <InputLabel>Office Name</InputLabel>
                   <Select
@@ -108,7 +123,12 @@ export default function AppView() {
                 />
               </Grid>
 
-              <Grid item xs={12} sm={4} sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
+              <Grid
+                item
+                xs={12}
+                sm={4}
+                sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center' }}
+              >
                 <Button
                   disabled={!patientID || !officeName || isLoading}
                   fullWidth
@@ -122,7 +142,7 @@ export default function AppView() {
           </Box>
           {isLoading ? (
             <Box sx={{ display: 'flex', justifyContent: 'center', mt: 2 }}>
-              <CircularProgress />
+              <PatientInfoCardSkeleton />
             </Box>
           ) : localPatientData && Object.keys(localPatientData).length > 0 ? (
             <PatientInfoCard patientData={localPatientData} />
