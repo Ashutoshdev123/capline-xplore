@@ -52,6 +52,15 @@ const PatientInfoCard = ({ patientData }) => {
       ],
     },
     {
+      title: 'Insurance Information',
+      items: [
+        { label: 'Subscriber Name', key: 'subscirberName' },
+        { label: 'Primary Member ID', key: 'primMemberID' },
+        { label: 'Secondary Member ID', key: 'secMemberID' },
+        { label: 'Insurance Name', key: 'insuranceName' },
+      ],
+    },
+    {
       title: 'Contact Information',
       items: [
         { label: 'Home Phone', key: 'homePhone' },
@@ -67,15 +76,6 @@ const PatientInfoCard = ({ patientData }) => {
         { label: 'City', key: 'city' },
         { label: 'State', key: 'state' },
         { label: 'ZIP', key: 'zip' },
-      ],
-    },
-    {
-      title: 'Insurance Information',
-      items: [
-        { label: 'Subscriber Name', key: 'subscirberName' },
-        { label: 'Primary Member ID', key: 'primMemberID' },
-        { label: 'Secondary Member ID', key: 'secMemberID' },
-        { label: 'Insurance Name', key: 'insuranceName' },
       ],
     },
   ];
