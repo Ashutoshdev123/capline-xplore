@@ -31,15 +31,50 @@ export function* LOGIN({ payload }) {
 
     history.push('/dashboard');
 
-    toast.success('Login successfull', {
+    toast.success('Login successful', {
       position: 'top-right',
-      autoClose: '5000',
+      autoClose: 5000,
       hideProgressBar: true,
       closeButton: true,
       closeOnClick: true,
       draggable: false,
       progress: undefined,
       theme: 'colored',
+    });
+  } else {
+    // Handle invalid credentials
+    const errorMessage = response.error?.message || 'Invalid Credentials';
+    if (response.error?.status === 404 && errorMessage === 'Invalid user credentials') {
+      toast.error('Invalid Credentials', {
+        position: 'top-right',
+        autoClose: 5000,
+        hideProgressBar: true,
+        closeButton: true,
+        closeOnClick: true,
+        draggable: false,
+        progress: undefined,
+        theme: 'colored',
+      });
+    } else {
+      // Handle other error cases if needed
+      toast.error(errorMessage, {
+        position: 'top-right',
+        autoClose: 5000,
+        hideProgressBar: true,
+        closeButton: true,
+        closeOnClick: true,
+        draggable: false,
+        progress: undefined,
+        theme: 'colored',
+      });
+    }
+
+    yield put({
+      type: AUTH_ACTIONS.SET_STATE,
+      payload: {
+        isAuthenticated: false,
+        error: errorMessage,
+      },
     });
   }
 }
@@ -86,16 +121,16 @@ export function* CURRENT_USER() {
       },
     });
     history.push('/');
-    toast.error('Unauthorised', {
-      position: 'top-right',
-      autoClose: '5000',
-      hideProgressBar: true,
-      closeButton: true,
-      closeOnClick: true,
-      draggable: false,
-      progress: undefined,
-      theme: 'colored',
-    });
+    // toast.error('Unauthorised', {
+    //   position: 'top-right',
+    //   autoClose: '5000',
+    //   hideProgressBar: true,
+    //   closeButton: true,
+    //   closeOnClick: true,
+    //   draggable: false,
+    //   progress: undefined,
+    //   theme: 'colored',
+    // });
   }
 }
 

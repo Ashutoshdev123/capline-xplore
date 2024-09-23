@@ -33,7 +33,6 @@ export default function Nav({ openNav, onCloseNav }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pathname]);
 
-
   const renderMenu = (
     <Stack component="nav" spacing={0.5} sx={{ px: 2 }}>
       {navConfig.map((item) => (
@@ -53,7 +52,7 @@ export default function Nav({ openNav, onCloseNav }) {
         },
       }}
     >
-      <Logo sx={{ mt: 3, ml: 4 }} />
+      <Logo disabledLink sx={{ mt: 3, ml: 4 }} />
 
       {/* {renderAccount} */}
 
@@ -131,7 +130,7 @@ function NavItem({ item }) {
         }),
       }}
     >
-      <Box component="span" sx={{ width: 24, height: 24, mr: 2,mt:2 }}>
+      <Box component="span" sx={{ width: 24, height: 24, mr: 2, mt: 2 }}>
         {item.icon}
       </Box>
 

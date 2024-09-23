@@ -61,8 +61,8 @@ export default function LoginView() {
     <Box
       sx={{
         ...bgGradient({
-          color: alpha(theme.palette.background.default, 0.9),
-          imgUrl: '/assets/background/overlay_4.jpg',
+          color: alpha(theme.palette.background.default, 0.1),
+          imgUrl: '/assets/background/background_1.jpg',
         }),
         height: 1,
       }}
@@ -87,7 +87,7 @@ export default function LoginView() {
             <Logo />
           </Box>
           <Typography variant="h4" my={2}>
-            Patient Details Information
+            Patient Details Dashboard
           </Typography>
 
           <Stack spacing={3} my={2}>
