@@ -61,7 +61,7 @@ export default function LoginView() {
     <Box
       sx={{
         ...bgGradient({
-          color: alpha(theme.palette.background.default, 0.1),
+          color: alpha(theme.palette.background.default, 0),
           imgUrl: '/assets/background/background_1.jpg',
         }),
         height: 1,

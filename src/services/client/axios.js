@@ -4,7 +4,7 @@ import { toast } from 'react-toastify';
 
 const axiosClient = axios.create({
   baseURL: import.meta.env.VITE_APP_BASE_URL,
-  timeout: 15000,
+  timeout: 50000,
   timeoutErrorMessage: 'Connection timed out',
 });
 
