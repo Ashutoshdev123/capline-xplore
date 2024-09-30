@@ -1,5 +1,3 @@
-/* eslint-disable unused-imports/no-unused-imports */
-/* eslint-disable no-unused-vars */
 /* eslint-disable react/prop-types */
 import React from 'react';
 
@@ -52,12 +50,24 @@ const PatientInfoCard = ({ patientData }) => {
       ],
     },
     {
-      title: 'Insurance Information',
+      title: 'Primary Insurance Information',
       items: [
         { label: 'Subscriber Name', key: 'subscirberName' },
         { label: 'Primary Member ID', key: 'primMemberID' },
+        { label: 'Insurance Name', key: 'primaryInsuranceName' },
+        { label: 'Employer', key: 'primaryEmployer' },
+        { label: 'Benefits Remaining', key: 'primaryBenefitsRemaining' },
+        { label: 'Remaining Deductible', key: 'primaryRemainingDeductible' },
+      ],
+    },
+    {
+      title: 'Secondary Insurance Information',
+      items: [
         { label: 'Secondary Member ID', key: 'secMemberID' },
-        { label: 'Insurance Name', key: 'insuranceName' },
+        { label: 'Insurance Name', key: 'secondaryInsuranceName' },
+        { label: 'Employer', key: 'secondaryEmployer' },
+        { label: 'Benefits Remaining', key: 'secondryBenefitsRemaining' },
+        { label: 'Remaining Deductible', key: 'secondryRemainingDeductible' },
       ],
     },
     {
@@ -84,7 +94,6 @@ const PatientInfoCard = ({ patientData }) => {
     <Card
       sx={{
         width: '100%',
-        // maxWidth: 800,
         margin: 'auto',
         mt: 2,
         borderRadius: 2,
