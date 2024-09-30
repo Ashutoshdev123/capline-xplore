@@ -1,7 +1,18 @@
 /* eslint-disable react/prop-types */
-import React from 'react';
+/* eslint-disable import/no-extraneous-dependencies */
+import React, { useState } from 'react';
 
-import { Box, Card, Grid, Divider, Typography, CardContent } from '@mui/material';
+import ContentCopyIcon from '@mui/icons-material/ContentCopy';
+import {
+  Box,
+  Card,
+  Grid,
+  Divider,
+  Tooltip,
+  Typography,
+  IconButton,
+  CardContent,
+} from '@mui/material';
 
 const SectionTitle = ({ title }) => (
   <Box
@@ -25,19 +36,35 @@ const SectionTitle = ({ title }) => (
   </Box>
 );
 
-const InfoItem = ({ label, value }) => (
-  <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
-    <Typography variant="body2" color="text.secondary" sx={{ mr: 1, flexBasis: '50%' }}>
-      {label}:
-    </Typography>
-    <Typography
-      variant="body2"
-      sx={{ fontWeight: 'medium', textAlign: 'right', flexBasis: '50%', wordBreak: 'break-word' }}
-    >
-      {value || '-'}
-    </Typography>
-  </Box>
-);
+const InfoItem = ({ label, value }) => {
+  const [copied, setCopied] = useState(false);
+
+  const handleCopy = () => {
+    navigator.clipboard.writeText(value).then(() => {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
+    });
+  };
+
+  return (
+    <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1, alignItems: 'center' }}>
+      <Typography variant="body2" color="text.secondary" sx={{ mr: 1, flexBasis: '40%' }}>
+        {label}:
+      </Typography>
+      <Typography
+        variant="body2"
+        sx={{ fontWeight: 'medium', flexBasis: '50%', wordBreak: 'break-word' }}
+      >
+        {value || '-'}
+      </Typography>
+      <Tooltip title={copied ? 'Copied!' : 'Copy'} placement="top">
+        <IconButton onClick={handleCopy} size="small" sx={{ flexBasis: '10%' }}>
+          <ContentCopyIcon fontSize="small" />
+        </IconButton>
+      </Tooltip>
+    </Box>
+  );
+};
 
 const PatientInfoCard = ({ patientData }) => {
   const infoSections = [
