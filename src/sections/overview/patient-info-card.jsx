@@ -72,6 +72,7 @@ const PatientInfoCard = ({ patientData }) => {
       items: [
         { label: 'Patient ID', key: 'patientID' },
         { label: 'Date of Birth', key: 'patientDOB' },
+        { label: 'Patient Age', key: 'patientAge' },
         { label: 'SSN', key: 'ssn' },
       ],
     },
