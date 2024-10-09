@@ -120,6 +120,7 @@ export default function AppView() {
                   variant="outlined"
                   value={patientID}
                   onChange={(e) => setPatientID(e.target.value)}
+                  onKeyUp={(e) => e.key === 'Enter' && handleSearch()}
                 />
               </Grid>
 
