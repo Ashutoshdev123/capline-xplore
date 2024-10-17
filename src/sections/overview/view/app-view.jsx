@@ -127,7 +127,7 @@ export default function AppView() {
               <Grid
                 item
                 xs={12}
-                sm={4}
+                sm={2}
                 sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center' }}
               >
                 <Button
@@ -135,6 +135,7 @@ export default function AppView() {
                   fullWidth
                   variant="contained"
                   onClick={handleSearch}
+                  size="large"
                 >
                   {isLoading ? <CircularProgress size={24} color="inherit" /> : 'Search'}
                 </Button>
