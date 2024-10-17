@@ -53,8 +53,9 @@ export default function AppView() {
   const [localPatientData, setLocalPatientData] = useState(null);
   const dispatch = useDispatch();
   const { patientData } = useSelector((reducer) => reducer.patientReducer);
+  const { userDetails } = useSelector((reducer) => reducer.authReducer);
 
-  console.log('### P:', patientData);
+  const displayNamme = userDetails?.name?.split(' ')[0];
 
   const handleSearch = () => {
     setIsLoading(true);
@@ -85,7 +86,7 @@ export default function AppView() {
   return (
     <Container maxWidth="xl">
       <Typography variant="h4" sx={{ mb: 5 }}>
-        Hi, Welcome back 👋
+        Hi, {displayNamme} 👋
       </Typography>
 
       <Card sx={{ width: '100%', margin: 'auto', p: 2 }}>
