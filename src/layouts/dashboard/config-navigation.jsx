@@ -12,6 +12,11 @@ const navConfig = [
     path: '/dashboard',
     icon: icon('ic_analytics'),
   },
+  {
+    title: 'Capline GPT',
+    path: '/capline-gpt',
+    icon: icon('ic_user'),
+  },
 ];
 
 export default navConfig;
