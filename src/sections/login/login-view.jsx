@@ -47,7 +47,7 @@ export default function LoginView() {
         type: AUTH_ACTIONS.LOGIN,
         payload: {
           body: {
-            emailId: values.email,
+            username: values.email,
             password: values.password,
           },
         },

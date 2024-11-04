@@ -1,0 +1,18 @@
+/* eslint-disable arrow-body-style */
+
+import axiosClient from '../client/axios';
+import { GPT_API_ROUTES } from './constants';
+
+export class GptAPIService {
+  constructor() {
+    this.client = axiosClient;
+  }
+
+  getConversationId = async () => {
+    return this.client.get(GPT_API_ROUTES.GET_CONVERSATION_ID);
+  };
+
+  getMessageByConversationId = async ({ body }) => {
+    return this.client.post(GPT_API_ROUTES.GET_CONVERSATION_ID, body);
+  };
+}

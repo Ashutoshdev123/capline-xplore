@@ -1,3 +1,4 @@
+/* eslint-disable unused-imports/no-unused-imports */
 import { useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 
@@ -54,6 +55,8 @@ export default function AccountPopover() {
   };
 
   const { userDetails } = useSelector((reducers) => reducers.authReducer);
+
+  console.log(userDetails);
 
   return (
     <>

@@ -24,6 +24,7 @@ import { OFFICE_NAMES } from 'src/constants';
 import { PATIENT_ACTIONS } from 'src/redux/patient/action';
 
 import PatientInfoCard from '../patient-info-card';
+import { getGreetingMessage } from '../../../utility';
 import PatientInfoCardSkeleton from '../patient-info-skletion';
 
 // ----------------------------------------------------------------------
@@ -54,8 +55,7 @@ export default function AppView() {
   const dispatch = useDispatch();
   const { patientData } = useSelector((reducer) => reducer.patientReducer);
   const { userDetails } = useSelector((reducer) => reducer.authReducer);
-
-  const displayNamme = userDetails?.name?.split(' ')[0];
+  const displayName = `${getGreetingMessage()}! ${userDetails?.name?.split(' ')[0]} `;
 
   const handleSearch = () => {
     setIsLoading(true);
@@ -63,7 +63,7 @@ export default function AppView() {
       type: PATIENT_ACTIONS.GET_PATIENT_DATA,
       payload: {
         queryParams: {
-          patientID,
+          patientId: patientID,
           officeName,
         },
       },
@@ -85,8 +85,11 @@ export default function AppView() {
 
   return (
     <Container maxWidth="xl">
-      <Typography variant="h4" sx={{ mb: 5 }}>
-        Hi, {displayNamme} 👋
+      <Typography
+        variant="h3"
+        sx={{ fontFamily: 'Tinos', fontWeight: 500, mb: 5, color: '#454F5B' }}
+      >
+        {displayName}
       </Typography>
 
       <Card sx={{ width: '100%', margin: 'auto', p: 2 }}>

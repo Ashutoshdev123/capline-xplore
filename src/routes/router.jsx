@@ -5,6 +5,8 @@ import DashboardLayout from 'src/layouts/dashboard';
 
 export const LoginPage = lazy(() => import('src/pages/login'));
 export const DashboardApp = lazy(() => import('src/pages/app'));
+export const ChatApp = lazy(() => import('src/pages/chat'));
+
 export const Page404 = lazy(() => import('src/pages/page-not-found'));
 
 // ----------------------------------------------------------------------
@@ -17,7 +19,10 @@ export default function Router() {
           <Outlet />
         </DashboardLayout>
       ),
-      children: [{ path: 'dashboard', element: <DashboardApp /> }],
+      children: [
+        { path: 'dashboard', element: <DashboardApp /> },
+        { path: 'capline-gpt', element: <ChatApp /> },
+      ],
     },
     {
       path: '/',
