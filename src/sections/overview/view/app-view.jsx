@@ -52,10 +52,18 @@ export default function AppView() {
   const [officeName, setOfficeName] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [localPatientData, setLocalPatientData] = useState(null);
+  const [localUserDetails, setLocalUserDetails] = useState(null);
   const dispatch = useDispatch();
   const { patientData } = useSelector((reducer) => reducer.patientReducer);
   const { userDetails } = useSelector((reducer) => reducer.authReducer);
-  const displayName = `${getGreetingMessage()}! ${userDetails?.name?.split(' ')[0]} `;
+  const firstName = localUserDetails?.name?.split(' ')[0];
+  const displayName = `${getGreetingMessage()}! ${firstName || ''} `;
+
+  useEffect(() => {
+    if (userDetails) {
+      setLocalUserDetails(userDetails);
+    }
+  }, [userDetails]);
 
   const handleSearch = () => {
     setIsLoading(true);
