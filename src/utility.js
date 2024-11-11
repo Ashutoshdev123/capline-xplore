@@ -56,5 +56,5 @@ export function getGreetingMessage() {
   if (currentHour >= 17 && currentHour < 21) {
     return '🌆 Good evening';
   }
-  return '🌌 Quiet evening ahead';
+  return '🌌 Happy late night ';
 }
