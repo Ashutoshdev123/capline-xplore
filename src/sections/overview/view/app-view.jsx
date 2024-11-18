@@ -10,6 +10,7 @@ import {
   Grid,
   Button,
   Select,
+  Divider,
   MenuItem,
   TextField,
   Container,
@@ -25,6 +26,7 @@ import { PATIENT_ACTIONS } from 'src/redux/patient/action';
 
 import PatientInfoCard from '../patient-info-card';
 import { getGreetingMessage } from '../../../utility';
+import AnimatedGreeting from '../animation-typography';
 import PatientInfoCardSkeleton from '../patient-info-skletion';
 
 // ----------------------------------------------------------------------
@@ -93,12 +95,8 @@ export default function AppView() {
 
   return (
     <Container maxWidth="xl">
-      <Typography
-        variant="h3"
-        sx={{ fontFamily: 'Tinos', fontWeight: 500, mb: 5, color: '#454F5B' }}
-      >
-        {displayName}
-      </Typography>
+      <AnimatedGreeting displayName={displayName} />
+      <Divider />
 
       <Card sx={{ width: '100%', margin: 'auto', p: 2 }}>
         <CardContent>
