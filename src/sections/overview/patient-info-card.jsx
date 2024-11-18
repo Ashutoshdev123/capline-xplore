@@ -1,17 +1,9 @@
 /* eslint-disable react/prop-types */
-import React, { useState } from 'react';
+import React from 'react';
 
-import ContentCopyIcon from '@mui/icons-material/ContentCopy';
-import {
-  Box,
-  Card,
-  Grid,
-  Divider,
-  Tooltip,
-  Typography,
-  IconButton,
-  CardContent,
-} from '@mui/material';
+import { Box, Card, Grid, Divider, Typography, CardContent } from '@mui/material';
+
+import InfoItem from './info-item';
 
 const SectionTitle = ({ title }) => (
   <Box
@@ -35,36 +27,6 @@ const SectionTitle = ({ title }) => (
   </Box>
 );
 
-const InfoItem = ({ label, value }) => {
-  const [copied, setCopied] = useState(false);
-
-  const handleCopy = () => {
-    navigator.clipboard.writeText(value).then(() => {
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1500);
-    });
-  };
-
-  return (
-    <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1, alignItems: 'center' }}>
-      <Typography variant="body2" color="text.secondary" sx={{ mr: 1, flexBasis: '40%' }}>
-        {label}:
-      </Typography>
-      <Typography
-        variant="body2"
-        sx={{ fontWeight: 'medium', flexBasis: '50%', wordBreak: 'break-word' }}
-      >
-        {value || '-'}
-      </Typography>
-      <Tooltip title={copied ? 'Copied!' : 'Copy'} placement="top">
-        <IconButton onClick={handleCopy} size="small" sx={{ flexBasis: '10%' }}>
-          <ContentCopyIcon fontSize="small" />
-        </IconButton>
-      </Tooltip>
-    </Box>
-  );
-};
-
 const PatientInfoCard = ({ patientData }) => {
   const infoSections = [
     {
@@ -80,6 +42,9 @@ const PatientInfoCard = ({ patientData }) => {
       title: 'Primary Insurance Information',
       items: [
         { label: 'Subscriber Name', key: 'subscirberName' },
+        { label: 'Subscriber Patient Id', key: 'primarySubscriberPatientId' },
+        { label: 'Subscriber D.O.B', key: 'primarySubscriberPatientDob' },
+        { label: 'Is Patient is Subscriber', key: 'primarySubscriberPatientStatus' },
         { label: 'Primary Member ID', key: 'primMemberID' },
         { label: 'Insurance Name', key: 'primaryInsuranceName' },
         { label: 'Employer', key: 'primaryEmployer' },
