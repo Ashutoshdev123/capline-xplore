@@ -4,6 +4,7 @@ import { PATIENT_ACTIONS } from './action';
 
 const patientInitialState = {
   data: [],
+  officeData: [],
   patientData: {},
   pagination: {
     currentPage: 0,

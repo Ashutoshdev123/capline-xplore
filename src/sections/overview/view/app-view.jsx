@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/exhaustive-deps */
 /* eslint-disable no-nested-ternary */
 /* eslint-disable no-unused-vars */
 import { useState, useEffect } from 'react';
@@ -21,10 +22,10 @@ import {
   CircularProgress,
 } from '@mui/material';
 
-import { OFFICE_NAMES } from 'src/constants';
 import { PATIENT_ACTIONS } from 'src/redux/patient/action';
 
 import PatientInfoCard from '../patient-info-card';
+import PatientSearchBar from '../patient-search-bar';
 import { getGreetingMessage } from '../../../utility';
 import AnimatedGreeting from '../animation-typography';
 import PatientInfoCardSkeleton from '../patient-info-skletion';
@@ -50,16 +51,38 @@ const MenuProps = {
 };
 
 export default function AppView() {
+  const dispatch = useDispatch();
+
   const [patientID, setPatientID] = useState('');
-  const [officeName, setOfficeName] = useState('');
+  const [selectedOfficeDetails, setSelectedOfficeDetails] = useState(null);
+  const [officeArr, setOfficeArr] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
   const [localPatientData, setLocalPatientData] = useState(null);
   const [localUserDetails, setLocalUserDetails] = useState(null);
-  const dispatch = useDispatch();
+
   const { patientData } = useSelector((reducer) => reducer.patientReducer);
   const { userDetails } = useSelector((reducer) => reducer.authReducer);
+  const { officeData } = useSelector((reducer) => reducer.patientReducer);
+
   const firstName = localUserDetails?.name?.split(' ')[0];
   const displayName = `${getGreetingMessage()}! ${firstName || ''} `;
+
+  const loadData = () => {
+    dispatch({
+      type: PATIENT_ACTIONS.GET_OFFICES,
+      payload: {
+        queryParams: {},
+      },
+    });
+  };
+
+  useEffect(() => {
+    loadData();
+  }, []);
+
+  useEffect(() => {
+    setOfficeArr(officeData);
+  }, [officeData]);
 
   useEffect(() => {
     if (userDetails) {
@@ -74,15 +97,15 @@ export default function AppView() {
       payload: {
         queryParams: {
           patientId: patientID,
-          officeName,
+          officeName: selectedOfficeDetails?.officeName,
         },
       },
     });
   };
 
-  useEffect(() => {
-    console.log('### isLoading: ', isLoading);
-  }, [isLoading]);
+  // useEffect(() => {
+  //   console.log('### isLoading: ', isLoading);
+  // }, [isLoading]);
 
   useEffect(() => {
     setIsLoading(false);
@@ -90,8 +113,25 @@ export default function AppView() {
   }, [patientData]);
 
   const handleOfficeChange = (event) => {
-    setOfficeName(event.target.value);
+    let tempSelectedOfficeDetails = null;
+    if (event.target.value) {
+      tempSelectedOfficeDetails = officeArr.find((office) => office.id === event.target.value);
+      setSelectedOfficeDetails(tempSelectedOfficeDetails);
+    }
   };
+
+  const handlePatientSelect = (selectedPatient) => {
+    console.log('### selectedPatient from DB', selectedPatient);
+    setLocalPatientData(selectedPatient);
+  };
+
+  useEffect(() => {
+    console.log('### localPatientData', localPatientData);
+  }, [localPatientData]);
+
+  // useEffect(() => {
+  //   console.log('### selectedOfficeDetails', selectedOfficeDetails);
+  // }, [selectedOfficeDetails]);
 
   return (
     <Container maxWidth="xl">
@@ -104,26 +144,26 @@ export default function AppView() {
             Patient Details Search
           </Typography>
           <Box component="form" noValidate autoComplete="off">
-            <Grid container spacing={2} alignItems="center">
-              <Grid item xs={12} sm={6} md={4} xl={4}>
+            <Grid container spacing={1} alignItems="center">
+              <Grid item xs={12} sm={3} md={3} lg={3} xl={3}>
                 <FormControl fullWidth>
                   <InputLabel>Office Name</InputLabel>
                   <Select
-                    value={officeName}
+                    value={selectedOfficeDetails?.id || ''}
                     onChange={handleOfficeChange}
                     label="Insurance Name"
                     sx={{ maxHeight: '40%' }}
                     MenuProps={MenuProps}
                   >
-                    {OFFICE_NAMES.map((val, idx) => (
-                      <MenuItem key={`ins-${val}-${idx}`} value={val}>
-                        {val}
+                    {officeArr.map(({ id, officeName }) => (
+                      <MenuItem key={id} value={id}>
+                        {officeName}
                       </MenuItem>
                     ))}
                   </Select>
                 </FormControl>
               </Grid>
-              <Grid item xs={12} sm={4}>
+              <Grid item xs={12} sm={2} md={2} lg={2} xl={2}>
                 <TextField
                   fullWidth
                   label="Patient ID"
@@ -133,15 +173,39 @@ export default function AppView() {
                   onKeyUp={(e) => e.key === 'Enter' && handleSearch()}
                 />
               </Grid>
+              <Grid
+                item
+                xs={1}
+                sm={1}
+                md={1}
+                lg={1}
+                xl={1}
+                sx={{
+                  display: 'flex',
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                }}
+              >
+                <Typography>OR</Typography>
+              </Grid>
+              <Grid item xs={12} sm={4} md={4} lg={4} xl={4}>
+                <PatientSearchBar
+                  officeId={selectedOfficeDetails?.id}
+                  onPatientSelect={handlePatientSelect}
+                />
+              </Grid>
 
               <Grid
                 item
                 xs={12}
                 sm={2}
+                md={2}
+                lg={2}
+                xl={2}
                 sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center' }}
               >
                 <Button
-                  disabled={!patientID || !officeName || isLoading}
+                  disabled={!patientID || !selectedOfficeDetails?.id || isLoading}
                   fullWidth
                   variant="contained"
                   onClick={handleSearch}
