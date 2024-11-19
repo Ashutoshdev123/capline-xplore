@@ -13,10 +13,7 @@ const authService = new AuthAPIService();
 const userService = new UserAPIService();
 
 export function* LOGIN({ payload }) {
-  console.log('### Inside LOGIN', payload);
   const response = yield doApiCall(authService.login, payload, AUTH_ACTIONS.SET_STATE);
-
-  console.log('### Inside LOGIN', response);
 
   if (response.success) {
     const { data } = response;

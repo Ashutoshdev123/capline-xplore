@@ -9,7 +9,17 @@ export class PatientAPIService {
     this.client = axiosClient;
   }
 
-  getPatientData = async ({ queryParams }) => {
+  getAllOffice = async ({ queryParams }) => {
+    return this.client.get(`${PATIENT_API_ROUTES.GET_OFFICES}?${qs.stringify(queryParams)}`);
+  };
+
+  getPatientDetailsByES = async ({ queryParams }) => {
     return this.client.get(`${PATIENT_API_ROUTES.PATIENT_GET_DATA}?${qs.stringify(queryParams)}`);
+  };
+
+  getPatientDetailsByName = async ({ queryParams }) => {
+    return this.client.get(
+      `${PATIENT_API_ROUTES.PATIENT_GET_DATA_BY_NAME}?${qs.stringify(queryParams)}`
+    );
   };
 }

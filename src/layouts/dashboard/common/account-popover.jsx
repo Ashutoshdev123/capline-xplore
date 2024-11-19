@@ -56,8 +56,6 @@ export default function AccountPopover() {
 
   const { userDetails } = useSelector((reducers) => reducers.authReducer);
 
-  console.log(userDetails);
-
   return (
     <>
       <IconButton

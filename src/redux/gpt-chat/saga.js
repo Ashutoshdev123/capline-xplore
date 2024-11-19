@@ -48,8 +48,6 @@ export function* GET_MESSAGE_BY_CONVERSATION_ID({ payload }) {
   if (response.success) {
     const { data } = response;
 
-    console.log(payload);
-
     yield put({
       type: GPT_CHAT_ACTIONS.SET_STATE,
       payload: {

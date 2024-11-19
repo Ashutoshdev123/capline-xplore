@@ -2,8 +2,6 @@ import axios from 'axios';
 import store from 'store';
 import { toast } from 'react-toastify';
 
-console.log(import.meta.env.VITE_APP_BASE_URL);
-
 const axiosClient = axios.create({
   baseURL: import.meta.env.VITE_APP_BASE_URL,
   timeout: 50000,

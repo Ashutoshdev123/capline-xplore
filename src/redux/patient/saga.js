@@ -10,23 +10,23 @@ import { PATIENT_ACTIONS } from './action';
 const patientService = new PatientAPIService();
 
 export function* GET_PATIENT({ payload }) {
-  const response = yield doApiCall(patientService.getPatientData, payload, PATIENT_ACTIONS.SET_STATE);
+  const response = yield doApiCall(
+    patientService.getPatientDetailsByES,
+    payload,
+    PATIENT_ACTIONS.SET_STATE
+  );
 
   if (response.success) {
-    console.log("### Inside IF")
-    const {
-      data
-    } = response;
+    const { data } = response;
 
     yield put({
       type: PATIENT_ACTIONS.SET_STATE,
       payload: {
-        patientData: {...data},
+        patientData: { ...data },
       },
     });
-  }else{
-    console.log("### Inside ELse")
-    toast.warning("Patient Not found", {
+  } else {
+    toast.warning('Patient Not found', {
       position: 'top-right',
       autoClose: '5000',
       hideProgressBar: true,
@@ -39,8 +39,76 @@ export function* GET_PATIENT({ payload }) {
   }
 }
 
+export function* GET_PATIENT_BY_NAME({ payload }) {
+  const response = yield doApiCall(
+    patientService.getPatientDetailsByName,
+    payload,
+    PATIENT_ACTIONS.SET_STATE
+  );
+
+  if (response.success) {
+    const { data } = response;
+
+    yield put({
+      type: PATIENT_ACTIONS.SET_STATE,
+      payload: {
+        data: [...data],
+      },
+    });
+  } else {
+    toast.warning('Patient Not found', {
+      position: 'top-right',
+      autoClose: '5000',
+      hideProgressBar: true,
+      closeButton: true,
+      closeOnClick: true,
+      draggable: false,
+      progress: undefined,
+      theme: 'colored',
+    });
+  }
+}
+
+export function* GET_OFFICES({ payload }) {
+  const response = yield doApiCall(patientService.getAllOffice, payload, PATIENT_ACTIONS.SET_STATE);
+
+  if (response.success) {
+    const { data } = response;
+
+    yield put({
+      type: PATIENT_ACTIONS.SET_STATE,
+      payload: {
+        officeData: [...data],
+      },
+    });
+  } else {
+    toast.warning('Patient Not found', {
+      position: 'top-right',
+      autoClose: '5000',
+      hideProgressBar: true,
+      closeButton: true,
+      closeOnClick: true,
+      draggable: false,
+      progress: undefined,
+      theme: 'colored',
+    });
+  }
+}
+
+export function* CLEAR_PATIENT_SEARCH_DATA() {
+  yield put({
+    type: PATIENT_ACTIONS.SET_STATE,
+    payload: {
+      officeData: [],
+    },
+  });
+}
+
 export function* patientSaga() {
   yield all([
     takeEvery(PATIENT_ACTIONS.GET_PATIENT_DATA, GET_PATIENT),
+    takeEvery(PATIENT_ACTIONS.GET_PATIENT_DATA_BY_NAME, GET_PATIENT_BY_NAME),
+    takeEvery(PATIENT_ACTIONS.GET_OFFICES, GET_OFFICES),
+    takeEvery(PATIENT_ACTIONS.CLEAR_PATIENT_SEARCH_DATA, CLEAR_PATIENT_SEARCH_DATA),
   ]);
 }
