@@ -220,7 +220,7 @@ const PatientSearchBar = ({ officeId, onPatientSelect }) => {
                     fontSize: '0.9em',
                   }}
                 >
-                  <span> {option.primarySubscriberPatientId}</span>
+                  <span> {option.patientID}</span>
                   {option.office?.officeName && (
                     <>
                       <span>|</span>
