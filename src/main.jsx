@@ -7,6 +7,7 @@ import createSagaMiddleware from 'redux-saga';
 import 'react-toastify/dist/ReactToastify.css';
 import { createBrowserHistory } from 'history';
 import { ToastContainer } from 'react-toastify';
+import { Analytics } from '@vercel/analytics/react';
 import { HelmetProvider } from 'react-helmet-async';
 import { routerMiddleware } from 'connected-react-router';
 import { unstable_HistoryRouter as Router } from 'react-router-dom';
@@ -50,6 +51,7 @@ root.render(
         </Suspense>
       </Router>
     </HelmetProvider>
+    <Analytics />
   </Provider>
 );
 
