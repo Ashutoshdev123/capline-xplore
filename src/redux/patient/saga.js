@@ -99,7 +99,7 @@ export function* CLEAR_PATIENT_SEARCH_DATA() {
   yield put({
     type: PATIENT_ACTIONS.SET_STATE,
     payload: {
-      officeData: [],
+      data: [],
     },
   });
 }
