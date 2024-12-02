@@ -5,18 +5,8 @@ import React, { useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 
 import { styled } from '@mui/material/styles';
-import { Add, Search, ChevronLeft, ChevronRight } from '@mui/icons-material';
-import {
-  Box,
-  List,
-  Divider,
-  ListItem,
-  TextField,
-  Typography,
-  IconButton,
-  ListItemText,
-  InputAdornment,
-} from '@mui/material';
+import { Add, ChevronLeft, ChevronRight } from '@mui/icons-material';
+import { Box, List, Divider, ListItem, Typography, IconButton, ListItemText } from '@mui/material';
 
 import { GPT_CHAT_ACTIONS } from '../../redux/gpt-chat/action';
 
@@ -121,7 +111,7 @@ export default function ChatHistorySidebar({ isOpen, toggle }) {
           <Typography variant="h6" gutterBottom>
             Chat History
           </Typography>
-          <TextField
+          {/* <TextField
             fullWidth
             size="small"
             placeholder="Search conversations..."
@@ -132,7 +122,7 @@ export default function ChatHistorySidebar({ isOpen, toggle }) {
                 </InputAdornment>
               ),
             }}
-          />
+          /> */}
         </Box>
         <List sx={{ overflow: 'auto', flexGrow: 1, py: 0 }}>
           {history?.map((historyItem, index) => (

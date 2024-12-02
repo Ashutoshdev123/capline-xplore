@@ -1,3 +1,4 @@
+/* eslint-disable consistent-return */
 /* eslint-disable react-hooks/exhaustive-deps */
 /* eslint-disable react/prop-types */
 import { useDispatch, useSelector } from 'react-redux';
@@ -150,7 +151,7 @@ export default function ChatComponent() {
   };
 
   useEffect(() => {
-    scrollToBottom();
+    if (!(!messages || messages?.length === 0)) scrollToBottom();
   }, [messages, scrollToBottom]);
 
   useEffect(() => {
