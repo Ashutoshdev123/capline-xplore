@@ -61,15 +61,23 @@ const MessageBubble = React.memo(({ message, isUser }) => {
     __html: content || '',
   });
 
+  const cleanedResponse = removeAnnotations(message?.message || '');
+  const formatedResponse = processFormattedText(cleanedResponse);
+
   return (
     <Box display="flex" justifyContent={isUser ? 'flex-end' : 'flex-start'}>
       <StyledMessageBubble elevation={1} isUser={isUser}>
-        {isUser ? (
+        {message?.isNew ? (
+          <TypingEffect
+            text={message?.message || ''}
+            onComplete={() => {}} // Optional: Action on completion
+          />
+        ) : (
           <Typography
             component="div"
             variant="body2"
             className="message-content"
-            dangerouslySetInnerHTML={createMarkup(message.message)}
+            dangerouslySetInnerHTML={createMarkup(formatedResponse)}
             sx={{
               '& .list-item': {
                 my: 1,
@@ -81,11 +89,6 @@ const MessageBubble = React.memo(({ message, isUser }) => {
                 my: 2,
               },
             }}
-          />
-        ) : (
-          <TypingEffect
-            text={message?.message || ''}
-            onComplete={() => {}} // Optional: Action on completion
           />
         )}
         <Typography variant="caption" display="block" textAlign="right">
@@ -160,6 +163,7 @@ export default function ChatComponent() {
       role: 'assistant',
       message: processedResponse,
       createdAt: new Date().toISOString(),
+      isNew: true,
     };
     setMessages((prevMessages) => [...prevMessages, assistantMessage]);
     setIsLoading(false);
