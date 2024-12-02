@@ -1,13 +1,14 @@
 /* eslint-disable react-hooks/exhaustive-deps */
 /* eslint-disable react/prop-types */
 import { useDispatch, useSelector } from 'react-redux';
-import React, { useRef, useState, useEffect, useCallback } from 'react';
+import React, { useRef, useState, useEffect } from 'react';
 
 import { Send } from '@mui/icons-material';
 import { styled } from '@mui/material/styles';
 import { Box, Paper, Avatar, TextField, Typography, IconButton } from '@mui/material';
 
 import TypingEffect from './typing-effect';
+import ChatHistorySidebar from '../chat-history';
 import GPTLoadingComponent from '../gpt-loading-bar';
 import { useChatScroll } from '../../../hooks/use-chat-scroll';
 import { GPT_CHAT_ACTIONS } from '../../../redux/gpt-chat/action';
@@ -17,7 +18,8 @@ import { removeAnnotations, processFormattedText } from '../../../utility';
 const ChatContainer = styled(Box)(({ theme }) => ({
   flexGrow: 1,
   display: 'flex',
-  flexDirection: 'column',
+  flexDirection: 'row',
+  // width: '100%',
   height: '100vh',
   position: 'relative',
   [theme.breakpoints.down('sm')]: {
@@ -67,7 +69,7 @@ const MessageBubble = React.memo(({ message, isUser }) => {
             component="div"
             variant="body2"
             className="message-content"
-            dangerouslySetInnerHTML={createMarkup(message.content)}
+            dangerouslySetInnerHTML={createMarkup(message.message)}
             sx={{
               '& .list-item': {
                 my: 1,
@@ -82,12 +84,12 @@ const MessageBubble = React.memo(({ message, isUser }) => {
           />
         ) : (
           <TypingEffect
-            text={message.content}
+            text={message?.message || ''}
             onComplete={() => {}} // Optional: Action on completion
           />
         )}
         <Typography variant="caption" display="block" textAlign="right">
-          {new Date(message.timestamp).toLocaleTimeString()}
+          {new Date(message.createdAt).toLocaleTimeString()}
         </Typography>
       </StyledMessageBubble>
     </Box>
@@ -127,18 +129,22 @@ export default function ChatComponent() {
   const [isLoading, setIsLoading] = useState(false);
   const { messagesEndRef, scrollToBottom } = useChatScroll();
   const lastMessageRef = useRef(null); // Track the last message type
+  const [isHistoryBarOpen, setHistoryBarOpen] = useState(false);
+  const [conversationId, setConversationId] = useState('');
 
-  const { aiChatData, aiChatlastMessage } = useSelector((reducer) => reducer.gptChatReducer);
+  const toggleHistoryBar = () => setHistoryBarOpen((prev) => !prev);
 
-  const startConversation = useCallback(() => {
+  const {
+    aiChatData,
+    aiChatlastMessage,
+    messages: chatHistory,
+  } = useSelector((reducer) => reducer.gptChatReducer);
+
+  const startConversation = async () => {
     dispatch({
       type: GPT_CHAT_ACTIONS.GET_CONVARSATION_ID,
     });
-  }, [dispatch]);
-
-  useEffect(() => {
-    startConversation();
-  }, [startConversation]);
+  };
 
   useEffect(() => {
     scrollToBottom();
@@ -152,8 +158,8 @@ export default function ChatComponent() {
 
     const assistantMessage = {
       role: 'assistant',
-      content: processedResponse,
-      timestamp: new Date().toISOString(),
+      message: processedResponse,
+      createdAt: new Date().toISOString(),
     };
     setMessages((prevMessages) => [...prevMessages, assistantMessage]);
     setIsLoading(false);
@@ -165,79 +171,122 @@ export default function ChatComponent() {
     lastMessageRef.current = 'assistant';
   }, [aiChatlastMessage, scrollToBottom]);
 
-  const handleSubmit = useCallback(
-    async (e) => {
-      e.preventDefault();
-      if (!input.trim()) return;
+  const getResponse = async () => {
+    if (!input.trim()) return;
+    const newMessage = {
+      role: 'user',
+      message: input,
+      createdAt: new Date().toISOString(),
+    };
+    setMessages((prev) => [...prev, newMessage]);
+    setInput('');
+    setIsLoading(true);
 
-      const newMessage = {
-        role: 'user',
-        content: input,
-        timestamp: new Date().toISOString(),
-      };
+    // Send user message but don’t trigger scroll yet
+    lastMessageRef.current = 'user';
 
-      setMessages((prev) => [...prev, newMessage]);
-      setInput('');
-      setIsLoading(true);
+    dispatch({
+      type: GPT_CHAT_ACTIONS.GET_MESSAGE_BY_CONVERSATION_ID,
+      payload: {
+        body: {
+          conversationId: aiChatData.conversationId,
+          messages: input,
+        },
+        prevResponse: aiChatlastMessage,
+      },
+    });
+  };
 
-      // Send user message but don’t trigger scroll yet
-      lastMessageRef.current = 'user';
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (aiChatData?.conversationId) getResponse();
+    else startConversation();
+  };
 
+  const fetchMessages = () => {
+    if (aiChatData?.conversationId)
       dispatch({
-        type: GPT_CHAT_ACTIONS.GET_MESSAGE_BY_CONVERSATION_ID,
+        type: GPT_CHAT_ACTIONS.GET_USER_MESSAGES,
         payload: {
-          body: {
-            conversationId: aiChatData.conversationId,
-            messages: input,
+          queryParams: {
+            conversationId: aiChatData?.conversationId || '',
           },
         },
       });
-    },
-    [input, dispatch, aiChatData.conversationId]
-  );
+  };
+
+  useEffect(() => {
+    fetchMessages();
+  }, [aiChatData?.conversationId]);
+
+  useEffect(() => {
+    if (!chatHistory || !chatHistory?.messages || chatHistory?.messages?.length === 0) {
+      console.log('### SETTING CHAT HISTORY TO NULL');
+      setConversationId('');
+    }
+    setMessages(chatHistory?.messages?.length === 0 ? [...messages] : chatHistory?.messages || []);
+  }, [chatHistory]);
+
+  useEffect(() => {
+    if (!conversationId) {
+      getResponse();
+      setConversationId(aiChatData?.conversationId);
+    }
+  }, [aiChatData?.conversationId]);
 
   return (
     <ChatContainer>
-      <Header />
-
-      <Box flexGrow={1} overflow="auto" p={2}>
-        {messages.map((message, index) => (
-          <MessageBubble key={index} message={message} isUser={message.role === 'user'} />
-        ))}
-        {isLoading && (
-          <Box display="flex" justifyContent="flex-start" my={2}>
-            <GPTLoadingComponent />
-          </Box>
-        )}
-        <div ref={messagesEndRef} />
-      </Box>
-
+      <ChatHistorySidebar isOpen={isHistoryBarOpen} toggle={toggleHistoryBar} />
       <Box
-        p={2}
-        borderTop={1}
-        borderColor="divider"
-        position="sticky"
-        bottom={0}
-        bgcolor="white"
-        width="100%"
+        sx={{
+          height: '100%',
+          width: '100%',
+          display: 'flex',
+          flexDirection: 'column',
+          justifyContent: 'space-between',
+        }}
       >
-        <form onSubmit={handleSubmit}>
-          <TextField
-            fullWidth
-            variant="outlined"
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            placeholder="Type a message"
-            InputProps={{
-              endAdornment: (
-                <IconButton color="primary" type="submit" disabled={isLoading}>
-                  <Send />
-                </IconButton>
-              ),
-            }}
-            disabled={isLoading}
-          />
-        </form>
+        <Header />
+
+        <Box flexGrow={1} overflow="auto" p={2}>
+          {messages?.map((message, index) => (
+            <MessageBubble key={index} message={message} isUser={message.role === 'user'} />
+          ))}
+          {isLoading && (
+            <Box display="flex" justifyContent="flex-start" my={2}>
+              <GPTLoadingComponent />
+            </Box>
+          )}
+          <div ref={messagesEndRef} />
+        </Box>
+
+        <Box
+          p={2}
+          borderTop={1}
+          borderColor="divider"
+          position="sticky"
+          bottom={0}
+          bgcolor="white"
+          width="100%"
+        >
+          <form onSubmit={handleSubmit}>
+            <TextField
+              fullWidth
+              variant="outlined"
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              placeholder="Type a message"
+              InputProps={{
+                endAdornment: (
+                  <IconButton color="primary" type="submit" disabled={isLoading}>
+                    <Send />
+                  </IconButton>
+                ),
+              }}
+              disabled={isLoading}
+            />
+          </form>
+        </Box>
       </Box>
     </ChatContainer>
   );
