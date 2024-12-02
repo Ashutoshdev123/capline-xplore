@@ -53,6 +53,7 @@
     "redux-saga": "^1.2.3",
     "simplebar-react": "^3.2.4",
     "store": "^2.0.12",
+    "timeago.js": "^4.0.2",
     "yup": "^1.4.0"
   },
   "devDependencies": {

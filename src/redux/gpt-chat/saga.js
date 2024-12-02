@@ -38,9 +38,68 @@ export function* GET_CONVARSATION_ID({ payload }) {
   }
 }
 
-export function* GET_MESSAGE_BY_CONVERSATION_ID({ payload }) {
+export function* SET_CHAT_DATA({ payload }) {
+  console.log('### inside pyload');
+  console.log(payload);
+  if (payload && payload?.conversationId) {
+    yield put({
+      type: GPT_CHAT_ACTIONS.SET_STATE,
+      payload: {
+        aiChatData: { ...payload },
+      },
+    });
+  } else {
+    toast.warning('Something Went Wrong', {
+      position: 'top-right',
+      autoClose: '5000',
+      hideProgressBar: true,
+      closeButton: true,
+      closeOnClick: true,
+      draggable: false,
+      progress: undefined,
+      theme: 'colored',
+    });
+  }
+}
+export function* CLEAR_CHAT_DATA({ payload }) {
+  yield put({
+    type: GPT_CHAT_ACTIONS.SET_STATE,
+    payload: {
+      aiChatData: {},
+      messages: {},
+    },
+  });
+}
+
+export function* GET_CHAT_HISTORY() {
+  console.log('###FETCHING CHAT HISTORY');
+  const response = yield doApiCall(gptAPIService.getChatHistory, {}, GPT_CHAT_ACTIONS.SET_STATE);
+  console.log('###FETCHING CHAT HISTORY');
+  if (response.success) {
+    const { data } = response;
+
+    yield put({
+      type: GPT_CHAT_ACTIONS.SET_STATE,
+      payload: {
+        history: [...data],
+      },
+    });
+  } else {
+    toast.warning('Something Went Wrong', {
+      position: 'top-right',
+      autoClose: '5000',
+      hideProgressBar: true,
+      closeButton: true,
+      closeOnClick: true,
+      draggable: false,
+      progress: undefined,
+      theme: 'colored',
+    });
+  }
+}
+export function* GET_USER_MESSAGES({ payload }) {
   const response = yield doApiCall(
-    gptAPIService.getMessageByConversationId,
+    gptAPIService.getUserMessages,
     payload,
     GPT_CHAT_ACTIONS.SET_STATE
   );
@@ -51,8 +110,43 @@ export function* GET_MESSAGE_BY_CONVERSATION_ID({ payload }) {
     yield put({
       type: GPT_CHAT_ACTIONS.SET_STATE,
       payload: {
+        messages: { ...data },
+      },
+    });
+  } else {
+    toast.warning('Something Went Wrong', {
+      position: 'top-right',
+      autoClose: '5000',
+      hideProgressBar: true,
+      closeButton: true,
+      closeOnClick: true,
+      draggable: false,
+      progress: undefined,
+      theme: 'colored',
+    });
+  }
+}
+
+export function* GET_MESSAGE_BY_CONVERSATION_ID({ payload }) {
+  const response = yield doApiCall(
+    gptAPIService.getMessageByConversationId,
+    payload,
+    GPT_CHAT_ACTIONS.SET_STATE
+  );
+
+  if (response.success) {
+    const { data } = response;
+
+    const newResponse =
+      data?.assistantResponse === payload?.prevResponse
+        ? `${payload?.prevResponse} `
+        : data?.assistantResponse;
+
+    yield put({
+      type: GPT_CHAT_ACTIONS.SET_STATE,
+      payload: {
         // aiChatConversation: [...payload.aiChatConversation, { ...data }],
-        aiChatlastMessage: data?.assistantResponse,
+        aiChatlastMessage: newResponse,
       },
     });
   } else {
@@ -73,5 +167,9 @@ export function* gptChatSaga() {
   yield all([
     takeEvery(GPT_CHAT_ACTIONS.GET_CONVARSATION_ID, GET_CONVARSATION_ID),
     takeEvery(GPT_CHAT_ACTIONS.GET_MESSAGE_BY_CONVERSATION_ID, GET_MESSAGE_BY_CONVERSATION_ID),
+    takeEvery(GPT_CHAT_ACTIONS.GET_CHAT_HISTORY, GET_CHAT_HISTORY),
+    takeEvery(GPT_CHAT_ACTIONS.GET_USER_MESSAGES, GET_USER_MESSAGES),
+    takeEvery(GPT_CHAT_ACTIONS.SET_CHAT_DATA, SET_CHAT_DATA),
+    takeEvery(GPT_CHAT_ACTIONS.CLEAR_CHAT_DATA, CLEAR_CHAT_DATA),
   ]);
 }

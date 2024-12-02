@@ -6,6 +6,8 @@ const gptChatInitialState = {
   data: [],
   aiChatData: {},
   aiChatConversation: [],
+  history: [],
+  messages: {},
   aiChatlastMessage: '',
   pagination: {
     currentPage: 0,

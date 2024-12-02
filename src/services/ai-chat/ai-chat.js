@@ -12,6 +12,16 @@ export class GptAPIService {
     return this.client.get(GPT_API_ROUTES.GET_CONVERSATION_ID);
   };
 
+  getChatHistory = async () => {
+    return this.client.get(GPT_API_ROUTES.GET_CHAT_HISTORY);
+  };
+
+  getUserMessages = async ({ queryParams }) => {
+    return this.client.get(
+      `${GPT_API_ROUTES.GET_USER_MESSAGES.replace(':id', queryParams?.conversationId || '')}`
+    );
+  };
+
   getMessageByConversationId = async ({ body }) => {
     return this.client.post(GPT_API_ROUTES.GET_CONVERSATION_ID, body);
   };
