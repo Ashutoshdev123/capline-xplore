@@ -25,7 +25,14 @@ export default function DashboardLayout({ children }) {
       >
         <Nav openNav={openNav} onCloseNav={() => setOpenNav(false)} />
 
-        <Main>{children}</Main>
+        <Main
+          sx={{
+            paddingX: 0,
+            paddingBottom: 0,
+          }}
+        >
+          {children}
+        </Main>
       </Box>
     </>
   );
