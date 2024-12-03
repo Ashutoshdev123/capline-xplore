@@ -188,7 +188,7 @@ export default function AppView() {
               >
                 <Typography>OR</Typography>
               </Grid>
-              <Grid item xs={12} sm={4} md={4} lg={4} xl={4}>
+              <Grid item xs={12} sm={5} md={5} lg={5} xl={5}>
                 <PatientSearchBar
                   officeId={selectedOfficeDetails?.id}
                   onPatientSelect={handlePatientSelect}
@@ -198,10 +198,10 @@ export default function AppView() {
               <Grid
                 item
                 xs={12}
-                sm={2}
-                md={2}
-                lg={2}
-                xl={2}
+                sm={1}
+                md={1}
+                lg={1}
+                xl={1}
                 sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center' }}
               >
                 <Button

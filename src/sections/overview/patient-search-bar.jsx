@@ -70,7 +70,12 @@ const PatientSearchBar = ({ officeId, onPatientSelect }) => {
 
   const handleInputChange = (event, newInputValue) => {
     setInputValue(newInputValue);
-    if (newInputValue.length >= 3) {
+    // Allow immediate search for phone numbers (if it contains only numbers)
+    const isNumeric = /^\d+$/.test(newInputValue.replace(/\D/g, ''));
+    if (isNumeric && newInputValue.replace(/\D/g, '').length >= 3) {
+      setLoading(true);
+      searchPatients(newInputValue);
+    } else if (newInputValue.length >= 3) {
       setLoading(true);
       searchPatients(newInputValue);
     } else {
@@ -141,7 +146,11 @@ const PatientSearchBar = ({ officeId, onPatientSelect }) => {
       options={options}
       loading={loading}
       value={selectedOption}
-      getOptionLabel={(option) => option?.patientName || ''}
+      getOptionLabel={(option) => {
+        if (!option) return '';
+        const phone = option.cellularPhone ? ` (${option.cellularPhone})` : '';
+        return `${option.patientName}${phone}`;
+      }}
       isOptionEqualToValue={(option, value) =>
         `${option.primarySubscriberPatientId}-${option.office?.id || 'no-office'}` ===
         `${value.primarySubscriberPatientId}-${value.office?.id || 'no-office'}`
@@ -164,7 +173,7 @@ const PatientSearchBar = ({ officeId, onPatientSelect }) => {
       renderInput={(params) => (
         <TextField
           {...params}
-          label="Search Patients by Name"
+          label="Search Patients by Name or Phone"
           InputProps={{
             ...params.InputProps,
             endAdornment: (
@@ -211,7 +220,14 @@ const PatientSearchBar = ({ officeId, onPatientSelect }) => {
                   gap: '8px',
                 }}
               >
-                <span style={{ color: '#1976d2' }}>{option.patientName}</span>
+                <span style={{ color: '#1976d2' }}>
+                  {option.patientName}
+                  {option.cellularPhone && (
+                    <span style={{ color: '#666', marginLeft: '8px' }}>
+                      ({option.cellularPhone})
+                    </span>
+                  )}
+                </span>
                 <div
                   style={{
                     display: 'flex',
@@ -220,7 +236,7 @@ const PatientSearchBar = ({ officeId, onPatientSelect }) => {
                     fontSize: '0.9em',
                   }}
                 >
-                  <span> {option.patientID}</span>
+                  <span>{option.patientID}</span>
                   {option.office?.officeName && (
                     <>
                       <span>|</span>
