@@ -1,15 +1,16 @@
 /* eslint-disable unused-imports/no-unused-imports */
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 
 import Box from '@mui/material/Box';
 import Avatar from '@mui/material/Avatar';
 import Divider from '@mui/material/Divider';
 import Popover from '@mui/material/Popover';
-import { alpha } from '@mui/material/styles';
 import MenuItem from '@mui/material/MenuItem';
 import Typography from '@mui/material/Typography';
 import IconButton from '@mui/material/IconButton';
+import { alpha, styled } from '@mui/material/styles';
 
 import { account } from 'src/_mock/account';
 
@@ -17,20 +18,31 @@ import { AUTH_ACTIONS } from '../../../redux/auth/actions';
 
 // ----------------------------------------------------------------------
 
-// const MENU_OPTIONS = [
-//   {
-//     label: 'Home',
-//     icon: 'eva:home-fill',
-//   },
-//   {
-//     label: 'Profile',
-//     icon: 'eva:person-fill',
-//   },
-//   {
-//     label: 'Settings',
-//     icon: 'eva:settings-2-fill',
-//   },
-// ];
+const MENU_OPTIONS = [
+  {
+    label: 'Home',
+    icon: 'eva:home-fill',
+    route: '/home',
+  },
+  {
+    label: 'Profile',
+    icon: 'eva:person-fill',
+    route: '/profile',
+  },
+  {
+    label: 'Settings',
+    icon: 'eva:settings-2-fill',
+    route: '/settings',
+  },
+];
+
+const StyledLink = styled(Link)({
+  textDecoration: 'none',
+  color: 'black',
+  '&:hover': {
+    textDecoration: 'none',
+  },
+});
 
 // ----------------------------------------------------------------------
 
@@ -107,11 +119,13 @@ export default function AccountPopover() {
 
         <Divider sx={{ borderStyle: 'dashed' }} />
 
-        {/* {MENU_OPTIONS.map((option) => (
-          <MenuItem key={option.label} onClick={handleClose}>
-            {option.label}
-          </MenuItem>
-        ))} */}
+        {MENU_OPTIONS.map((option) => (
+          <StyledLink to={option?.route}>
+            <MenuItem key={option.label} onClick={handleClose}>
+              {option.label}
+            </MenuItem>
+          </StyledLink>
+        ))}
 
         <Divider sx={{ borderStyle: 'dashed', m: 0 }} />
 

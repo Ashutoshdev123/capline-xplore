@@ -1,6 +1,7 @@
 import { lazy } from 'react';
 import { Outlet, Navigate, useRoutes } from 'react-router-dom';
 
+import Profile from 'src/pages/profile/profile';
 import DashboardLayout from 'src/layouts/dashboard';
 
 export const LoginPage = lazy(() => import('src/pages/login'));
@@ -22,6 +23,7 @@ export default function Router() {
       children: [
         { path: 'dashboard', element: <DashboardApp /> },
         { path: 'capline-gpt', element: <ChatApp /> },
+        { path: 'profile', element: <Profile /> },
       ],
     },
     {
