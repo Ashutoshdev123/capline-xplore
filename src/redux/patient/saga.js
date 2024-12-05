@@ -104,11 +104,16 @@ export function* CLEAR_PATIENT_SEARCH_DATA() {
   });
 }
 
+export function* PATIENT_ACCESS_LOG({ payload }) {
+  yield doApiCall(patientService.generatePatientAccessLog, payload, PATIENT_ACTIONS.SET_STATE);
+}
+
 export function* patientSaga() {
   yield all([
     takeEvery(PATIENT_ACTIONS.GET_PATIENT_DATA, GET_PATIENT),
     takeEvery(PATIENT_ACTIONS.GET_PATIENT_DATA_BY_NAME, GET_PATIENT_BY_NAME),
     takeEvery(PATIENT_ACTIONS.GET_OFFICES, GET_OFFICES),
     takeEvery(PATIENT_ACTIONS.CLEAR_PATIENT_SEARCH_DATA, CLEAR_PATIENT_SEARCH_DATA),
+    takeEvery(PATIENT_ACTIONS.PATIENT_ACCESS_LOG, PATIENT_ACCESS_LOG),
   ]);
 }

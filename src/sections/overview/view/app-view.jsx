@@ -120,14 +120,18 @@ export default function AppView() {
     }
   };
 
-  const handlePatientSelect = (selectedPatient) => {
+  const handlePatientSelect = (selectedPatient, searchQuery) => {
     console.log('### selectedPatient from DB', selectedPatient);
     setLocalPatientData(selectedPatient);
+    dispatch({
+      type: PATIENT_ACTIONS.PATIENT_ACCESS_LOG,
+      payload: {
+        patientId: selectedPatient.patientID,
+        officeId: selectedPatient.office.id,
+        searchQuery,
+      },
+    });
   };
-
-  useEffect(() => {
-    console.log('### localPatientData', localPatientData);
-  }, [localPatientData]);
 
   // useEffect(() => {
   //   console.log('### selectedOfficeDetails', selectedOfficeDetails);

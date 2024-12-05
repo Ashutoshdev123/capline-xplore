@@ -22,4 +22,8 @@ export class PatientAPIService {
       `${PATIENT_API_ROUTES.PATIENT_GET_DATA_BY_NAME}?${qs.stringify(queryParams)}`
     );
   };
+
+  generatePatientAccessLog = async (payload) => {
+    return this.client.post(PATIENT_API_ROUTES.PATIENT_ACCESS_LOG, payload);
+  };
 }
