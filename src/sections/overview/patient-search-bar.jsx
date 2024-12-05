@@ -86,7 +86,7 @@ const PatientSearchBar = ({ officeId, onPatientSelect }) => {
   const handleOptionSelect = (event, option) => {
     if (option && onPatientSelect) {
       setSelectedOption(option);
-      onPatientSelect(option);
+      onPatientSelect(option, inputValue);
       setOptions([]);
     }
   };
