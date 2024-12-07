@@ -66,8 +66,29 @@ const MessageBubble = React.memo(({ message, isUser }) => {
   const formatedResponse = processFormattedText(cleanedResponse);
 
   return (
-    <Box display="flex" justifyContent={isUser ? 'flex-end' : 'flex-start'}>
-      <StyledMessageBubble elevation={1} isUser={isUser}>
+    <Box
+      display="flex"
+      justifyContent={isUser ? 'flex-end' : 'flex-start'}
+      
+    >
+      {!isUser && (
+        <Box
+          component="img"
+          src="/favicon/apple-touch-icon.png"
+          alt="GPT Icon"
+          sx={{
+            width: 40,
+            height: 40,
+            borderRadius: '50px',
+            position: 'relative',
+            alignSelf: 'center',
+            marginRight: '8px',
+            padding: '2px',
+            border: '1px solid lightgrey'
+          }}
+        />
+      )}
+      <StyledMessageBubble elevation={1} isUser={isUser} >
         {message?.isNew ? (
           <TypingEffect
             text={message?.message || ''}
