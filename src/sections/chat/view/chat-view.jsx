@@ -81,7 +81,6 @@ const MessageBubble = React.memo(({ message, isUser }) => {
             height: 40,
             borderRadius: '50px',
             position: 'relative',
-            alignSelf: 'center',
             marginRight: '8px',
             padding: '2px',
             border: '1px solid lightgrey'
