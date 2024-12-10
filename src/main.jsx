@@ -1,3 +1,4 @@
+/* eslint-disable import/no-cycle */
 // react-toastify
 import { Suspense } from 'react';
 import logger from 'redux-logger';

@@ -121,16 +121,6 @@ export function* CURRENT_USER() {
       },
     });
     history.push('/');
-    // toast.error('Unauthorised', {
-    //   position: 'top-right',
-    //   autoClose: '5000',
-    //   hideProgressBar: true,
-    //   closeButton: true,
-    //   closeOnClick: true,
-    //   draggable: false,
-    //   progress: undefined,
-    //   theme: 'colored',
-    // });
   }
 }
 
@@ -166,6 +156,6 @@ export function* authSaga() {
   yield all([
     takeEvery(AUTH_ACTIONS.LOGIN, LOGIN),
     takeEvery(AUTH_ACTIONS.LOGOUT, LOGOUT),
-    CURRENT_USER(),
+    takeEvery(AUTH_ACTIONS.CURRENT_USER, CURRENT_USER),
   ]);
 }

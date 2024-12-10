@@ -1,3 +1,4 @@
+/* eslint-disable import/no-cycle */
 import { lazy } from 'react';
 import { Outlet, Navigate, useRoutes } from 'react-router-dom';
 

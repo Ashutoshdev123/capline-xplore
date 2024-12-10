@@ -1,3 +1,4 @@
+/* eslint-disable import/no-cycle */
 import { Helmet } from 'react-helmet-async';
 
 import { LoginView } from 'src/sections/login';
