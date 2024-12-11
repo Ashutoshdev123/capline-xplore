@@ -13,6 +13,7 @@ const authService = new AuthAPIService();
 const userService = new UserAPIService();
 
 export function* LOGIN({ payload }) {
+  console.log('#SAGA ', payload);
   const response = yield doApiCall(authService.login, payload, AUTH_ACTIONS.SET_STATE);
 
   if (response.success) {
@@ -75,6 +76,110 @@ export function* LOGIN({ payload }) {
         isAuthenticated: false,
         error: errorMessage,
       },
+    });
+  }
+}
+
+export function* FORGOT_PASSWORD({ payload }) {
+  console.log('#SAGA ', payload);
+  const response = yield doApiCall(authService.forgotPassword, payload, AUTH_ACTIONS.SET_STATE);
+
+  if (response.success) {
+    const { data } = response;
+    store.set('email', payload.body.email);
+    payload.cb();
+    history.push('/reset-password');
+
+    toast.success(data?.message, {
+      position: 'top-right',
+      autoClose: 5000,
+      hideProgressBar: true,
+      closeButton: true,
+      closeOnClick: true,
+      draggable: false,
+      progress: undefined,
+      theme: 'colored',
+    });
+  } else {
+    // Handle invalid credentials
+    const errorMessage = response.error?.message || 'Something went wrong!';
+    payload.cb();
+    toast.error(errorMessage, {
+      position: 'top-right',
+      autoClose: 5000,
+      hideProgressBar: true,
+      closeButton: true,
+      closeOnClick: true,
+      draggable: false,
+      progress: undefined,
+      theme: 'colored',
+    });
+  }
+}
+
+export function* RESET_PASSWORD({ payload }) {
+  const response = yield doApiCall(authService.resetPassword, payload, AUTH_ACTIONS.SET_STATE);
+
+  if (response.success) {
+    const { data } = response;
+    store.remove('email');
+    toast.success(data?.message, {
+      position: 'top-right',
+      autoClose: 5000,
+      hideProgressBar: true,
+      closeButton: true,
+      closeOnClick: true,
+      draggable: false,
+      progress: undefined,
+      theme: 'colored',
+    });
+    payload.cb();
+    history.push('/');
+  } else {
+    // Handle invalid credentials
+    const errorMessage = response.error?.message || 'Something went wrong!';
+    payload.cb();
+    toast.error(errorMessage, {
+      position: 'top-right',
+      autoClose: 5000,
+      hideProgressBar: true,
+      closeButton: true,
+      closeOnClick: true,
+      draggable: false,
+      progress: undefined,
+      theme: 'colored',
+    });
+  }
+}
+export function* RESEND_OTP({ payload }) {
+  const response = yield doApiCall(authService.resendOtp, payload, AUTH_ACTIONS.SET_STATE);
+
+  if (response.success) {
+    const { data } = response;
+    payload.onSuccess();
+    toast.success(data?.message, {
+      position: 'top-right',
+      autoClose: 5000,
+      hideProgressBar: true,
+      closeButton: true,
+      closeOnClick: true,
+      draggable: false,
+      progress: undefined,
+      theme: 'colored',
+    });
+  } else {
+    // Handle invalid credentials
+    const errorMessage = response.error?.message || 'Something went wrong!';
+    payload.onFailuer();
+    toast.error(errorMessage, {
+      position: 'top-right',
+      autoClose: 5000,
+      hideProgressBar: true,
+      closeButton: true,
+      closeOnClick: true,
+      draggable: false,
+      progress: undefined,
+      theme: 'colored',
     });
   }
 }
@@ -157,5 +262,8 @@ export function* authSaga() {
     takeEvery(AUTH_ACTIONS.LOGIN, LOGIN),
     takeEvery(AUTH_ACTIONS.LOGOUT, LOGOUT),
     takeEvery(AUTH_ACTIONS.CURRENT_USER, CURRENT_USER),
+    takeEvery(AUTH_ACTIONS.FORGOT_PASSWORD, FORGOT_PASSWORD),
+    takeEvery(AUTH_ACTIONS.RESET_PASSWORD, RESET_PASSWORD),
+    takeEvery(AUTH_ACTIONS.RESEND_OTP, RESEND_OTP),
   ]);
 }

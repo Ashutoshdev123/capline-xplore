@@ -43,7 +43,7 @@ export default function App() {
 
   useEffect(() => {
     loginCheck();
-  }, []);
+  }, [window.location]);
 
   return (
     <ThemeProvider>
