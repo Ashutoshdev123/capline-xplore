@@ -1,5 +1,7 @@
+import store from 'store';
 import { useState } from 'react';
 import PropTypes from 'prop-types';
+import { Navigate } from 'react-router-dom';
 
 import Box from '@mui/material/Box';
 
@@ -12,7 +14,9 @@ import Header from './header';
 export default function DashboardLayout({ children }) {
   const [openNav, setOpenNav] = useState(false);
 
-  return (
+  const isAuthenticated = store.get('isAuthenticated');
+
+  return isAuthenticated ? (
     <>
       <Header onOpenNav={() => setOpenNav(true)} />
 
@@ -35,6 +39,8 @@ export default function DashboardLayout({ children }) {
         </Main>
       </Box>
     </>
+  ) : (
+    <Navigate to="/" />
   );
 }
 
