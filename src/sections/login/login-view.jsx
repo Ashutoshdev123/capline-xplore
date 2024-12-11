@@ -2,6 +2,7 @@
 import * as Yup from 'yup';
 import { useState } from 'react';
 import { useDispatch } from 'react-redux';
+import { Link as RouterLink } from 'react-router-dom';
 import { Form, useFormik, FormikProvider } from 'formik';
 
 import { LoadingButton } from '@mui/lab';
@@ -9,6 +10,7 @@ import { useTheme } from '@mui/material/styles';
 import {
   Box,
   Card,
+  Link,
   Stack,
   alpha,
   Divider,
@@ -153,6 +155,24 @@ export default function LoginView() {
                         error={Boolean(touched.password && errors.password)}
                         helperText={touched.password && errors.password}
                       />
+
+                      <Box sx={{ width: '100%', textAlign: 'right' }}>
+                        <Link
+                          component={RouterLink}
+                          to="/forgot-password"
+                          variant="subtitle2"
+                          underline="hover"
+                          sx={{
+                            color: 'primary.main',
+                            transition: 'color 0.2s',
+                            '&:hover': {
+                              color: 'primary.dark',
+                            },
+                          }}
+                        >
+                          Forgot password?
+                        </Link>
+                      </Box>
 
                       <LoadingButton
                         fullWidth

@@ -4,6 +4,8 @@ import { Outlet, Navigate, useRoutes } from 'react-router-dom';
 
 import Profile from 'src/pages/profile/profile';
 import DashboardLayout from 'src/layouts/dashboard';
+import ForgetPassword from 'src/pages/forgot-password';
+import ResetPasswordPage from 'src/pages/reset-password';
 
 export const LoginPage = lazy(() => import('src/pages/login'));
 export const DashboardApp = lazy(() => import('src/pages/app'));
@@ -35,6 +37,14 @@ export default function Router() {
     {
       path: '404',
       element: <Page404 />,
+    },
+    {
+      path: '/forgot-password',
+      element: <ForgetPassword />,
+    },
+    {
+      path: '/reset-password',
+      element: <ResetPasswordPage />,
     },
     {
       path: '*',
