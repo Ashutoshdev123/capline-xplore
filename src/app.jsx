@@ -27,6 +27,7 @@ export default function App() {
       const token = query.get('token') || store.get('accessToken');
       if (token) {
         store.set('accessToken', token);
+        store.set('isAuthenticated', true);
         dispatch({
           type: AUTH_ACTIONS.CURRENT_USER,
           paload: {},
