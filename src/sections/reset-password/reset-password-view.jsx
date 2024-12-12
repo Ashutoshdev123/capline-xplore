@@ -98,7 +98,7 @@ const ResetPasswordView = () => {
       dispatch({
         type: AUTH_ACTIONS.RESET_PASSWORD,
         payload: {
-          onSuccess: () => {
+          cb: () => {
             setLoading(false);
             setSubmitting(false);
           },

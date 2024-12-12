@@ -184,7 +184,7 @@ export function* RESEND_OTP({ payload }) {
   }
 }
 
-export function* CURRENT_USER() {
+export function* CURRENT_USER({ payload }) {
   const response = yield doApiCall(userService.getSelfProfile, {}, AUTH_ACTIONS.SET_STATE);
 
   if (response.success) {

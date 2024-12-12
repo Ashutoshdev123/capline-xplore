@@ -25,7 +25,6 @@ const SuspenseLoader = () => {
       <Stack direction="column" justifyContent="center" alignItems="center">
         <Player
           autoplay
-          loop
           src={animationArr[number]}
           style={{
             height: '300px',
@@ -36,7 +35,6 @@ const SuspenseLoader = () => {
         />
         <Player
           autoplay
-          loop
           src="https://assets8.lottiefiles.com/temp/lf20_doiisQ.json"
           style={{ height: '150px', marginTop: '-50px' }}
         />
