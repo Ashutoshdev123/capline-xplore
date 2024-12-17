@@ -2,6 +2,7 @@
 import { lazy } from 'react';
 import { Outlet, Navigate, useRoutes } from 'react-router-dom';
 
+import Profile from 'src/pages/profile/profile';
 import Users from 'src/pages/admin/users';
 import RbacRoles from 'src/pages/admin/rbac-roles';
 import DashboardLayout from 'src/layouts/dashboard';
@@ -28,6 +29,7 @@ export default function Router() {
       children: [
         { path: 'patient-search', element: <PatientSearch /> },
         { path: 'capline-gpt', element: <ChatApp /> },
+        { path: 'profile', element: <Profile /> },
         {
           path: '/admin/users',
           element: <Users />,
