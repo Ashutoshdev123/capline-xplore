@@ -32,7 +32,7 @@ export default function App() {
           type: AUTH_ACTIONS.CURRENT_USER,
           paload: {},
         });
-        history.push('/dashboard');
+        history.push('/patient-search');
       }
     } catch (error) {
       console.log('TOKEN NOT FOUND', error);

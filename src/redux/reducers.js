@@ -1,6 +1,8 @@
 import { combineReducers } from 'redux';
 import { connectRouter } from 'connected-react-router';
 
+import { userReducer } from './user/reducer';
+import { rbacReducer } from './rbac/reducer';
 import { authReducer } from './auth/reducers';
 import { patientReducer } from './patient/reducer';
 import { gptChatReducer } from './gpt-chat/reducer';
@@ -11,4 +13,6 @@ export default (history) =>
     authReducer,
     patientReducer,
     gptChatReducer,
+    userReducer,
+    rbacReducer,
   });
