@@ -1,3 +1,5 @@
+import LocalHospitalIcon from '@mui/icons-material/LocalHospital';
+
 import SvgColor from 'src/components/svg-color';
 
 // ----------------------------------------------------------------------
@@ -8,14 +10,43 @@ const icon = (name) => (
 
 const navConfig = [
   {
-    title: 'dashboard',
-    path: '/dashboard',
-    icon: icon('ic_analytics'),
+    title: 'Patient Search',
+    path: '/patient-search',
+    icon: <LocalHospitalIcon />,
   },
   {
     title: 'Capline GPT',
     path: '/capline-gpt',
     icon: icon('ic_user'),
+  },
+  {
+    title: 'Admin Dashboard',
+    path: '/admin',
+    icon: icon('ic_analytics'),
+    children: [
+      {
+        title: 'Users',
+        path: '/admin/users',
+        icon: icon('users'),
+      },
+      {
+        title: 'Rbac',
+        path: '/admin/rbac',
+        icon: icon('role'),
+        children: [
+          {
+            title: 'Roles',
+            path: '/admin/rbac/roles',
+            icon: icon('role'),
+          },
+          {
+            title: 'Permissions',
+            path: '/admin/rbac/permissions',
+            icon: icon('users'),
+          },
+        ],
+      },
+    ],
   },
 ];
 

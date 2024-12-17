@@ -29,3 +29,11 @@ export const OFFICE_NAMES = [
   'Westgreen',
   'Winnie',
 ];
+
+export const BETA_ACCESS_EMAILS = [
+  'sa@caplineservices.com',
+  'poojaagrawal@caplineservices.com',
+  'rishavsingh@caplineservices.com',
+  'ubaishmalik@caplineservices.com',
+  'vaibhavmittal@caplineservices.com',
+];

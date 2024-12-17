@@ -30,7 +30,7 @@ export function* LOGIN({ payload }) {
     store.set('refreshToken', data.tokens.refreshToken);
     store.set('isAuthenticated', true);
 
-    history.push('/dashboard');
+    history.push('/patient-search');
 
     toast.success('Login successful', {
       position: 'top-right',

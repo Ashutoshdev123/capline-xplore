@@ -2,12 +2,15 @@
 import { lazy } from 'react';
 import { Outlet, Navigate, useRoutes } from 'react-router-dom';
 
+import Users from 'src/pages/admin/users';
+import RbacRoles from 'src/pages/admin/rbac-roles';
 import DashboardLayout from 'src/layouts/dashboard';
 import ForgetPassword from 'src/pages/forgot-password';
 import ResetPasswordPage from 'src/pages/reset-password';
+import RbacPermissions from 'src/pages/admin/rbac-permissions';
 
 export const LoginPage = lazy(() => import('src/pages/login'));
-export const DashboardApp = lazy(() => import('src/pages/app'));
+export const PatientSearch = lazy(() => import('src/pages/app'));
 export const ChatApp = lazy(() => import('src/pages/chat'));
 
 export const Page404 = lazy(() => import('src/pages/page-not-found'));
@@ -23,8 +26,20 @@ export default function Router() {
         </DashboardLayout>
       ),
       children: [
-        { path: 'dashboard', element: <DashboardApp /> },
+        { path: 'patient-search', element: <PatientSearch /> },
         { path: 'capline-gpt', element: <ChatApp /> },
+        {
+          path: '/admin/users',
+          element: <Users />,
+        },
+        {
+          path: '/admin/rbac/roles',
+          element: <RbacRoles />,
+        },
+        {
+          path: '/admin/rbac/permissions',
+          element: <RbacPermissions />,
+        },
       ],
     },
     {
@@ -44,6 +59,7 @@ export default function Router() {
       path: '/reset-password',
       element: <ResetPasswordPage />,
     },
+
     {
       path: '*',
       element: <Navigate to="/404" replace />,

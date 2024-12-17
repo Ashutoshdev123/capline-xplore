@@ -1,15 +1,18 @@
+/* eslint-disable import/no-unresolved */
+
 import { USER_ACTIONS } from './action';
 
 // ----------------------------------------------------------------------
 
 const userInitialState = {
   data: [],
+  allUsers: [],
   userData: {},
   pagination: {
-    currentPage: 0,
+    currentPage: 1,
     totalPages: 1,
-    perPage: 1,
-    total: 1,
+    perPage: 10,
+    total: 0,
   },
 };
 
