@@ -3,6 +3,8 @@ import { Helmet } from 'react-helmet-async';
 
 import { LoginView } from 'src/sections/login';
 
+// import TemproryLoginView from 'src/sections/login/temp-login-view';
+
 // ----------------------------------------------------------------------
 
 export default function LoginPage() {
@@ -13,6 +15,7 @@ export default function LoginPage() {
       </Helmet>
 
       <LoginView />
+      {/* <TemproryLoginView /> */}
     </>
   );
 }
