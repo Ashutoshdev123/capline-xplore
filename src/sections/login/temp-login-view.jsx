@@ -33,7 +33,6 @@ const LoginSchema = Yup.object().shape({
 export default function TemproryLoginView() {
   const theme = useTheme();
   const dispatch = useDispatch();
-  const [showPassword, setShowPassword] = useState(false);
 
   const formik = useFormik({
     initialValues: {
@@ -279,10 +278,17 @@ export default function TemproryLoginView() {
                 <LoadingButton
                   fullWidth
                   size="large"
-                  variant="contained"
+                  variant="outlined"
                   onClick={handleGoogleLogin}
+                  //   sx={{
+                  //     background: '#093282',
+                  //     '&:hover': {
+                  //       background: '#0C44AE',
+                  //       boxShadow: '0 8px 16px 0 rgba(12, 68, 174, 0.24)',
+                  //     },
+                  //   }}
                   startIcon={
-                    <Iconify sx={{ width: 32, height: 32 }} icon="flat-color-icons:google" />
+                    <Iconify sx={{ width: 28, height: 28 }} icon="flat-color-icons:google" />
                   }
                 >
                   Continue with Google
