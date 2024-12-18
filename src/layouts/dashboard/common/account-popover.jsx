@@ -73,8 +73,8 @@ export default function AccountPopover() {
       <IconButton
         onClick={handleOpen}
         sx={{
-          width: 40,
-          height: 40,
+          width: 44,
+          height: 44,
           background: (theme) => alpha(theme.palette.grey[500], 0.08),
           ...(open && {
             background: (theme) =>
@@ -83,11 +83,11 @@ export default function AccountPopover() {
         }}
       >
         <Avatar
-          src={account.photoURL}
+          src={userDetails?.profilePicture || account.photoURL}
           alt={account.displayName}
           sx={{
-            width: 36,
-            height: 36,
+            width: 40,
+            height: 40,
             border: (theme) => `solid 2px ${theme.palette.background.default}`,
           }}
         >
