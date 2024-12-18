@@ -2,8 +2,8 @@
 import { lazy } from 'react';
 import { Outlet, Navigate, useRoutes } from 'react-router-dom';
 
-import Profile from 'src/pages/profile/profile';
 import Users from 'src/pages/admin/users';
+import Profile from 'src/pages/profile/profile';
 import RbacRoles from 'src/pages/admin/rbac-roles';
 import DashboardLayout from 'src/layouts/dashboard';
 import ForgetPassword from 'src/pages/forgot-password';
