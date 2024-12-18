@@ -74,7 +74,7 @@ const MessageBubble = React.memo(({ message, isUser }) => {
       {!isUser && (
         <Box
           component="img"
-          src="/favicon/apple-touch-icon.png"
+          src="/favicon/Untitled-1-02.png"
           alt="GPT Icon"
           sx={{
             width: 40,
