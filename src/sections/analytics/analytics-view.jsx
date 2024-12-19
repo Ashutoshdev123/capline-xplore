@@ -1,5 +1,9 @@
+/* eslint-disable react-hooks/exhaustive-deps */
+/* eslint-disable import/no-self-import */
 /* eslint-disable arrow-body-style */
-import React from 'react';
+
+import React, { useEffect } from 'react';
+import { useDispatch, useSelector  } from 'react-redux';
 
 import PersonIcon from '@mui/icons-material/Person';
 import MessageIcon from '@mui/icons-material/Message';
@@ -7,64 +11,73 @@ import ShoppingBagIcon from '@mui/icons-material/ShoppingBag';
 import ShoppingCartIcon from '@mui/icons-material/ShoppingCart';
 import { Box, Card, Grid, Typography, CardContent } from '@mui/material';
 
-const data = [
-  {
-    id: 1,
-    title: 'Weekly sales',
-    value: '714k',
-    trend: '+2.6%',
-    icon: <ShoppingBagIcon sx={{ fontSize: 40, color: '#3DBE76' }} />,
-    color: '#DFF6E7',
-    trendColor: 'green',
-  },
-  {
-    id: 2,
-    title: 'New users',
-    value: '1.35m',
-    trend: '-0.1%',
-    icon: <PersonIcon sx={{ fontSize: 40, color: '#8C6AF3' }} />,
-    color: '#F4EAFD',
-    trendColor: 'purple',
-  },
-  {
-    id: 3,
-    title: 'Purchase orders',
-    value: '1.72m',
-    trend: '+2.8%',
-    icon: <ShoppingCartIcon sx={{ fontSize: 40, color: '#FFB020' }} />,
-    color: '#FFF5E6',
-    trendColor: '#FFB020',
-  },
-  {
-    id: 4,
-    title: 'Messages',
-    value: '234',
-    trend: '+3.6%',
-    icon: <MessageIcon sx={{ fontSize: 40, color: '#FF5252' }} />,
-    color: '#FFE6E6',
-    trendColor: 'red',
-  },
-];
+import { ANALYTICS_ACTION } from 'src/redux/analytics/actions';
+
+import Analyticchart from './analytics-chart';
 
 const Analytics = () => {
+  const dispatch = useDispatch();
+
+  const { data: analyticsData = [] } = useSelector((state) => state.analyticsReducer);
+  console.log("###", analyticsData)
+
+  const iconMap = {
+    gptChatsCount: <ShoppingBagIcon sx={{ fontSize: 40, color: '#3DBE76' }} />,
+    dailyPatientSearchCount: <PersonIcon sx={{ fontSize: 40, color: '#8C6AF3' }} />,
+    weeklyPatientSearchCount: <ShoppingCartIcon sx={{ fontSize: 40, color: '#FFB020' }} />,
+    currentActiveUsersCount: <MessageIcon sx={{ fontSize: 40, color: '#FF5252' }} />,
+  };
+
+  const colorMap = {
+    gptChatsCount: '#dbffe2',
+    dailyPatientSearchCount: '#e8c8f0',
+    weeklyPatientSearchCount: '#fff0c9',
+    currentActiveUsersCount: '#ffd8d4',
+  };
+
+  const fontColorMap = {
+    gptChatsCount: '#116b13',   
+    dailyPatientSearchCount: '#5e0b83', 
+    weeklyPatientSearchCount: '#766820',
+    currentActiveUsersCount: '#782619',  
+  };
+
+  const fontTitle = {
+    gptChatsCount: 'GPT Count',   
+    dailyPatientSearchCount: 'Patient Search', 
+    weeklyPatientSearchCount: 'Weekly Patient Search',
+    currentActiveUsersCount: 'Current Active User',  
+  };
+
+  const fetchAllAnalytics = () => {
+    dispatch({
+      type: ANALYTICS_ACTION.GET_ANALYTICS_DATA,
+      payload: {},
+    });
+  };
+
+  useEffect(() => {
+    fetchAllAnalytics();
+  }, []);
+
   return (
     <div style={{ padding: '0 16px', overflow: 'hidden' }}>
       <Grid container spacing={1} justifyContent="center" sx={{
         maxWidth: '1300px', 
         margin: '0 auto', 
       }}>
-        {data.map((card) => (
+        {Object.keys(analyticsData).map((card) => (
           <Grid
             item
             xs={12}
             sm={6}
             md={3}
-            key={card.id}
+            key={card}
             sx={{ p: 2 }} 
           >
             <Card
               sx={{
-                backgroundColor: card.color,
+                backgroundColor: colorMap[card] || '#F0F0F0', 
                 width: '100%',
                 position: 'relative',
                 borderRadius: '12px',
@@ -88,24 +101,23 @@ const Analytics = () => {
               />
               <CardContent>
                 <Box display="flex" justifyContent="space-between">
-                  {card.icon}
-                  <Typography variant="body2" sx={{ color: card.trendColor, fontWeight: 'bold' }}>
-                    {card.trend}
-                  </Typography>
+                  {iconMap[card] || <PersonIcon />}
                 </Box>
-                <Typography variant="h6" sx={{ marginTop: 2, color: '#333' }}>
-                  {card.title}
+                <Typography variant="h6" sx={{ marginTop: 2,
+                    fontWeight: '500', color: fontColorMap[card] || '#4A90E2', }}>
+                  {fontTitle[card] }
                 </Typography>
                 <Typography
                   variant="h4"
                   sx={{ fontWeight: 'bold', color: '#000', marginTop: 1 }}
                 >
-                  {card.value}
+                  {analyticsData[card]}
                 </Typography>
               </CardContent>
             </Card>
           </Grid>
         ))}
+        <Analyticchart />
       </Grid>
     </div>
   );

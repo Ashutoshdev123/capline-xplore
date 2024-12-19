@@ -1,14 +1,16 @@
 import { ANALYTICS_ACTION } from './actions';
 
-const authInitialState = {
-  tokens: {
-    accessToken: null,
-    refreshToken: null,
+const analyticsInitialState = {
+  data: {
+    gptChatsCount: 0,
+    dailyPatientSearchCount: 0,
+    weeklyPatientSearchCount: 0,
+    currentActiveUsersCount: 0,
   },
 };
 
-// eslint-disable-next-line default-param-last
-export function authReducer(state = authInitialState, action) {
+export function analyticsReducer(state = analyticsInitialState, action) {
+  console.log("Reducer Action:", action);
   switch (action.type) {
     case ANALYTICS_ACTION.SET_STATE:
       return { ...state, ...action.payload };
