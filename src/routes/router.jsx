@@ -9,6 +9,7 @@ import DashboardLayout from 'src/layouts/dashboard';
 import ForgetPassword from 'src/pages/forgot-password';
 import ResetPasswordPage from 'src/pages/reset-password';
 import RbacPermissions from 'src/pages/admin/rbac-permissions';
+import ModifyMapping from 'src/pages/admin/permissions-mapping';
 
 export const LoginPage = lazy(() => import('src/pages/login'));
 export const PatientSearch = lazy(() => import('src/pages/app'));
@@ -41,6 +42,10 @@ export default function Router() {
         {
           path: '/admin/rbac/permissions',
           element: <RbacPermissions />,
+        },
+        {
+          path: '/admin/rbac/modify-mapping',
+          element: <ModifyMapping />,
         },
       ],
     },

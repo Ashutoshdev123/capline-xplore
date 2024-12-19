@@ -7,6 +7,7 @@ const userInitialState = {
   roles: [],
   userData: {},
   permissions: [],
+  rolePermissions: [],
   pagination: {
     currentPage: 1,
     totalPages: 1,

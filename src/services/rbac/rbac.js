@@ -27,4 +27,17 @@ export class RbacAPIService {
   createRole = async ({ body }) => {
     return this.client.post(RBAC_API_ROUTES.BASE_URL, body);
   };
+
+  getPermissionsByRoleId = async ({ queryParams }) => {
+    return this.client.get(
+      RBAC_API_ROUTES.PERMISSIONS_BY_ROLE_ID.replace(':id', queryParams.roleId)
+    );
+  };
+
+  modifyMappings = async ({ body, queryParams }) => {
+    return this.client.post(
+      RBAC_API_ROUTES.MODIFY_MAPPINGS.replace(':id', queryParams.roleId),
+      body
+    );
+  };
 }

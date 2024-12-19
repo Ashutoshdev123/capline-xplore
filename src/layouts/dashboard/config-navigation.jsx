@@ -1,3 +1,4 @@
+import ForkRightIcon from '@mui/icons-material/ForkRight';
 import LocalHospitalIcon from '@mui/icons-material/LocalHospital';
 
 import SvgColor from 'src/components/svg-color';
@@ -43,6 +44,11 @@ const navConfig = [
             title: 'Permissions',
             path: '/admin/rbac/permissions',
             icon: icon('users'),
+          },
+          {
+            title: 'Modify Mappings',
+            path: 'admin/rbac/modify-mapping',
+            icon: <ForkRightIcon />,
           },
         ],
       },

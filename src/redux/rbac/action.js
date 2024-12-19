@@ -5,4 +5,6 @@ export const RBAC_ACTIONS = {
   UPDATE_PAGINATION: 'rbac/updatePagination',
   GET_ALL_PERMISSIONS: 'rbac/getAllPermissions',
   CREATE_PERMISSION: 'rbac/createPermission',
+  GET_PERMISSIONS_BY_ROLE_ID: 'rbac/getPermissionByRoleId',
+  MODIFY_MAPPINGS: 'rbac/modifyMappings',
 };
