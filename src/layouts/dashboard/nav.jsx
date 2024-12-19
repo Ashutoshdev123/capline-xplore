@@ -43,7 +43,7 @@ export default function Nav({ openNav, onCloseNav }) {
 
   const renderMenu = (
     <Stack component="nav" spacing={0.5} sx={{ px: 2 }}>
-      {navConfig.slice(0, doesHaveBetaAccess() ? navConfig.length : 2).map((item, index) => (
+      {navConfig.slice(0, doesHaveBetaAccess() ? navConfig.length : 3).map((item, index) => (
         <NavItem key={item.title} item={item} />
       ))}
     </Stack>

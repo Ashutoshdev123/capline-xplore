@@ -1,3 +1,4 @@
+import InsightsIcon from '@mui/icons-material/Insights';
 import LocalHospitalIcon from '@mui/icons-material/LocalHospital';
 
 import SvgColor from 'src/components/svg-color';
@@ -9,6 +10,11 @@ const icon = (name) => (
 );
 
 const navConfig = [
+  {
+    title: 'Analytics',
+    path: '/analytics',
+    icon: <InsightsIcon />,
+  },
   {
     title: 'Patient Search',
     path: '/patient-search',

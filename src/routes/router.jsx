@@ -10,6 +10,8 @@ import ForgetPassword from 'src/pages/forgot-password';
 import ResetPasswordPage from 'src/pages/reset-password';
 import RbacPermissions from 'src/pages/admin/rbac-permissions';
 
+import Analytics from 'src/sections/analytics/analytics-view';
+
 export const LoginPage = lazy(() => import('src/pages/login'));
 export const PatientSearch = lazy(() => import('src/pages/app'));
 export const ChatApp = lazy(() => import('src/pages/chat'));
@@ -27,6 +29,7 @@ export default function Router() {
         </DashboardLayout>
       ),
       children: [
+        { path: 'analytics', element: <Analytics/> },
         { path: 'patient-search', element: <PatientSearch /> },
         { path: 'capline-gpt', element: <ChatApp /> },
         { path: 'profile', element: <Profile /> },
