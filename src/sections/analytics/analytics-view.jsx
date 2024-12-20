@@ -49,6 +49,13 @@ const Analytics = () => {
     currentActiveUsersCount: 'Current Active User',  
   };
 
+  const SvgMap = {
+    gptChatsCount: '/assets/background/shape.svg',   
+    dailyPatientSearchCount: '/assets/background/shape3.svg', 
+    weeklyPatientSearchCount: '/assets/background/shape4.svg',
+    currentActiveUsersCount: '/assets/background/shape5.svg',  
+  };
+
   const fetchAllAnalytics = () => {
     dispatch({
       type: ANALYTICS_ACTION.GET_ANALYTICS_DATA,
@@ -88,14 +95,14 @@ const Analytics = () => {
             >
               <Box
                 component="img"
-                src="/assets/background/shape-square.svg"
+                src={SvgMap[card]}
                 sx={{
                   top: 0,
                   left: -20,
                   width: 240,
                   zIndex: -1,
                   height: 240,
-                  opacity: 0.24,
+                  opacity: 0.8,
                   position: 'absolute',
                 }}
               />
