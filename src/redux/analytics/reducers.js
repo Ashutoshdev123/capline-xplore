@@ -10,7 +10,6 @@ const analyticsInitialState = {
 };
 
 export function analyticsReducer(state = analyticsInitialState, action) {
-  console.log("Reducer Action:", action);
   switch (action.type) {
     case ANALYTICS_ACTION.SET_STATE:
       return { ...state, ...action.payload };

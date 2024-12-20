@@ -3,7 +3,7 @@ import ReactApexChart from 'react-apexcharts';
  
 import { Grid } from '@mui/material';
 
-const Analyticchart = () => {
+const LineChart = () => {
 
     const state = {
         series: [{
@@ -52,4 +52,4 @@ const Analyticchart = () => {
   )
 }
 
-export default Analyticchart
+export default LineChart

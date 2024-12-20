@@ -2,11 +2,11 @@ import { Helmet } from 'react-helmet-async';
 
 import Analytics from 'src/sections/analytics/analytics-view';
 
-export default function analytic() {
+export default function AnalyticsView() {
   return (
     <>
       <Helmet>
-        <title> Rbac Permissions | Admin Dashboard </title>
+        <title> Analytics | Dashboard </title>
       </Helmet>
       <Analytics />
     </>

@@ -9,9 +9,7 @@ const analyticservice = new AnalyticsAPIService();
 
 export function* GET_ANALYTICS_DATA({ payload }) {
     try {
-      console.log("Saga payload:", payload);
       const response = yield doApiCall(analyticservice.getanalytics, payload, ANALYTICS_ACTION.SET_STATE);
-      console.log("Saga response:", response);
   
       if (response.success) {
         yield put({

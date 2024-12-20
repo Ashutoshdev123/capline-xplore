@@ -19,7 +19,6 @@ const Analytics = () => {
   const dispatch = useDispatch();
 
   const { data: analyticsData = [] } = useSelector((state) => state.analyticsReducer);
-  console.log("###", analyticsData)
 
   const iconMap = {
     gptChatsCount: <ShoppingBagIcon sx={{ fontSize: 40, color: '#3DBE76' }} />,
