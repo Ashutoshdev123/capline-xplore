@@ -8,6 +8,7 @@ import RbacRoles from 'src/pages/admin/rbac-roles';
 import DashboardLayout from 'src/layouts/dashboard';
 import ForgetPassword from 'src/pages/forgot-password';
 import ResetPasswordPage from 'src/pages/reset-password';
+import AnalyticsView from 'src/pages/analytics/analytics';
 import RbacPermissions from 'src/pages/admin/rbac-permissions';
 import ModifyMapping from 'src/pages/admin/permissions-mapping';
 
@@ -28,6 +29,7 @@ export default function Router() {
         </DashboardLayout>
       ),
       children: [
+        { path: 'analytics', element: <AnalyticsView/> },
         { path: 'patient-search', element: <PatientSearch /> },
         { path: 'capline-gpt', element: <ChatApp /> },
         { path: 'profile', element: <Profile /> },
