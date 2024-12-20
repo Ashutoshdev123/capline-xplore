@@ -1,3 +1,4 @@
+import InsightsIcon from '@mui/icons-material/Insights';
 import ForkRightIcon from '@mui/icons-material/ForkRight';
 import LocalHospitalIcon from '@mui/icons-material/LocalHospital';
 
@@ -10,6 +11,11 @@ const icon = (name) => (
 );
 
 const navConfig = [
+  {
+    title: 'Analytics',
+    path: '/analytics',
+    icon: <InsightsIcon />,
+  },
   {
     title: 'Patient Search',
     path: '/patient-search',

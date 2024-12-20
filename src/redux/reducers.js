@@ -6,6 +6,7 @@ import { rbacReducer } from './rbac/reducer';
 import { authReducer } from './auth/reducers';
 import { patientReducer } from './patient/reducer';
 import { gptChatReducer } from './gpt-chat/reducer';
+import { analyticsReducer } from './analytics/reducers';
 
 export default (history) =>
   combineReducers({
@@ -15,4 +16,5 @@ export default (history) =>
     gptChatReducer,
     userReducer,
     rbacReducer,
+    analyticsReducer
   });
