@@ -13,7 +13,7 @@ import { Box, Card, Grid, Typography, CardContent } from '@mui/material';
 
 import { ANALYTICS_ACTION } from 'src/redux/analytics/actions';
 
-import Analyticchart from './analytics-chart';
+// import Analyticchart from './analytics-chart';
 
 const Analytics = () => {
   const dispatch = useDispatch();
@@ -124,7 +124,7 @@ const Analytics = () => {
             </Card>
           </Grid>
         ))}
-        <Analyticchart />
+        {/* <Analyticchart /> */}
       </Grid>
     </div>
   );
