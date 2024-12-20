@@ -6,9 +6,10 @@ import React, { useEffect } from 'react';
 import { useDispatch, useSelector  } from 'react-redux';
 
 import PersonIcon from '@mui/icons-material/Person';
+import PeopleIcon from '@mui/icons-material/People';
 import MessageIcon from '@mui/icons-material/Message';
-import ShoppingBagIcon from '@mui/icons-material/ShoppingBag';
-import ShoppingCartIcon from '@mui/icons-material/ShoppingCart';
+import PersonSearchIcon from '@mui/icons-material/PersonSearch';
+import CalendarMonthIcon from '@mui/icons-material/CalendarMonth';
 import { Box, Card, Grid, Typography, CardContent } from '@mui/material';
 
 import { ANALYTICS_ACTION } from 'src/redux/analytics/actions';
@@ -21,10 +22,10 @@ const Analytics = () => {
   const { data: analyticsData = [] } = useSelector((state) => state.analyticsReducer);
 
   const iconMap = {
-    gptChatsCount: <ShoppingBagIcon sx={{ fontSize: 40, color: '#3DBE76' }} />,
-    dailyPatientSearchCount: <PersonIcon sx={{ fontSize: 40, color: '#8C6AF3' }} />,
-    weeklyPatientSearchCount: <ShoppingCartIcon sx={{ fontSize: 40, color: '#FFB020' }} />,
-    currentActiveUsersCount: <MessageIcon sx={{ fontSize: 40, color: '#FF5252' }} />,
+    gptChatsCount: <MessageIcon sx={{ fontSize: 40, color: '#3DBE76' }} />,
+    dailyPatientSearchCount: <PersonSearchIcon sx={{ fontSize: 40, color: '#8C6AF3' }} />,
+    weeklyPatientSearchCount: <CalendarMonthIcon sx={{ fontSize: 40, color: '#FFB020' }} />,
+    currentActiveUsersCount: <PeopleIcon sx={{ fontSize: 40, color: '#FF5252' }} />,
   };
 
   const colorMap = {
@@ -42,10 +43,10 @@ const Analytics = () => {
   };
 
   const fontTitle = {
-    gptChatsCount: 'GPT Count',   
+    gptChatsCount: 'GPT Chats',   
     dailyPatientSearchCount: 'Patient Search', 
     weeklyPatientSearchCount: 'Weekly Patient Search',
-    currentActiveUsersCount: 'Current Active User',  
+    currentActiveUsersCount: 'Current Active Users',  
   };
 
   const SvgMap = {
