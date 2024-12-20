@@ -91,6 +91,39 @@ export function* UPDATE_PAGINATION({ payload }) {
   });
 }
 
+export function* GET_PERMISSIONS_BY_ROLE_ID({ payload }) {
+  const response = yield doApiCall(
+    rbacService.getPermissionsByRoleId,
+    payload,
+    RBAC_ACTIONS.SET_STATE
+  );
+  if (response.success) {
+    const { data } = response;
+    yield put({
+      type: RBAC_ACTIONS.SET_STATE,
+      payload: {
+        rolePermissions: data,
+      },
+    });
+  }
+}
+
+export function* MODIFY_MAPPINGS({ payload }) {
+  const response = yield doApiCall(rbacService.modifyMappings, payload, RBAC_ACTIONS.SET_STATE);
+  if (response.success) {
+    toast.success('Permissions modified successfully', {
+      position: 'top-right',
+      autoClose: '1000',
+      hideProgressBar: false,
+      closeButton: true,
+      closeOnClick: true,
+      draggable: false,
+      progress: undefined,
+      theme: 'colored',
+    });
+  }
+}
+
 export function* rbacSaga() {
   yield all([
     takeEvery(RBAC_ACTIONS.GET_AVAILABLE_ROLES, GET_AVAILABLE_ROLES),
@@ -98,5 +131,7 @@ export function* rbacSaga() {
     takeEvery(RBAC_ACTIONS.UPDATE_PAGINATION, UPDATE_PAGINATION),
     takeEvery(RBAC_ACTIONS.CREATE_PERMISSION, CREATE_PERMISSION), // NEED TO CHECK
     takeEvery(RBAC_ACTIONS.GET_ALL_PERMISSIONS, GET_ALL_PERMISSIONS),
+    takeEvery(RBAC_ACTIONS.MODIFY_MAPPINGS, MODIFY_MAPPINGS),
+    takeEvery(RBAC_ACTIONS.GET_PERMISSIONS_BY_ROLE_ID, GET_PERMISSIONS_BY_ROLE_ID),
   ]);
 }
