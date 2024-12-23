@@ -37,6 +37,11 @@ const navConfig = [
         icon: icon('users'),
       },
       {
+        title: 'Teams',
+        path: '/admin/teams',
+        icon: icon('users'),
+      },
+      {
         title: 'Rbac',
         path: '/admin/rbac',
         icon: icon('role'),
