@@ -4,6 +4,7 @@ import { Outlet, Navigate, useRoutes } from 'react-router-dom';
 
 import Users from 'src/pages/admin/users';
 import Teams from 'src/pages/admin/teams';
+import Chats from 'src/pages/admin/chats';
 import Profile from 'src/pages/profile/profile';
 import RbacRoles from 'src/pages/admin/rbac-roles';
 import DashboardLayout from 'src/layouts/dashboard';
@@ -41,6 +42,10 @@ export default function Router() {
         {
           path: '/admin/teams',
           element: <Teams />,
+        },
+        {
+          path: '/admin/chats',
+          element: <Chats />,
         },
         {
           path: '/admin/rbac/roles',

@@ -10,10 +10,6 @@ export class TeamAPIService {
     this.client = axiosClient;
   }
 
-  getTeams = async ({ queryParams }) => {
-    return this.client.get(`${TEAM_API_ROUTES.BASE_PATH}?${queryString.stringify(queryParams)}`);
-  };
-
   createTeam = async ({ body }) => {
     return this.client.post(TEAM_API_ROUTES.BASE_PATH, body);
   };
@@ -24,5 +20,9 @@ export class TeamAPIService {
 
   deleteTeam = async ({ body }) => {
     return this.client.delete(TEAM_API_ROUTES.BASE_PATH, body);
+  };
+
+  getTeams = async ({ queryParams }) => {
+    return this.client.get(`${TEAM_API_ROUTES.BASE_PATH}?${queryString.stringify(queryParams)}`);
   };
 }

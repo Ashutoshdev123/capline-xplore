@@ -1,5 +1,7 @@
 /* eslint-disable arrow-body-style */
 
+import qs from 'query-string';
+
 import axiosClient from '../client/axios';
 import { GPT_API_ROUTES } from './constants';
 
@@ -24,5 +26,9 @@ export class GptAPIService {
 
   getMessageByConversationId = async ({ body }) => {
     return this.client.post(GPT_API_ROUTES.GET_CONVERSATION_ID, body);
+  };
+
+  getAllConversations = async ({ queryParams }) => {
+    return this.client.get(`${GPT_API_ROUTES.GET_ALL_CONVERSATIONS}?${qs.stringify(queryParams)}`);
   };
 }

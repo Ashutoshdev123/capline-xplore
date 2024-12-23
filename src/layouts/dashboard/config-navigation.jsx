@@ -1,5 +1,9 @@
+import ChatIcon from '@mui/icons-material/Chat';
+import RolesIcon from '@mui/icons-material/Cable';
+import TeamsIcon from '@mui/icons-material/Diversity1';
 import InsightsIcon from '@mui/icons-material/Insights';
 import ForkRightIcon from '@mui/icons-material/ForkRight';
+import PermissionsIcon from '@mui/icons-material/Checklist';
 import LocalHospitalIcon from '@mui/icons-material/LocalHospital';
 
 import SvgColor from 'src/components/svg-color';
@@ -39,6 +43,16 @@ const navConfig = [
       {
         title: 'Teams',
         path: '/admin/teams',
+        icon: <TeamsIcon />,
+      },
+      {
+        title: 'Chats',
+        path: '/admin/chats',
+        icon: <ChatIcon />,
+      },
+      {
+        title: 'Teams',
+        path: '/admin/teams',
         icon: icon('users'),
       },
       {
@@ -49,12 +63,12 @@ const navConfig = [
           {
             title: 'Roles',
             path: '/admin/rbac/roles',
-            icon: icon('role'),
+            icon: <RolesIcon />,
           },
           {
             title: 'Permissions',
             path: '/admin/rbac/permissions',
-            icon: icon('users'),
+            icon: <PermissionsIcon />,
           },
           {
             title: 'Modify Mappings',
