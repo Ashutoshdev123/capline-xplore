@@ -39,8 +39,6 @@ export function* GET_CONVARSATION_ID({ payload }) {
 }
 
 export function* SET_CHAT_DATA({ payload }) {
-  console.log('### inside pyload');
-  console.log(payload);
   if (payload && payload?.conversationId) {
     yield put({
       type: GPT_CHAT_ACTIONS.SET_STATE,
@@ -61,6 +59,7 @@ export function* SET_CHAT_DATA({ payload }) {
     });
   }
 }
+
 export function* CLEAR_CHAT_DATA({ payload }) {
   yield put({
     type: GPT_CHAT_ACTIONS.SET_STATE,
@@ -72,9 +71,7 @@ export function* CLEAR_CHAT_DATA({ payload }) {
 }
 
 export function* GET_CHAT_HISTORY() {
-  console.log('###FETCHING CHAT HISTORY');
   const response = yield doApiCall(gptAPIService.getChatHistory, {}, GPT_CHAT_ACTIONS.SET_STATE);
-  console.log('###FETCHING CHAT HISTORY');
   if (response.success) {
     const { data } = response;
 
@@ -97,6 +94,29 @@ export function* GET_CHAT_HISTORY() {
     });
   }
 }
+
+export function* GET_ALL_CONVERSATIONS({ payload }) {
+  const response = yield doApiCall(
+    gptAPIService.getAllConversations,
+    payload,
+    GPT_CHAT_ACTIONS.SET_STATE
+  );
+  if (response.success) {
+    const {
+      data,
+      meta: { pagination },
+    } = response;
+
+    yield put({
+      type: GPT_CHAT_ACTIONS.SET_STATE,
+      payload: {
+        allConversations: [...data],
+        pagination,
+      },
+    });
+  }
+}
+
 export function* GET_USER_MESSAGES({ payload }) {
   const response = yield doApiCall(
     gptAPIService.getUserMessages,
@@ -106,7 +126,7 @@ export function* GET_USER_MESSAGES({ payload }) {
 
   if (response.success) {
     const { data } = response;
-
+    if (payload.cb) payload.cb();
     yield put({
       type: GPT_CHAT_ACTIONS.SET_STATE,
       payload: {
@@ -163,6 +183,19 @@ export function* GET_MESSAGE_BY_CONVERSATION_ID({ payload }) {
   }
 }
 
+export function* UPDATE_PAGINATION({ payload }) {
+  yield put({
+    type: GPT_CHAT_ACTIONS.SET_STATE,
+    payload: {
+      pagination: {
+        currentPage: payload.pagination.currentPage,
+        perPage: payload.pagination.perPage,
+        total: payload.pagination.total,
+      },
+    },
+  });
+}
+
 export function* gptChatSaga() {
   yield all([
     takeEvery(GPT_CHAT_ACTIONS.GET_CONVARSATION_ID, GET_CONVARSATION_ID),
@@ -171,5 +204,7 @@ export function* gptChatSaga() {
     takeEvery(GPT_CHAT_ACTIONS.GET_USER_MESSAGES, GET_USER_MESSAGES),
     takeEvery(GPT_CHAT_ACTIONS.SET_CHAT_DATA, SET_CHAT_DATA),
     takeEvery(GPT_CHAT_ACTIONS.CLEAR_CHAT_DATA, CLEAR_CHAT_DATA),
+    takeEvery(GPT_CHAT_ACTIONS.GET_ALL_CONVERSATIONS, GET_ALL_CONVERSATIONS),
+    takeEvery(GPT_CHAT_ACTIONS.UPDATE_PAGINATION, UPDATE_PAGINATION),
   ]);
 }
