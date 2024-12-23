@@ -57,7 +57,6 @@ const CreateUser = ({ open, onClose, roles = [], refetch }) => {
     },
     validationSchema,
     onSubmit: (values) => {
-      console.log(values);
       setLoading(true);
       dispatch({
         type: USER_ACTIONS.CREATE_USER,

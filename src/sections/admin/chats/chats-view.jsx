@@ -1,3 +1,4 @@
+/* eslint-disable no-nested-ternary */
 /* eslint-disable react-hooks/exhaustive-deps */
 
 import { format } from 'timeago.js';
@@ -122,6 +123,7 @@ const ChatList = () => {
   };
 
   const handleViewConversation = async (conversation) => {
+    setMessages([]);
     fetchMessages(conversation.id);
     setSelectedConversation(conversation);
   };
@@ -226,7 +228,13 @@ const ChatList = () => {
           <TableBody>
             {conversations?.map((conversation) => (
               <TableRow key={conversation.id}>
-                <TableCell textTransform="capitalize">{conversation.title}</TableCell>
+                <TableCell sx={{ textTransform: 'capitalize' }}>
+                  {conversation?.title
+                    ? conversation?.title?.length < 20
+                      ? conversation.title
+                      : `${conversation?.title?.substr(0, 20)}...`
+                    : 'NA'}
+                </TableCell>
                 <TableCell>{conversation.username}</TableCell>
                 <TableCell>{format(conversation.startTime)}</TableCell>
                 <TableCell align="right">

@@ -78,7 +78,6 @@ const RbacRolesView = () => {
   };
 
   const onPageChange = (page) => {
-    console.log('###', page);
     dispatch({
       type: RBAC_ACTIONS.UPDATE_PAGINATION,
       payload: {

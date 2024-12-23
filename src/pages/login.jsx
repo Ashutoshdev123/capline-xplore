@@ -14,9 +14,9 @@ export default function LoginPage() {
       <Helmet>
         <title> Login | Patient Dashboard </title>
       </Helmet>
-
       {/* <LoginView /> */}
       <TemproryLoginView />
+      git
     </>
   );
 }
