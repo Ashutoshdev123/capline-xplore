@@ -10,7 +10,6 @@ const teamService = new TeamAPIService();
 
 export function* GET_ALL_TEAMS({ payload }) {
   const response = yield doApiCall(teamService.getTeams, payload, TEAM_ACTIONS.SET_STATE);
-  console.log(response);
   if (response.success) {
     const {
       data,
