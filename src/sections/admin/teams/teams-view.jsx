@@ -72,7 +72,6 @@ const TeamsTable = () => {
     });
 
   const fetchTeamsData = async () => {
-    console.log('### FETCHING TEAMS DATA');
     dispatch({
       type: TEAM_ACTIONS.GET_ALL_TEAMS,
       payload: {
@@ -99,7 +98,6 @@ const TeamsTable = () => {
   };
 
   const onPageChange = (page) => {
-    console.log('###', page);
     dispatch({
       type: TEAM_ACTIONS.UPDATE_PAGINATION,
       payload: {

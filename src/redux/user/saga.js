@@ -9,9 +9,7 @@ import { UserAPIService } from '../../services/user/user';
 const userService = new UserAPIService();
 
 export function* GET_ALL_USERS({ payload }) {
-  console.log('### Dispatched');
   const response = yield doApiCall(userService.getAllUsers, payload, USER_ACTIONS.SET_STATE);
-  console.log('### RESPONSE, ', response);
   if (response.success) {
     const {
       data,
@@ -81,7 +79,6 @@ export function* GET_USER_BY_ID({ payload }) {
 
 export function* UPDATE_USER({ payload }) {
   const response = yield doApiCall(userService.updateUser, payload, USER_ACTIONS.SET_STATE);
-  console.log('### INSIDE SAGA');
   if (response.success) {
     toast.success('User updated successfull', {
       position: 'top-right',

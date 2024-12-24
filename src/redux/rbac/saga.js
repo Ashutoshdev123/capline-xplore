@@ -28,7 +28,6 @@ export function* GET_AVAILABLE_ROLES({ payload }) {
 
 export function* GET_ALL_PERMISSIONS({ payload }) {
   const response = yield doApiCall(rbacService.getAllPermissions, payload, RBAC_ACTIONS.SET_STATE);
-  console.log('### RESPONSE, ', response);
   if (response.success) {
     const {
       data,

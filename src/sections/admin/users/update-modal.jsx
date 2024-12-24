@@ -62,7 +62,6 @@ const UpdateModal = ({ open, refetch, onClose, user, onUpdate, onDelete }) => {
     validationSchema,
     onSubmit: (values) => {
       const body = { ...values, email: undefined, id: user.id };
-      console.log(body);
       setLoading(true);
       dispatch({
         type: USER_ACTIONS.UPDATE_USER,

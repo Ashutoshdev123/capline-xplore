@@ -113,7 +113,6 @@ const UsersView = () => {
     });
   };
   const onPageChange = (page) => {
-    console.log('###', page);
     dispatch({
       type: USER_ACTIONS.UPDATE_PAGINATION,
       payload: {
@@ -196,7 +195,6 @@ const UsersView = () => {
               className="flex-1"
               value={query}
               onChange={(e) => {
-                console.log('###', e.target.value);
                 setQuery(e.target.value);
               }}
               InputProps={{

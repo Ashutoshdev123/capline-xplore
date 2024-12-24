@@ -6,7 +6,15 @@ import React, { useRef, useState, useEffect } from 'react';
 
 import { Send } from '@mui/icons-material';
 import { styled } from '@mui/material/styles';
-import { Box, Paper, Avatar, TextField, Typography, IconButton } from '@mui/material';
+import {
+  Box,
+  Paper,
+  Avatar,
+  TextField,
+  Typography,
+  IconButton,
+  InputAdornment,
+} from '@mui/material';
 
 import TypingEffect from './typing-effect';
 import ChatHistorySidebar from '../chat-history';
@@ -66,11 +74,7 @@ const MessageBubble = React.memo(({ message, isUser }) => {
   const formatedResponse = processFormattedText(cleanedResponse);
 
   return (
-    <Box
-      display="flex"
-      justifyContent={isUser ? 'flex-end' : 'flex-start'}
-      
-    >
+    <Box display="flex" justifyContent={isUser ? 'flex-end' : 'flex-start'}>
       {!isUser && (
         <Box
           component="img"
@@ -83,11 +87,11 @@ const MessageBubble = React.memo(({ message, isUser }) => {
             position: 'relative',
             marginRight: '8px',
             padding: '2px',
-            border: '1px solid lightgrey'
+            border: '1px solid lightgrey',
           }}
         />
       )}
-      <StyledMessageBubble elevation={1} isUser={isUser} >
+      <StyledMessageBubble elevation={1} isUser={isUser}>
         {message?.isNew ? (
           <TypingEffect
             text={message?.message || ''}
@@ -246,7 +250,6 @@ export default function ChatComponent() {
 
   useEffect(() => {
     if (!chatHistory || !chatHistory?.messages || chatHistory?.messages?.length === 0) {
-      console.log('### SETTING CHAT HISTORY TO NULL');
       setConversationId('');
     }
     setMessages(chatHistory?.messages?.length === 0 ? [...messages] : chatHistory?.messages || []);
@@ -301,14 +304,36 @@ export default function ChatComponent() {
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder="Type a message"
+              multiline
+              maxRows={6}
+              minRows={1}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                  handleSubmit(e);
+                }
+              }}
               InputProps={{
                 endAdornment: (
-                  <IconButton color="primary" type="submit" disabled={isLoading}>
-                    <Send />
-                  </IconButton>
+                  <InputAdornment position="end">
+                    <IconButton color="primary" onClick={handleSubmit} disabled={isLoading}>
+                      <Send />
+                    </IconButton>
+                  </InputAdornment>
                 ),
               }}
               disabled={isLoading}
+              sx={{
+                '& .MuiInputBase-root': {
+                  alignItems: 'flex-end',
+                  padding: '8px 14px',
+                  transition: 'all 0.2s ease',
+                },
+                '& .MuiInputAdornment-root': {
+                  marginTop: '0 !important',
+                  marginBottom: '6px',
+                  height: 'fit-content',
+                },
+              }}
             />
           </form>
         </Box>

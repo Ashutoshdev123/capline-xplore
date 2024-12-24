@@ -71,7 +71,6 @@ const ForgotPasswordView = () => {
   const handleForgotPassword = async (values, { setSubmitting }) => {
     try {
       setLoading(true); // Set loading state to true before dispatch
-      console.log(values);
       dispatch({
         type: AUTH_ACTIONS.FORGOT_PASSWORD,
         payload: {

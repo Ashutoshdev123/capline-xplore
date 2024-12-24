@@ -50,7 +50,6 @@ const CreatePermissions = ({ open, onClose, refetch }) => {
     },
     validationSchema,
     onSubmit: (values) => {
-      console.log('####', values);
       setLoading(true);
       dispatch({
         type: RBAC_ACTIONS.CREATE_PERMISSION,

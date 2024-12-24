@@ -1,10 +1,10 @@
 /* eslint-disable react/prop-types */
 // eslint-disable-next-line import/no-extraneous-dependencies
 import { format } from 'timeago.js';
-import React, { useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 
-import { styled } from '@mui/material/styles';
+import { styled, keyframes } from '@mui/material/styles';
 import { Add, ChevronLeft, ChevronRight } from '@mui/icons-material';
 import { Box, List, Divider, ListItem, Typography, IconButton, ListItemText } from '@mui/material';
 
@@ -23,6 +23,14 @@ const SidebarContainer = styled(Box)(({ theme, open }) => ({
   transform: open ? 'translateX(0)' : 'translateX(-120%)',
 }));
 
+// Add this after your imports
+const wiggleAnimation = keyframes`
+  0% { transform: translateX(0px); }
+  50% { transform: translateX(25px); }
+  100% { transform: translateX(0px); }
+`;
+
+// Modified ToggleButton component
 const ToggleButton = styled(Box)(({ theme, open }) => ({
   position: 'absolute',
   top: '50%',
@@ -31,12 +39,18 @@ const ToggleButton = styled(Box)(({ theme, open }) => ({
   transition: theme.transitions.create(['left'], {
     duration: theme.transitions.duration.standard,
   }),
+  '& .chevron-icon': {
+    animation: `${wiggleAnimation} 2s ease-in-out infinite`,
+    animationPlayState: 'paused', // Initially paused
+  },
+  '&.animate-initially .chevron-icon': {
+    animationPlayState: 'running', // Will run when animate-initially class is present
+  },
 }));
 
 const ChatHistoryItem = ({ title, snippet, time, isActive, conversationId, toggle }) => {
   const dispatch = useDispatch();
   const updateCurrentChat = () => {
-    // console.log(conversationId);
     dispatch({ type: GPT_CHAT_ACTIONS.SET_CHAT_DATA, payload: { conversationId } });
     toggle();
   };
@@ -50,6 +64,7 @@ const ChatHistoryItem = ({ title, snippet, time, isActive, conversationId, toggl
         borderRadius: 1,
         cursor: 'pointer',
         background: isActive ? '#e5e7eb' : '',
+        textTransform: 'capitalize',
         my: 0.5,
         '&.Mui-selected': {
           backgroundColor: 'action.selected',
@@ -57,7 +72,7 @@ const ChatHistoryItem = ({ title, snippet, time, isActive, conversationId, toggl
       }}
     >
       <ListItemText
-        primary={title}
+        primary={title?.length < 15 ? title : `${title.substr(0, 15)}...`}
         secondary={snippet}
         primaryTypographyProps={{ variant: 'subtitle2', noWrap: true }}
         secondaryTypographyProps={{ variant: 'body2', noWrap: true }}
@@ -72,16 +87,22 @@ const ChatHistoryItem = ({ title, snippet, time, isActive, conversationId, toggl
 export default function ChatHistorySidebar({ isOpen, toggle }) {
   const dispatch = useDispatch();
   const { history, aiChatData } = useSelector((reducer) => reducer.gptChatReducer);
+  const [shouldAnimate, setShouldAnimate] = useState(true);
 
   useEffect(() => {
-    // will write
-    console.log('###STARTING THE FETCH SCRIPT');
-    console.log('###', GPT_CHAT_ACTIONS.GET_CHAT_HISTORY);
+    // Stop animation after 10 seconds
+    const timer = setTimeout(() => {
+      setShouldAnimate(false);
+    }, 10000);
+
+    return () => clearTimeout(timer);
+  }, []);
+
+  useEffect(() => {
     dispatch({ type: GPT_CHAT_ACTIONS.GET_CHAT_HISTORY });
   }, [aiChatData.conversationId, dispatch]);
 
   const onNewChat = () => {
-    console.log('HEY SUP');
     dispatch({ type: GPT_CHAT_ACTIONS.CLEAR_CHAT_DATA });
     toggle();
   };
@@ -139,11 +160,15 @@ export default function ChatHistorySidebar({ isOpen, toggle }) {
         </List>
         <Divider />
       </SidebarContainer>
-      <ToggleButton open={isOpen} onClick={toggle}>
+      <ToggleButton
+        open={isOpen}
+        onClick={toggle}
+        className={shouldAnimate ? 'animate-initially' : ''}
+      >
         {isOpen ? (
-          <ChevronLeft sx={{ width: 36, height: 36, marginLeft: 2 }} />
+          <ChevronLeft className="chevron-icon" sx={{ width: 40, height: 40, marginLeft: 2 }} />
         ) : (
-          <ChevronRight sx={{ width: 36, height: 36 }} />
+          <ChevronRight className="chevron-icon" sx={{ width: 40, height: 40 }} />
         )}
       </ToggleButton>
     </Box>

@@ -73,7 +73,6 @@ const RolePermissionsManager = () => {
   }, [rbacData.roles]);
 
   useEffect(() => {
-    // console.log("###",rbacData.permissions)
     setAllPermissions(rbacData.permissions);
     setRolePermissions(rbacData.rolePermissions);
   }, [rbacData.rolePermissions, rbacData.permissions]);

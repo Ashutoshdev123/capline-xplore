@@ -103,10 +103,6 @@ export default function AppView() {
     });
   };
 
-  // useEffect(() => {
-  //   console.log('### isLoading: ', isLoading);
-  // }, [isLoading]);
-
   useEffect(() => {
     setIsLoading(false);
     setLocalPatientData(patientData);
@@ -121,7 +117,6 @@ export default function AppView() {
   };
 
   const handlePatientSelect = (selectedPatient, searchQuery) => {
-    console.log('### selectedPatient from DB', selectedPatient);
     setLocalPatientData(selectedPatient);
     dispatch({
       type: PATIENT_ACTIONS.PATIENT_ACCESS_LOG,
@@ -132,10 +127,6 @@ export default function AppView() {
       },
     });
   };
-
-  // useEffect(() => {
-  //   console.log('### selectedOfficeDetails', selectedOfficeDetails);
-  // }, [selectedOfficeDetails]);
 
   return (
     <Container maxWidth="xl">
