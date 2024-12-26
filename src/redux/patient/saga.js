@@ -18,6 +18,7 @@ export function* GET_PATIENT({ payload }) {
 
   if (response.success) {
     const { data } = response;
+    payload.onSuccess(data);
 
     yield put({
       type: PATIENT_ACTIONS.SET_STATE,
@@ -26,6 +27,7 @@ export function* GET_PATIENT({ payload }) {
       },
     });
   } else {
+    payload.onFailuer();
     toast.warning('Patient Not found', {
       position: 'top-right',
       autoClose: '5000',

@@ -1,17 +1,25 @@
 /* eslint-disable react/prop-types */
 import React, { useState } from 'react';
+import { useDispatch } from 'react-redux';
 
+import SyncIcon from '@mui/icons-material/Sync';
+// MUI Icons
 import PersonIcon from '@mui/icons-material/Person';
+import UpdateIcon from '@mui/icons-material/Update';
+import VerifiedIcon from '@mui/icons-material/Verified';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import LocalHospitalIcon from '@mui/icons-material/LocalHospital';
 import HealthAndSafetyIcon from '@mui/icons-material/HealthAndSafety';
+// MUI Components
 import {
   Box,
   Card,
   Grid,
+  Chip,
   Avatar,
+  Button,
   Divider,
   Tooltip,
   Accordion,
@@ -20,9 +28,12 @@ import {
   CardContent,
   AccordionSummary,
   AccordionDetails,
+  CircularProgress,
 } from '@mui/material';
 
-const InfoItem = ({ label, value, emphasized = false }) => {
+import { PATIENT_ACTIONS } from '../../redux/patient/action';
+
+const InfoItem = ({ label, value, emphasized = false, comparison }) => {
   const [isCopied, setIsCopied] = useState(false);
   const [showTooltip, setShowTooltip] = useState(false);
 
@@ -43,19 +54,56 @@ const InfoItem = ({ label, value, emphasized = false }) => {
   return (
     <Box sx={{ mb: 2, display: 'flex', alignItems: 'flex-start' }}>
       <Box sx={{ flexGrow: 1 }}>
-        <Typography variant="caption" component="div" color="text.secondary" sx={{ mb: 0.5 }}>
-          {label}
-        </Typography>
-        <Typography
-          variant={emphasized ? 'subtitle1' : 'body2'}
-          component="div"
-          sx={{
-            fontWeight: emphasized ? 600 : 400,
-            color: emphasized ? 'primary.main' : 'text.primary',
-          }}
-        >
-          {value || 'N/A'}
-        </Typography>
+        <Box sx={{ display: 'flex', alignItems: 'center', mb: 0.5 }}>
+          <Typography variant="caption" color="text.secondary">
+            {label}
+          </Typography>
+          {comparison && (
+            <Box sx={{ ml: 1 }}>
+              {comparison.isEqual ? (
+                <Chip
+                  size="small"
+                  icon={<VerifiedIcon sx={{ fontSize: '1rem' }} />}
+                  label="Verified"
+                  color="success"
+                  sx={{ height: 20, '& .MuiChip-label': { px: 1, fontSize: '0.7rem' } }}
+                />
+              ) : (
+                <Chip
+                  size="small"
+                  icon={<UpdateIcon sx={{ fontSize: '1rem' }} />}
+                  label="Updated in ES"
+                  color="warning"
+                  sx={{ height: 20, '& .MuiChip-label': { px: 1, fontSize: '0.7rem' } }}
+                />
+              )}
+            </Box>
+          )}
+        </Box>
+        <Box sx={{ display: 'flex', alignItems: 'flex-start' }}>
+          <Typography
+            variant={emphasized ? 'subtitle1' : 'body2'}
+            sx={{
+              fontWeight: emphasized ? 600 : 400,
+              color: emphasized ? 'primary.main' : 'text.primary',
+            }}
+          >
+            {value || 'N/A'}
+          </Typography>
+          {comparison && !comparison.isEqual && (
+            <Typography
+              variant="body2"
+              sx={{
+                ml: 1,
+                color: 'warning.main',
+                fontStyle: 'italic',
+                fontSize: '0.875rem',
+              }}
+            >
+              (ES: {comparison.esValue || 'N/A'})
+            </Typography>
+          )}
+        </Box>
       </Box>
       <Tooltip
         open={showTooltip}
@@ -96,10 +144,44 @@ const AccordionHeader = ({ icon: Icon, title, count }) => (
 );
 
 const PatientInfoCard = ({ patientData }) => {
+  const dispatch = useDispatch();
   const [expanded, setExpanded] = useState('personal');
+  const [isValidating, setIsValidating] = useState(false);
+  const [esData, setEsData] = useState(null);
 
   const handleAccordionChange = (panel) => (event, isExpanded) => {
     setExpanded(isExpanded ? panel : false);
+  };
+
+  const compareData = (original, es, field) => {
+    if (!es) return { isEqual: true };
+    return {
+      isEqual: original[field] === es[field],
+      originalValue: original[field],
+      esValue: es[field],
+    };
+  };
+
+  const handleEsValidation = () => {
+    setIsValidating(true);
+    const onSuccess = (response) => {
+      setEsData(response);
+      setIsValidating(false);
+    };
+    dispatch({
+      type: PATIENT_ACTIONS.GET_PATIENT_DATA,
+      payload: {
+        onSuccess,
+        onError: () => {
+          setIsValidating(false);
+        },
+        queryParams: {
+          patientId: patientData.patientID,
+          officeName: patientData.office.officeName,
+          source: 'es',
+        },
+      },
+    });
   };
 
   function getFullAddress(data) {
@@ -172,13 +254,32 @@ const PatientInfoCard = ({ patientData }) => {
                 {getInitials(patientData.patientName)}
               </Avatar>
             </Grid>
-            <Grid item>
+            <Grid item xs>
               <Typography variant="h5" component="div" sx={{ fontWeight: 600 }}>
                 {patientData.patientName}
               </Typography>
               <Typography variant="body2" color="text.secondary">
                 Patient ID: {patientData.patientID}
               </Typography>
+            </Grid>
+            <Grid item>
+              <Button
+                variant="outlined"
+                color="primary"
+                onClick={handleEsValidation}
+                disabled={isValidating}
+                startIcon={isValidating ? <CircularProgress size={20} /> : <SyncIcon />}
+                sx={{
+                  borderRadius: 2,
+                  px: 3,
+                  boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
+                  '&:hover': {
+                    boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
+                  },
+                }}
+              >
+                {isValidating ? 'Validating...' : 'Validate in ES'}
+              </Button>
             </Grid>
           </Grid>
         </Box>
@@ -216,6 +317,7 @@ const PatientInfoCard = ({ patientData }) => {
                       label={item.label}
                       value={item.key ? patientData[item.key] : item.value}
                       emphasized={item.emphasized}
+                      comparison={esData ? compareData(patientData, esData, item.key) : null}
                     />
                   </Grid>
                 ))}
@@ -252,6 +354,7 @@ const PatientInfoCard = ({ patientData }) => {
                       label={item.label}
                       value={patientData[item.key]}
                       emphasized={item.emphasized}
+                      comparison={esData ? compareData(patientData, esData, item.key) : null}
                     />
                   </Grid>
                 ))}
@@ -287,6 +390,7 @@ const PatientInfoCard = ({ patientData }) => {
                       label={item.label}
                       value={patientData[item.key]}
                       emphasized={item.emphasized}
+                      comparison={esData ? compareData(patientData, esData, item.key) : null}
                     />
                   </Grid>
                 ))}
