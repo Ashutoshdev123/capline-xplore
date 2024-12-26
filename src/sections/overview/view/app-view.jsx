@@ -92,9 +92,17 @@ export default function AppView() {
 
   const handleSearch = () => {
     setIsLoading(true);
+    const onSuccess = (response) => {
+      setLocalPatientData(response);
+      setIsLoading(false);
+    };
     dispatch({
       type: PATIENT_ACTIONS.GET_PATIENT_DATA,
       payload: {
+        onSuccess,
+        onError: () => {
+          setIsLoading(false);
+        },
         queryParams: {
           patientId: patientID,
           officeName: selectedOfficeDetails?.officeName,
