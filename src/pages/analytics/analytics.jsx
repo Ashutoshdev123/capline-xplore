@@ -6,7 +6,7 @@ export default function AnalyticsView() {
   return (
     <>
       <Helmet>
-        <title> Analytics | Dashboard </title>
+        <title> Analytics | Capline Xplore </title>
       </Helmet>
       <Analytics />
     </>

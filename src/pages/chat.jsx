@@ -8,7 +8,7 @@ export default function ChatPage() {
   return (
     <>
       <Helmet>
-        <title> Capline GPT </title>
+        <title> GPT | Capline Xplore </title>
       </Helmet>
 
       <ChatView />

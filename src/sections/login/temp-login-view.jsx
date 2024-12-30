@@ -266,7 +266,7 @@ export default function TemproryLoginView() {
                     Welcome Back
                   </Typography>
                   <Typography variant="body2" color="text.secondary" fontSize={22}>
-                    Patient Details Dashboard
+                    Capline Xplore
                   </Typography>
                 </Stack>
 

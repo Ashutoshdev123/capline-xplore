@@ -7,7 +7,7 @@ export default function ResetPasswordPage() {
   return (
     <>
       <Helmet>
-        <title> Reset Password | Patient Dashboard </title>
+        <title> Reset Password | Capline Xplore </title>
       </Helmet>
       <ResetPasswordView />
     </>
