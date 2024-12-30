@@ -71,7 +71,6 @@ export default function LoginView() {
     window.open(`${import.meta.env.VITE_APP_BASE_URL}${AUTH_API_ROUTES.GOOGLE_LOGIN}`, '_self');
   };
 
-
   useEffect(() => {
     const container = document.getElementById('snow-container');
     const snowBuildUpCanvas = document.getElementById('snow-build-up');
@@ -82,18 +81,18 @@ export default function LoginView() {
     snowBuildUpCanvas.height = container.offsetHeight;
 
     const snowLevels = new Array(snowBuildUpCanvas.width).fill(0);
-    const maxSnowDepth = 80; 
+    const maxSnowDepth = 80;
 
     const snowflakeCharacters = ['❄', '*', '❉', '❃', '❅'];
 
     let snowflakeCounter = 0;
     let snowflakeCreationRate;
-    let isMelting = false; 
+    let isMelting = false;
 
     if (window.innerWidth > 768) {
-      snowflakeCreationRate = 7; 
+      snowflakeCreationRate = 7;
     } else {
-      snowflakeCreationRate = 8; 
+      snowflakeCreationRate = 8;
     }
 
     let lastFrameTime = performance.now();
@@ -148,10 +147,7 @@ export default function LoginView() {
 
             const accumulationWidth = Math.ceil(snowflakeSize * 2);
             for (let i = -accumulationWidth; i <= accumulationWidth; i++) {
-              const xIndex = Math.min(
-                Math.max(snowflakeX + i, 0),
-                snowLevels.length - 1
-              );
+              const xIndex = Math.min(Math.max(snowflakeX + i, 0), snowLevels.length - 1);
               const distance = Math.abs(i);
               const falloff = Math.exp(-distance / 5);
 
@@ -193,9 +189,8 @@ export default function LoginView() {
     }
 
     function checkFullSnow() {
-      return snowLevels.every(level => level >= maxSnowDepth);
+      return snowLevels.every((level) => level >= maxSnowDepth);
     }
-    
 
     function animate() {
       const currentTime = performance.now();
@@ -224,8 +219,6 @@ export default function LoginView() {
     animate();
   }, []);
 
-
-
   return (
     <Container maxWidth={false} disableGutters>
       <div
@@ -241,28 +234,26 @@ export default function LoginView() {
           zIndex: 1,
         }}
       >
-      <canvas
-        id="snow-build-up"
-        style={{
-          position: 'absolute',
-          bottom: 0,
-          width: '100%',
-          height: '100%',
-          zIndex: 1,
-        }}
-      ></canvas>
-    </div>
-
+        <canvas
+          id="snow-build-up"
+          style={{
+            position: 'absolute',
+            bottom: 0,
+            width: '100%',
+            height: '100%',
+            zIndex: 1,
+          }}
+        ></canvas>
+      </div>
 
       <Box
         sx={{
           ...bgGradient({
-            color:
-             alpha('#000', 0.6),
+            color: alpha('#000', 0.6),
             imgUrl: '/assets/background/background_1.jpg',
           }),
           height: 1,
-        }}  
+        }}
       >
         <Container maxWidth="sm">
           <Stack spacing={4} justifyContent="center" alignItems="center" minHeight="100vh" py={4}>
@@ -286,7 +277,7 @@ export default function LoginView() {
                     Welcome Back
                   </Typography>
                   <Typography variant="body2" color="text.secondary" fontSize={22}>
-                    Patient Details Dashboard
+                    Capline Xplore
                   </Typography>
                 </Stack>
 

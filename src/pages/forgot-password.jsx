@@ -6,7 +6,7 @@ export default function ForgotPasswordPage() {
   return (
     <>
       <Helmet>
-        <title> Forgot Password | Patient Dashboard </title>
+        <title> Forgot Password | Capline Xplore </title>
       </Helmet>
       <ForgotPasswordView />
     </>
