@@ -1,3 +1,6 @@
+/* eslint-disable jsx-a11y/click-events-have-key-events */
+/* eslint-disable jsx-a11y/no-static-element-interactions */
+/* eslint-disable import/no-duplicates */
 /* eslint-disable react/prop-types */
 import React, { useState } from 'react';
 import { useDispatch } from 'react-redux';
@@ -10,6 +13,7 @@ import VerifiedIcon from '@mui/icons-material/Verified';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
+import AppointmentIcon from '@mui/icons-material/CalendarMonth';
 import LocalHospitalIcon from '@mui/icons-material/LocalHospital';
 import HealthAndSafetyIcon from '@mui/icons-material/HealthAndSafety';
 // MUI Components
@@ -18,14 +22,21 @@ import {
   Card,
   Grid,
   Chip,
+  Paper,
+  Table,
   Avatar,
   Button,
   Divider,
   Tooltip,
+  TableRow,
   Accordion,
+  TableBody,
+  TableCell,
+  TableHead,
   Typography,
   IconButton,
   CardContent,
+  TableContainer,
   AccordionSummary,
   AccordionDetails,
   CircularProgress,
@@ -143,16 +154,17 @@ const AccordionHeader = ({ icon: Icon, title, count }) => (
   </Box>
 );
 
-const PatientInfoCard = ({ patientData }) => {
+const PatientInfoCard = ({ patientData, appointments = [] }) => {
   const dispatch = useDispatch();
-  const [expanded, setExpanded] = useState('personal');
+  const [expanded, setExpanded] = useState(['personal']);
   const [isValidating, setIsValidating] = useState(false);
   const [esData, setEsData] = useState(null);
 
-  const handleAccordionChange = (panel) => (event, isExpanded) => {
-    setExpanded(isExpanded ? panel : false);
+  const handleAccordionChange = (panel) => (_, isExpandedValue) => {
+    setExpanded((prev) =>
+      isExpandedValue ? [...prev, panel] : prev.filter((item) => item !== panel)
+    );
   };
-
   const compareData = (original, es, field) => {
     if (!es) return { isEqual: true };
     return {
@@ -161,6 +173,8 @@ const PatientInfoCard = ({ patientData }) => {
       esValue: es[field],
     };
   };
+
+  const isExpanded = (key) => expanded.includes(key);
 
   const handleEsValidation = () => {
     setIsValidating(true);
@@ -290,7 +304,7 @@ const PatientInfoCard = ({ patientData }) => {
         <Box sx={{ mt: 2 }}>
           {/* Personal Information Accordion */}
           <Accordion
-            expanded={expanded === 'personal'}
+            expanded={isExpanded('personal')}
             onChange={handleAccordionChange('personal')}
             sx={{
               '&:before': { display: 'none' },
@@ -327,7 +341,7 @@ const PatientInfoCard = ({ patientData }) => {
 
           {/* Primary Insurance Accordion */}
           <Accordion
-            expanded={expanded === 'primary'}
+            expanded={isExpanded('primary')}
             onChange={handleAccordionChange('primary')}
             sx={{
               '&:before': { display: 'none' },
@@ -364,7 +378,7 @@ const PatientInfoCard = ({ patientData }) => {
 
           {/* Secondary Insurance Accordion */}
           <Accordion
-            expanded={expanded === 'secondary'}
+            expanded={isExpanded('secondary')}
             onChange={handleAccordionChange('secondary')}
             sx={{
               '&:before': { display: 'none' },
@@ -397,9 +411,105 @@ const PatientInfoCard = ({ patientData }) => {
               </Grid>
             </AccordionDetails>
           </Accordion>
+
+          {/* Secondary Insurance Accordion */}
+          <Accordion
+            expanded={isExpanded('appointment')}
+            onChange={handleAccordionChange('appointment')}
+            sx={{
+              '&:before': { display: 'none' },
+              boxShadow: 'none',
+              '&.Mui-expanded': {
+                boxShadow: '0 4px 12px rgba(0,0,0,0.05)',
+                bgcolor: '#f8f9fa',
+              },
+            }}
+          >
+            <AccordionSummary expandIcon={<ExpandMoreIcon />}>
+              <AccordionHeader
+                icon={AppointmentIcon}
+                title="Appointment Details"
+                count={appointments.length || 0}
+              />
+            </AccordionSummary>
+            <AccordionDetails>
+              <Grid item xs={12}>
+                <InsuranceHistoryTable data={appointments} />
+              </Grid>
+            </AccordionDetails>
+          </Accordion>
         </Box>
       </CardContent>
     </Card>
+  );
+};
+
+// eslint-disable-next-line no-unused-vars
+const InsuranceHistoryTable = ({ data }) => {
+  const [expandedRows, setExpandedRows] = useState({});
+
+  const formatDate = (dateString) =>
+    new Date(dateString).toLocaleDateString('en-US', {
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    });
+
+  const truncateText = (text, maxLength = 50) => {
+    if (text.length <= maxLength) return text;
+    return `${text.slice(0, maxLength)}...`;
+  };
+
+  const toggleRowExpansion = (index) => {
+    setExpandedRows((prev) => ({
+      ...prev,
+      [index]: !prev[index],
+    }));
+  };
+
+  return (
+    <TableContainer component={Paper} className="mt-4 shadow-sm">
+      <Table className="min-w-full">
+        <TableHead>
+          <TableRow className="bg-gray-50">
+            <TableCell className="font-semibold">Date of Service</TableCell>
+            <TableCell className="font-semibold">Chair</TableCell>
+            <TableCell className="font-semibold">Plan Type</TableCell>
+            <TableCell className="font-semibold">Status</TableCell>
+            <TableCell className="font-semibold max-w-md">Notes</TableCell>
+          </TableRow>
+        </TableHead>
+        <TableBody>
+          {data.map((row, index) => (
+            <TableRow key={index} className={index % 2 === 0 ? 'bg-white' : 'bg-gray-50'}>
+              <TableCell>{formatDate(row.dos)}</TableCell>
+              <TableCell>{row.chair}</TableCell>
+              <TableCell>{row.planType}</TableCell>
+              <TableCell>
+                <span
+                  className={`px-3 py-1 rounded-full text-xs font-medium ${
+                    row.status === 'confirmed' ? 'bg-green-500 text-white' : 'bg-red-500 text-white'
+                  }`}
+                >
+                  {row.status}
+                </span>
+              </TableCell>
+              <TableCell className="max-w-md">
+                <div style={{ cursor: 'pointer' }} onClick={() => toggleRowExpansion(index)}>
+                  {expandedRows[index] ? (
+                    <div className="whitespace-pre-line">{row.notes}</div>
+                  ) : (
+                    <Tooltip title="Click to show more" arrow>
+                      <div className="whitespace-pre-line">{truncateText(row.notes)}</div>
+                    </Tooltip>
+                  )}
+                </div>
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </TableContainer>
   );
 };
 

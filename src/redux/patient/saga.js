@@ -41,6 +41,41 @@ export function* GET_PATIENT({ payload }) {
   }
 }
 
+export function* GET_APPOINTMENT_DETAILS({ payload }) {
+  yield put({
+    type: PATIENT_ACTIONS.SET_STATE,
+    payload: {
+      appointments: [],
+    },
+  });
+  const response = yield doApiCall(
+    patientService.getAppointmentDetails,
+    payload,
+    PATIENT_ACTIONS.SET_STATE
+  );
+
+  if (response.success) {
+    const { data } = response;
+    yield put({
+      type: PATIENT_ACTIONS.SET_STATE,
+      payload: {
+        appointments: data,
+      },
+    });
+  } else {
+    toast.warning('Patient Not found', {
+      position: 'top-right',
+      autoClose: '5000',
+      hideProgressBar: true,
+      closeButton: true,
+      closeOnClick: true,
+      draggable: false,
+      progress: undefined,
+      theme: 'colored',
+    });
+  }
+}
+
 export function* GET_PATIENT_BY_NAME({ payload }) {
   const response = yield doApiCall(
     patientService.getPatientDetailsByName,
@@ -117,5 +152,6 @@ export function* patientSaga() {
     takeEvery(PATIENT_ACTIONS.GET_OFFICES, GET_OFFICES),
     takeEvery(PATIENT_ACTIONS.CLEAR_PATIENT_SEARCH_DATA, CLEAR_PATIENT_SEARCH_DATA),
     takeEvery(PATIENT_ACTIONS.PATIENT_ACCESS_LOG, PATIENT_ACCESS_LOG),
+    takeEvery(PATIENT_ACTIONS.GET_APPOINTMENT_DETAILS, GET_APPOINTMENT_DETAILS),
   ]);
 }
