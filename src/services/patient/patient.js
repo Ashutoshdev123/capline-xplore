@@ -26,4 +26,10 @@ export class PatientAPIService {
   generatePatientAccessLog = async (payload) => {
     return this.client.post(PATIENT_API_ROUTES.PATIENT_ACCESS_LOG, payload);
   };
+
+  getAppointmentDetails = async ({ queryParams }) => {
+    return this.client.get(
+      `${PATIENT_API_ROUTES.APPOINTMENT_DETAILS}?${qs.stringify(queryParams)}`
+    );
+  };
 }

@@ -62,7 +62,7 @@ export default function AppView() {
 
   const { patientData } = useSelector((reducer) => reducer.patientReducer);
   const { userDetails } = useSelector((reducer) => reducer.authReducer);
-  const { officeData } = useSelector((reducer) => reducer.patientReducer);
+  const { officeData, appointments } = useSelector((reducer) => reducer.patientReducer);
 
   const firstName = localUserDetails?.name?.split(' ')[0];
   const displayName = `${getGreetingMessage()}! ${firstName || ''} `;
@@ -90,7 +90,19 @@ export default function AppView() {
     }
   }, [userDetails]);
 
-  const handleSearch = () => {
+  const getAppointmentDetails = async (patientId, officeName) => {
+    dispatch({
+      type: PATIENT_ACTIONS.GET_APPOINTMENT_DETAILS,
+      payload: {
+        queryParams: {
+          patientId,
+          officeName,
+        },
+      },
+    });
+  };
+
+  const getPatientData = async () => {
     setIsLoading(true);
     const onSuccess = (response) => {
       setLocalPatientData(response);
@@ -111,6 +123,11 @@ export default function AppView() {
     });
   };
 
+  const handleSearch = () => {
+    getPatientData();
+    getAppointmentDetails(patientID, selectedOfficeDetails?.officeName);
+  };
+
   useEffect(() => {
     setIsLoading(false);
     setLocalPatientData(patientData);
@@ -125,6 +142,7 @@ export default function AppView() {
   };
 
   const handlePatientSelect = (selectedPatient, searchQuery) => {
+    getAppointmentDetails(selectedPatient.patientID, selectedPatient.office.officeName);
     setLocalPatientData(selectedPatient);
     dispatch({
       type: PATIENT_ACTIONS.PATIENT_ACCESS_LOG,
@@ -224,7 +242,7 @@ export default function AppView() {
               <PatientInfoCardSkeleton />
             </Box>
           ) : localPatientData && Object.keys(localPatientData).length > 0 ? (
-            <PatientInfoCard patientData={localPatientData} />
+            <PatientInfoCard appointments={appointments || []} patientData={localPatientData} />
           ) : localPatientData && Object.keys(localPatientData).length === 0 ? (
             <Typography variant="body1" sx={{ mt: 2, textAlign: 'center' }}>
               Patient Details not found
