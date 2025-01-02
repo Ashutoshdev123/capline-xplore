@@ -25,4 +25,13 @@ export class UserAPIService {
   createUser = async ({ body }) => {
     return this.client.post(USER_API_ROUTES.PROFILE, body);
   };
+
+  updatepassword = async ({ body }) => {
+    return this.client.patch(USER_API_ROUTES.UPDATE_PASSWORD, body);
+  };
+  
+  resetPassword = ({body}) => {
+    return this.client.patch(USER_API_ROUTES.RESET_PASSWORD, body);
+  };
+
 }

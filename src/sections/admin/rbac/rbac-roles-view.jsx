@@ -51,19 +51,6 @@ const RbacRolesView = () => {
     fetchRoles();
   }, [pagination.perPage, pagination.currentPage]);
 
-  const getStatusColor = (status) => {
-    switch (status) {
-      case 'Active':
-        return 'success';
-      case 'Pending':
-        return 'warning';
-      case 'Banned':
-        return 'error';
-      default:
-        return 'default';
-    }
-  };
-
   const onChangeRowsPerPage = (perPage) => {
     dispatch({
       type: RBAC_ACTIONS.UPDATE_PAGINATION,
@@ -129,7 +116,17 @@ const RbacRolesView = () => {
                   <TableCell>{format(role.createdAt)}</TableCell>
                   <TableCell>{format(role.updatedAt)}</TableCell>
                   <TableCell>
-                    <Chip label="Active" color={getStatusColor('Active')} size="small" />
+                    <Chip
+                      label={role?.status === 1 ? 'Active' : 'Inactive'}
+                      size="small"
+                      variant="outlined"
+                      sx={{
+                        backgroundColor: role?.status === 1 ? '#dbffd9' : '#ffdddd',
+                        borderColor: role?.status === 1 ? 'green' : 'red',
+                        color: role?.status === 1 ? 'green' : 'red', 
+                        borderRadius: '5px',
+                      }}
+                    />{' '}
                   </TableCell>
                   <TableCell align="right">
                     <IconButton size="small">

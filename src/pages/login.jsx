@@ -7,7 +7,7 @@ import { history } from 'src/main';
 // import { LoginView } from 'src/sections/login';
 import TemproryLoginView from 'src/sections/login/temp-login-view';
 
-// import TemproryLoginView from 'src/sections/login/temp-login-view';
+// import { LoginView } from 'src/sections/login';
 
 // ----------------------------------------------------------------------
 
@@ -19,6 +19,9 @@ export default function LoginPage() {
       <Helmet>
         <title> Login | Capline Xplore </title>
       </Helmet>
+
+      {/* <LoginView /> */}
+      <TemproryLoginView />
       {/* <LoginView /> */}
       <TemproryLoginView />
       git

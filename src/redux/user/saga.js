@@ -78,9 +78,10 @@ export function* GET_USER_BY_ID({ payload }) {
 }
 
 export function* UPDATE_USER({ payload }) {
+  const response = yield doApiCall(userService.updatepassword, payload, USER_ACTIONS.SET_STATE);
   const response = yield doApiCall(userService.updateUser, payload, USER_ACTIONS.SET_STATE);
   if (response.success) {
-    toast.success('User updated successfull', {
+    toast.success('Password update successfull', {
       position: 'top-right',
       autoClose: '1000',
       hideProgressBar: false,
@@ -105,6 +106,69 @@ export function* UPDATE_USER({ payload }) {
   payload.cb();
 }
 
+
+export function* UPDATE_PASSWORD({ payload }) {
+  try {
+    const response = yield doApiCall(userService.updatepassword, payload, USER_ACTIONS.SET_STATE);
+    if (response.success) {
+      toast.success('Password updated successfully', { /* ... */ });
+    } else {
+      toast.error('Failed to update password.', { /* ... */ });
+    }
+  } catch (error) {
+    toast.error('An unexpected error occurred.', { /* ... */ });
+  }
+  payload.cb();
+}
+
+
+export function* RESET_PASSWORD({ payload }) {
+  try {
+    const response = yield doApiCall(userService.resetPassword, payload, USER_ACTIONS.SET_STATE);
+    
+    if (response.success) {
+      toast.success('Password reset successfully', {
+        position: 'top-right',
+        autoClose: 1000,
+        hideProgressBar: false,
+        closeButton: true,
+        closeOnClick: true,
+        draggable: false,
+        progress: undefined,
+        theme: 'colored',
+      });
+    } else {
+      toast.error('Failed to reset password.', {
+        position: 'top-right',
+        autoClose: 1000,
+        hideProgressBar: false,
+        closeButton: true,
+        closeOnClick: true,
+        draggable: false,
+        progress: undefined,
+        theme: 'colored',
+      });
+    }
+  } catch (error) {
+    toast.error('An unexpected error occurred while resetting password.', {
+      position: 'top-right',
+      autoClose: 1000,
+      hideProgressBar: false,
+      closeButton: true,
+      closeOnClick: true,
+      draggable: false,
+      progress: undefined,
+      theme: 'colored',
+    });
+  }
+
+  payload.cb();
+}
+
+
+
+
+
 export function* userSaga() {
   yield all([
     takeEvery(USER_ACTIONS.GET_ALL_USERS, GET_ALL_USERS),
@@ -112,5 +176,7 @@ export function* userSaga() {
     takeEvery(USER_ACTIONS.GET_USER_BY_ID, GET_USER_BY_ID),
     takeEvery(USER_ACTIONS.UPDATE_USER, UPDATE_USER),
     takeEvery(USER_ACTIONS.UPDATE_PAGINATION, UPDATE_PAGINATION),
+    takeEvery(USER_ACTIONS.UPDATE_PASSWORD,UPDATE_PASSWORD),
+    takeEvery(USER_ACTIONS.RESET_PASSWORD, RESET_PASSWORD), 
   ]);
 }

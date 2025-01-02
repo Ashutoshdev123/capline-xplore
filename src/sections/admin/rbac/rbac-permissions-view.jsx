@@ -46,15 +46,6 @@ const PermissionsView = () => {
   // eslint-disable-next-line no-unused-vars
   const dispatch = useDispatch();
 
-  const getStatusColor = (status) => {
-    switch (status) {
-      case 1:
-        return 'success';
-      default:
-        return 'default';
-    }
-  };
-
   const fetchAllPermissions = () => {
     dispatch({
       type: RBAC_ACTIONS.GET_ALL_PERMISSIONS,
@@ -204,11 +195,19 @@ const PermissionsView = () => {
                     </Typography>
                   </TableCell>
                   <TableCell>
-                    <Chip
-                      label={permission?.status === 1 ? 'Active' : 'Inactive' || ''}
-                      color={getStatusColor(permission?.status)}
-                      size="small"
-                    />
+                    <TableCell>
+                      <Chip
+                        label={permission?.status === 1 ? 'Active' : 'Inactive'} 
+                        size="small"
+                        variant="outlined"
+                        sx={{
+                          backgroundColor: permission?.status === 1 ? '#dbffd9' : '#ffdddd',
+                          borderColor: permission?.status === 1 ? 'green' : 'red', 
+                          color: permission?.status === 1 ? 'green' : 'red',
+                          borderRadius: '5px',
+                        }}
+                      />
+                    </TableCell>
                   </TableCell>
                   <TableCell align="right">
                     <IconButton size="small">

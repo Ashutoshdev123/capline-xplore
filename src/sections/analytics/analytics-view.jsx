@@ -1,9 +1,7 @@
+/* eslint-disable prefer-template */
 /* eslint-disable react-hooks/exhaustive-deps */
-/* eslint-disable import/no-self-import */
-/* eslint-disable arrow-body-style */
-
 import React, { useEffect } from 'react';
-import { useDispatch, useSelector  } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 
 import PersonIcon from '@mui/icons-material/Person';
 import PeopleIcon from '@mui/icons-material/People';
@@ -14,11 +12,8 @@ import { Box, Card, Grid, Typography, CardContent } from '@mui/material';
 
 import { ANALYTICS_ACTION } from 'src/redux/analytics/actions';
 
-// import Analyticchart from './analytics-chart';
-
 const Analytics = () => {
   const dispatch = useDispatch();
-
   const { data: analyticsData = [] } = useSelector((state) => state.analyticsReducer);
 
   const iconMap = {
@@ -36,24 +31,24 @@ const Analytics = () => {
   };
 
   const fontColorMap = {
-    gptChatsCount: '#116b13',   
-    dailyPatientSearchCount: '#5e0b83', 
+    gptChatsCount: '#116b13',
+    dailyPatientSearchCount: '#5e0b83',
     weeklyPatientSearchCount: '#766820',
-    currentActiveUsersCount: '#782619',  
+    currentActiveUsersCount: '#782619',
   };
 
   const fontTitle = {
-    gptChatsCount: 'GPT Chats',   
-    dailyPatientSearchCount: 'Patient Search', 
+    gptChatsCount: 'GPT Chats',
+    dailyPatientSearchCount: 'Patient Search',
     weeklyPatientSearchCount: 'Weekly Patient Search',
-    currentActiveUsersCount: 'Current Active Users',  
+    currentActiveUsersCount: 'Current Active Users',
   };
 
   const SvgMap = {
-    gptChatsCount: '/assets/background/shape.svg',   
-    dailyPatientSearchCount: '/assets/background/shape3.svg', 
+    gptChatsCount: '/assets/background/shape.svg',
+    dailyPatientSearchCount: '/assets/background/shape3.svg',
     weeklyPatientSearchCount: '/assets/background/shape4.svg',
-    currentActiveUsersCount: '/assets/background/shape5.svg',  
+    currentActiveUsersCount: '/assets/background/shape5.svg',
   };
 
   const fetchAllAnalytics = () => {
@@ -67,24 +62,22 @@ const Analytics = () => {
     fetchAllAnalytics();
   }, []);
 
+  const formatNumber = (number) => {
+    const num = Number(number);  
+    if (num >= 1000) {
+      return (num / 1000).toFixed(1) + 'K+';  
+    }
+    return num;  
+  };
+
   return (
     <div style={{ padding: '0 16px', overflow: 'hidden' }}>
-      <Grid container spacing={1} justifyContent="center" sx={{
-        maxWidth: '1300px', 
-        margin: '0 auto', 
-      }}>
+      <Grid container spacing={1} justifyContent="center" sx={{ maxWidth: '1300px', margin: '0 auto' }}>
         {Object.keys(analyticsData).map((card) => (
-          <Grid
-            item
-            xs={12}
-            sm={6}
-            md={3}
-            key={card}
-            sx={{ p: 2 }} 
-          >
+          <Grid item xs={12} sm={6} md={3} lg={3} key={card} sx={{ p: 2 }}>
             <Card
               sx={{
-                backgroundColor: colorMap[card] || '#F0F0F0', 
+                backgroundColor: colorMap[card] || '#F0F0F0',
                 width: '100%',
                 position: 'relative',
                 borderRadius: '12px',
@@ -110,21 +103,16 @@ const Analytics = () => {
                 <Box display="flex" justifyContent="space-between">
                   {iconMap[card] || <PersonIcon />}
                 </Box>
-                <Typography variant="h6" sx={{ marginTop: 2,
-                    fontWeight: '500', color: fontColorMap[card] || '#4A90E2', }}>
-                  {fontTitle[card] }
+                <Typography variant="h6" sx={{ marginTop: 2, fontWeight: '500', color: fontColorMap[card] || '#4A90E2' }}>
+                  {fontTitle[card]}
                 </Typography>
-                <Typography
-                  variant="h4"
-                  sx={{ fontWeight: 'bold', color: '#000', marginTop: 1 }}
-                >
-                  {analyticsData[card]}
+                <Typography variant="h4" sx={{ fontWeight: 'bold', color: '#000', marginTop: 1 }}>
+                  {formatNumber(analyticsData[card])}
                 </Typography>
               </CardContent>
             </Card>
           </Grid>
         ))}
-        {/* <Analyticchart /> */}
       </Grid>
     </div>
   );

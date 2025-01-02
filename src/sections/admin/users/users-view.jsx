@@ -7,7 +7,6 @@ import { useDispatch, useSelector } from 'react-redux';
 
 import EditIcon from '@mui/icons-material/Edit';
 import SearchIcon from '@mui/icons-material/Search';
-import MoreVertIcon from '@mui/icons-material/MoreVert';
 import AddIcon from '@mui/icons-material/AddCircleOutline';
 import {
   Box,
@@ -40,6 +39,7 @@ import { RBAC_ACTIONS } from 'src/redux/rbac/action';
 
 import CreateUser from './create-user';
 import UpdateModal from './update-modal';
+import UsertTaskmMenu from './user-task-menu';
 
 const UsersView = () => {
   const [tab, setTab] = useState(0);
@@ -50,18 +50,7 @@ const UsersView = () => {
   const [updateModalConfig, setUpdateModalConfig] = useState({ open: false, user: null });
   const [isOpenCreateModal, setOpenCreateModal] = useState(false);
   const queryDebounceValue = useDebounce(query, 500);
-
-  // eslint-disable-next-line no-unused-vars
   const dispatch = useDispatch();
-
-  const getStatusColor = (status) => {
-    switch (status) {
-      case 1:
-        return 'success';
-      default:
-        return 'default';
-    }
-  };
 
   useEffect(() => {
     setUsers([...allUsers]);
@@ -87,12 +76,25 @@ const UsersView = () => {
     fetchAllUsers();
   }, [pagination.currentPage, pagination.perPage, queryDebounceValue]);
 
+  useEffect(() => {
+    dispatch({
+      type: RBAC_ACTIONS.GET_AVAILABLE_ROLES,
+      payload: {
+        queryParams: {
+          perPage: 20,
+          page: 1,
+        },
+      },
+    });
+  }, []);
+
   const openUpdateModal = (user) => {
     setUpdateModalConfig({
       user,
       open: true,
     });
   };
+
   const closeUpdateModal = () => {
     setUpdateModalConfig((prev) => ({
       ...prev,
@@ -112,6 +114,7 @@ const UsersView = () => {
       },
     });
   };
+
   const onPageChange = (page) => {
     dispatch({
       type: USER_ACTIONS.UPDATE_PAGINATION,
@@ -123,18 +126,6 @@ const UsersView = () => {
       },
     });
   };
-
-  useEffect(() => {
-    dispatch({
-      type: RBAC_ACTIONS.GET_AVAILABLE_ROLES,
-      payload: {
-        queryParams: {
-          perPage: 20,
-          page: 1,
-        },
-      },
-    });
-  }, []);
 
   return (
     <Box className="p-6" sx={{ padding: 2 }}>
@@ -194,6 +185,7 @@ const UsersView = () => {
               placeholder="Search..."
               className="flex-1"
               value={query}
+              onChange={(e) => setQuery(e.target.value)}
               onChange={(e) => {
                 setQuery(e.target.value);
               }}
@@ -248,15 +240,26 @@ const UsersView = () => {
                   <TableCell>{user?.mobileNumber || 'NA'}</TableCell>
                   <TableCell>{format(user.createdAt)}</TableCell>
                   <TableCell>
-                    <Chip label="Active" color={getStatusColor(user?.status || 1)} size="small" />
+                    <Chip
+                      label={user?.status === 1 ? 'Active' : 'Inactive'}
+                      size="small"
+                      variant="outlined"
+                      sx={{
+                        backgroundColor: user?.status === 1 ? '#dbffd9' : '#ffdddd', 
+                        borderColor: user?.status === 1 ? 'green' : 'red', 
+                        color: user?.status === 1 ? 'green' : 'red', 
+                        borderRadius: '5px',
+                      }}
+                    />
                   </TableCell>
+
                   <TableCell align="right">
-                    <IconButton onClick={() => openUpdateModal(user)} size="small">
-                      <EditIcon fontSize="small" />
-                    </IconButton>
-                    <IconButton size="small">
-                      <MoreVertIcon fontSize="small" />
-                    </IconButton>
+                    <Stack direction="row" spacing={1} justifyContent="flex-end">
+                      <IconButton onClick={() => openUpdateModal(user)} size="small">
+                        <EditIcon fontSize="small" />
+                      </IconButton>
+                      <UsertTaskmMenu onClose={() => {}} refetch={fetchAllUsers} user={user} />
+                    </Stack>
                   </TableCell>
                 </TableRow>
               ))}
