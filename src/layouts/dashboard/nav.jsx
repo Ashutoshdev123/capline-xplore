@@ -18,7 +18,7 @@ import { RouterLink } from 'src/routes/components';
 
 import { useResponsive } from 'src/hooks/use-responsive';
 
-import { BETA_ACCESS_EMAILS } from 'src/constants';
+import { BETA_ACCESS_EMAILS, CREDENTIALING_CLIENTS_EMAILS } from 'src/constants';
 
 import Logo from 'src/components/logo';
 import Scrollbar from 'src/components/scrollbar';
@@ -39,11 +39,18 @@ export default function Nav({ openNav, onCloseNav }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pathname]);
 
-  const doesHaveBetaAccess = () => BETA_ACCESS_EMAILS.includes(userDetails?.email);
+  const doesHaveBetaAccess = BETA_ACCESS_EMAILS.includes(userDetails?.email);
+  const doesHaveCredentialingAccess = CREDENTIALING_CLIENTS_EMAILS.includes(userDetails?.email);
+
+  const routes = navConfig.filter((route) => {
+    if (route.path === '/credentialing' && !doesHaveCredentialingAccess) return false;
+    if (route.path === '/admin' && !doesHaveBetaAccess) return false;
+    return true;
+  });
 
   const renderMenu = (
     <Stack component="nav" spacing={0.5} sx={{ px: 2 }}>
-      {navConfig.slice(0, doesHaveBetaAccess() ? navConfig.length : 3).map((item, index) => (
+      {routes.map((item) => (
         <NavItem key={item.title} item={item} />
       ))}
     </Stack>
@@ -113,8 +120,6 @@ function NavItem({ item }) {
   const { pathname } = useLocation();
 
   const active = pathname.includes(item.path);
-
-  console.log('PATH ', pathname, ' === ', item.path);
 
   // Check if this is a parent item with children
   const hasChildren = item.children && item.children.length > 0;

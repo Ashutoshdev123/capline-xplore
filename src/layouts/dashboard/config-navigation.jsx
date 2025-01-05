@@ -3,7 +3,9 @@ import RolesIcon from '@mui/icons-material/Cable';
 import TeamsIcon from '@mui/icons-material/Diversity1';
 import InsightsIcon from '@mui/icons-material/Insights';
 import ForkRightIcon from '@mui/icons-material/ForkRight';
+import DashboardIcon from '@mui/icons-material/Dashboard';
 import PermissionsIcon from '@mui/icons-material/Checklist';
+import CredentialingIcon from '@mui/icons-material/Contacts';
 import LocalHospitalIcon from '@mui/icons-material/LocalHospital';
 
 import SvgColor from 'src/components/svg-color';
@@ -29,6 +31,16 @@ const navConfig = [
     title: 'Capline GPT',
     path: '/capline-gpt',
     icon: icon('ic_user'),
+  },
+  {
+    title: 'Credentialing',
+    path: '/credentialing',
+    icon: <CredentialingIcon />,
+  },
+  {
+    title: 'Ev Dashboard',
+    path: '/ev',
+    icon: <DashboardIcon />,
   },
   {
     title: 'Admin Dashboard',

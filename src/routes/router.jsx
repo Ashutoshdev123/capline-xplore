@@ -1,5 +1,6 @@
 /* eslint-disable import/no-cycle */
 import { lazy } from 'react';
+import { useSelector } from 'react-redux';
 import { Outlet, Navigate, useRoutes } from 'react-router-dom';
 
 import Users from 'src/pages/admin/users';
@@ -13,7 +14,10 @@ import ResetPasswordPage from 'src/pages/reset-password';
 import AnalyticsView from 'src/pages/analytics/analytics';
 import RbacPermissions from 'src/pages/admin/rbac-permissions';
 import ModifyMapping from 'src/pages/admin/permissions-mapping';
+import { BETA_ACCESS_EMAILS, CREDENTIALING_CLIENTS_EMAILS } from 'src/constants';
 
+export const Credentialing = lazy(() => import('src/pages/credentialing'));
+export const EvDashboard = lazy(() => import('src/pages/ev'));
 export const LoginPage = lazy(() => import('src/pages/login'));
 export const PatientSearch = lazy(() => import('src/pages/app'));
 export const ChatApp = lazy(() => import('src/pages/chat'));
@@ -22,7 +26,62 @@ export const Page404 = lazy(() => import('src/pages/page-not-found'));
 
 // ----------------------------------------------------------------------
 
+const protectedRoutes = [
+  { path: 'analytics', element: <AnalyticsView /> },
+  { path: 'patient-search', element: <PatientSearch /> },
+  { path: 'capline-gpt', element: <ChatApp /> },
+  { path: 'profile', element: <Profile /> },
+  {
+    path: '/credentialing',
+    element: <Credentialing />,
+  },
+  {
+    path: '/ev',
+    element: <EvDashboard />,
+  },
+  {
+    path: '/admin/users',
+    element: <Users />,
+  },
+  {
+    path: '/admin/teams',
+    element: <Teams />,
+  },
+  {
+    path: '/admin/chats',
+    element: <Chats />,
+  },
+  {
+    path: '/admin/rbac/roles',
+    element: <RbacRoles />,
+  },
+  {
+    path: '/admin/rbac/permissions',
+    element: <RbacPermissions />,
+  },
+  {
+    path: '/admin/rbac/modify-mapping',
+    element: <ModifyMapping />,
+  },
+];
+
 export default function Router() {
+  const { userDetails } = useSelector((reducers) => reducers.authReducer);
+
+  const doesHaveBetaAccess = userDetails?.email
+    ? BETA_ACCESS_EMAILS.includes(userDetails?.email)
+    : true;
+  const doesHaveCredentialingAccess = userDetails?.email
+    ? CREDENTIALING_CLIENTS_EMAILS.includes(userDetails?.email)
+    : true;
+
+  const filteredRoutes = protectedRoutes.filter((route) => {
+    if (route.path === '/credentialing' && !doesHaveCredentialingAccess) return false;
+    if ((route.path.startsWith('/admin') || route.path === '/ev') && !doesHaveBetaAccess)
+      return false;
+    return true;
+  });
+
   const routes = useRoutes([
     {
       element: (
@@ -30,36 +89,7 @@ export default function Router() {
           <Outlet />
         </DashboardLayout>
       ),
-      children: [
-        { path: 'analytics', element: <AnalyticsView /> },
-        { path: 'patient-search', element: <PatientSearch /> },
-        { path: 'capline-gpt', element: <ChatApp /> },
-        { path: 'profile', element: <Profile /> },
-        {
-          path: '/admin/users',
-          element: <Users />,
-        },
-        {
-          path: '/admin/teams',
-          element: <Teams />,
-        },
-        {
-          path: '/admin/chats',
-          element: <Chats />,
-        },
-        {
-          path: '/admin/rbac/roles',
-          element: <RbacRoles />,
-        },
-        {
-          path: '/admin/rbac/permissions',
-          element: <RbacPermissions />,
-        },
-        {
-          path: '/admin/rbac/modify-mapping',
-          element: <ModifyMapping />,
-        },
-      ],
+      children: filteredRoutes,
     },
     {
       path: '/',
