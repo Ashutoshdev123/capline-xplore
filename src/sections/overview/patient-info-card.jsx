@@ -448,13 +448,6 @@ const PatientInfoCard = ({ patientData, appointments = [] }) => {
 const InsuranceHistoryTable = ({ data }) => {
   const [expandedRows, setExpandedRows] = useState({});
 
-  const formatDate = (dateString) =>
-    new Date(dateString).toLocaleDateString('en-US', {
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit',
-    });
-
   const truncateText = (text, maxLength = 50) => {
     if (text.length <= maxLength) return text;
     return `${text.slice(0, maxLength)}...`;
@@ -467,12 +460,41 @@ const InsuranceHistoryTable = ({ data }) => {
     }));
   };
 
+  const formatTime = (time) => {
+    const [hours, minutes] = time.split(':').map(Number);
+    const period = hours >= 12 ? 'PM' : 'AM';
+    const formattedHours = hours % 12 || 12; // Convert 0 to 12 for midnight
+    return `${formattedHours}:${minutes.toString().padStart(2, '0')} ${period}`;
+  };
+
+  const formatDate = (date) => {
+    const months = [
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
+    ];
+
+    const [year, month, day] = date.split('-').map(Number);
+    const formattedDate = `${day} ${months[month - 1]} ${year}`;
+    return formattedDate;
+  };
+
   return (
     <TableContainer component={Paper} className="mt-4 shadow-sm">
       <Table className="min-w-full">
         <TableHead>
           <TableRow className="bg-gray-50">
             <TableCell className="font-semibold">Date of Service</TableCell>
+            <TableCell className="font-semibold">Time of Service</TableCell>
             <TableCell className="font-semibold">Chair</TableCell>
             <TableCell className="font-semibold">Plan Type</TableCell>
             <TableCell className="font-semibold">Status</TableCell>
@@ -483,16 +505,21 @@ const InsuranceHistoryTable = ({ data }) => {
           {data.map((row, index) => (
             <TableRow key={index} className={index % 2 === 0 ? 'bg-white' : 'bg-gray-50'}>
               <TableCell>{formatDate(row.dos)}</TableCell>
+              <TableCell>{formatTime(row.time)}</TableCell>
               <TableCell>{row.chair}</TableCell>
               <TableCell>{row.planType}</TableCell>
               <TableCell>
-                <span
-                  className={`px-3 py-1 rounded-full text-xs font-medium ${
-                    row.status === 'confirmed' ? 'bg-green-500 text-white' : 'bg-red-500 text-white'
-                  }`}
-                >
-                  {row.status}
-                </span>
+                <Chip
+                  label={row.status}
+                  size="small"
+                  variant="outlined"
+                  sx={{
+                    backgroundColor: row.status === 'confirmed' ? '#dbffd9' : '#ffdddd',
+                    borderColor: row.status === 'confirmed' ? 'green' : 'red',
+                    color: row.status === 'confirmed' ? 'green' : 'red',
+                    borderRadius: '5px',
+                  }}
+                />
               </TableCell>
               <TableCell className="max-w-md">
                 <div style={{ cursor: 'pointer' }} onClick={() => toggleRowExpansion(index)}>

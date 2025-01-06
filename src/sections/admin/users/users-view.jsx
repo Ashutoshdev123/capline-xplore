@@ -186,9 +186,6 @@ const UsersView = () => {
               className="flex-1"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              onChange={(e) => {
-                setQuery(e.target.value);
-              }}
               InputProps={{
                 startAdornment: (
                   <InputAdornment position="start">
@@ -245,9 +242,9 @@ const UsersView = () => {
                       size="small"
                       variant="outlined"
                       sx={{
-                        backgroundColor: user?.status === 1 ? '#dbffd9' : '#ffdddd', 
-                        borderColor: user?.status === 1 ? 'green' : 'red', 
-                        color: user?.status === 1 ? 'green' : 'red', 
+                        backgroundColor: user?.status === 1 ? '#dbffd9' : '#ffdddd',
+                        borderColor: user?.status === 1 ? 'green' : 'red',
+                        color: user?.status === 1 ? 'green' : 'red',
                         borderRadius: '5px',
                       }}
                     />
