@@ -1,6 +1,7 @@
 import { combineReducers } from 'redux';
 import { connectRouter } from 'connected-react-router';
 
+import { evReducer } from './ev/reducer';
 import { userReducer } from './user/reducer';
 import { rbacReducer } from './rbac/reducer';
 import { teamReducer } from './team/reducer';
@@ -8,6 +9,7 @@ import { authReducer } from './auth/reducers';
 import { patientReducer } from './patient/reducer';
 import { gptChatReducer } from './gpt-chat/reducer';
 import { analyticsReducer } from './analytics/reducers';
+import { credentialingReducer } from './credentialing/reducer';
 
 export default (history) =>
   combineReducers({
@@ -19,4 +21,6 @@ export default (history) =>
     rbacReducer,
     analyticsReducer,
     teamReducer,
+    credentialingReducer,
+    evReducer,
   });

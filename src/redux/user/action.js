@@ -5,4 +5,6 @@ export const USER_ACTIONS = {
   CREATE_USER: 'user/createUser',
   UPDATE_USER: 'user/updateUser',
   UPDATE_PAGINATION: 'user/updatePagination',
+  UPDATE_PASSWORD: 'user/update-user-password',
+  RESET_PASSWORD: 'user/reset-user-password',
 };
