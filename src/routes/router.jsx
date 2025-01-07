@@ -16,8 +16,10 @@ import RbacPermissions from 'src/pages/admin/rbac-permissions';
 import ModifyMapping from 'src/pages/admin/permissions-mapping';
 import { BETA_ACCESS_EMAILS, CREDENTIALING_CLIENTS_EMAILS } from 'src/constants';
 
-export const Credentialing = lazy(() => import('src/pages/credentialing'));
 export const EvDashboard = lazy(() => import('src/pages/ev'));
+export const Insurance = lazy(() => import('src/pages/admin/insurance'));
+export const Plan = lazy(() => import('src/pages/admin/plan'));
+export const Credentialing = lazy(() => import('src/pages/credentialing'));
 export const LoginPage = lazy(() => import('src/pages/login'));
 export const PatientSearch = lazy(() => import('src/pages/app'));
 export const ChatApp = lazy(() => import('src/pages/chat'));
@@ -62,6 +64,14 @@ const protectedRoutes = [
   {
     path: '/admin/rbac/modify-mapping',
     element: <ModifyMapping />,
+  },
+  {
+    path: '/admin/medicate/plan',
+    element: <Plan />,
+  },
+  {
+    path: '/admin/medicate/insurance',
+    element: <Insurance />,
   },
 ];
 

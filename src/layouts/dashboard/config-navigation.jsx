@@ -1,9 +1,12 @@
 import ChatIcon from '@mui/icons-material/Chat';
 import RolesIcon from '@mui/icons-material/Cable';
+import PlanIcon from '@mui/icons-material/MyLocation';
 import TeamsIcon from '@mui/icons-material/Diversity1';
 import InsightsIcon from '@mui/icons-material/Insights';
+import MedicateIcon from '@mui/icons-material/Vaccines';
 import ForkRightIcon from '@mui/icons-material/ForkRight';
 import DashboardIcon from '@mui/icons-material/Dashboard';
+import InsuranceIcon from '@mui/icons-material/Newspaper';
 import PermissionsIcon from '@mui/icons-material/Checklist';
 import CredentialingIcon from '@mui/icons-material/Contacts';
 import LocalHospitalIcon from '@mui/icons-material/LocalHospital';
@@ -66,6 +69,23 @@ const navConfig = [
         title: 'Teams',
         path: '/admin/teams',
         icon: icon('users'),
+      },
+      {
+        title: 'Medicate',
+        path: '/admin/medicate',
+        icon: <MedicateIcon />,
+        children: [
+          {
+            title: 'Insurance',
+            path: '/admin/medicate/insurance',
+            icon: <InsuranceIcon />,
+          },
+          {
+            title: 'Plan',
+            path: '/admin/medicate/plan',
+            icon: <PlanIcon />,
+          },
+        ],
       },
       {
         title: 'Rbac',
