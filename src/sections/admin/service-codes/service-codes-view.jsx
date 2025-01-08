@@ -1,0 +1,335 @@
+/* eslint-disable react-hooks/exhaustive-deps */
+import { useState, useEffect } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+
+import EditIcon from '@mui/icons-material/Edit';
+import DeleteIcon from '@mui/icons-material/Delete';
+import AddIcon from '@mui/icons-material/AddCircleOutline';
+import {
+  Box,
+  Chip,
+  Paper,
+  Table,
+  Stack,
+  Dialog,
+  Button,
+  TableRow,
+  TableBody,
+  TableCell,
+  TableHead,
+  TextField,
+  IconButton,
+  Typography,
+  DialogTitle,
+  Autocomplete,
+  DialogActions,
+  DialogContent,
+  TableContainer,
+  DialogContentText,
+} from '@mui/material';
+
+import { PLAN_ACTIONS } from 'src/redux/plan/action';
+import { INSURANCE_ACTIONS } from 'src/redux/insurance/action';
+import { SERVICE_CODE_ACTIONS } from 'src/redux/service-codes/action';
+
+import UpdateServiceCode from './update-service-code';
+import CreateServiceCode from './create-service-code';
+
+const ServiceCodesView = () => {
+  const dispatch = useDispatch();
+
+  const [deleteDialog, setDeleteDialog] = useState({ open: false, id: null });
+  // eslint-disable-next-line no-unused-vars
+  const [createModalOpen, setCreateModalOpen] = useState(false);
+  const [updateModalConfig, setUpdateModalConfig] = useState({ open: false, serviceCode: null });
+  const [insuranceQuery, setInsuranceQuery] = useState('');
+  const [selectedInsurance, setSelectedInsurance] = useState();
+
+  const [planQuery, setPlanQuery] = useState('');
+  const [selectedPlan, setSelectedPlan] = useState();
+
+  const { insurances } = useSelector((state) => state.insuranceReducer);
+  const { serviceCodes } = useSelector((state) => state.serviceCodeReducer);
+  const { plans } = useSelector((state) => state.planReducer);
+
+  const fetchInsurances = () => {
+    dispatch({
+      type: INSURANCE_ACTIONS.GET_ALL_INSURANCES,
+      payload: {},
+    });
+  };
+
+  const fetchPlans = () => {
+    if (selectedInsurance && selectedInsurance.id)
+      dispatch({
+        type: PLAN_ACTIONS.GET_PLAN_BY_INSURANCE_ID,
+        payload: {
+          queryParams: {
+            id: selectedInsurance.id,
+          },
+        },
+      });
+  };
+
+  const fetchServiceCodes = () => {
+    if (selectedPlan && selectedPlan.id)
+      dispatch({
+        type: SERVICE_CODE_ACTIONS.GET_SERVICE_CODES,
+        payload: {
+          queryParams: {
+            planId: selectedPlan.id,
+          },
+        },
+      });
+  };
+
+  useEffect(() => {
+    fetchServiceCodes();
+  }, [selectedPlan]);
+
+  useEffect(() => {
+    fetchPlans();
+  }, [selectedInsurance]);
+
+  useEffect(() => {
+    fetchInsurances();
+  }, []);
+
+  const handleDelete = () => {
+    dispatch({
+      type: SERVICE_CODE_ACTIONS.DELETE_SERVICE_CODE,
+      payload: {
+        queryParams: { id: deleteDialog.id },
+        onSuccess: () => {
+          setDeleteDialog({ open: false, id: null });
+          fetchServiceCodes();
+        },
+      },
+    });
+  };
+
+  return (
+    <Box sx={{ padding: 2 }}>
+      <Stack spacing={3}>
+        <Stack direction="row" justifyContent="space-between" alignItems="center">
+          <Typography variant="h4">Service Codes</Typography>
+          <Button
+            variant="contained"
+            disabled={!(selectedPlan && selectedPlan.id)}
+            onClick={() => setCreateModalOpen(true)}
+            startIcon={<AddIcon />}
+            className="normal-case"
+          >
+            Create Code
+          </Button>
+        </Stack>
+
+        <Stack direction="row" spacing={2}>
+          <Autocomplete
+            sx={{ width: '300px' }}
+            getOptionLabel={(option) => option.insuranceName}
+            options={insurances}
+            ListboxProps={{
+              sx: {
+                maxHeight: '300px',
+                border: '1px solid #e0e0e0',
+                borderRadius: '8px',
+                boxShadow: '10px 10px 5px 0px rgba(0,0,0,0.75)',
+                '& .MuiAutocomplete-option': {
+                  borderBottom: '1px solid #f0f0f0',
+                  '&:last-child': {
+                    borderBottom: 'none',
+                  },
+                },
+              },
+            }}
+            renderOption={(props, option) => (
+              <li {...props}>
+                <Box>
+                  <Box>{option.insuranceName}</Box>
+                </Box>
+              </li>
+            )}
+            renderInput={(params) => (
+              <TextField
+                {...params}
+                label="Select Insurance"
+                value={insuranceQuery}
+                onChange={(e) => setInsuranceQuery(e.target.value)}
+                variant="outlined"
+                size="small"
+              />
+            )}
+            value={selectedInsurance}
+            onChange={(event, newValue) => {
+              setSelectedInsurance(newValue);
+            }}
+            isOptionEqualToValue={(option, value) => option.insuranceName === value.insuranceName}
+          />
+          <Autocomplete
+            disabled={!(selectedInsurance && selectedInsurance.id)}
+            sx={{ width: '300px' }}
+            getOptionLabel={(option) => option.planType}
+            options={plans}
+            ListboxProps={{
+              sx: {
+                maxHeight: '300px',
+                border: '1px solid #e0e0e0',
+                borderRadius: '8px',
+                boxShadow: '10px 10px 5px 0px rgba(0,0,0,0.75)',
+                '& .MuiAutocomplete-option': {
+                  borderBottom: '1px solid #f0f0f0',
+                  '&:last-child': {
+                    borderBottom: 'none',
+                  },
+                },
+              },
+            }}
+            renderOption={(props, option) => (
+              <li {...props}>
+                <Box>
+                  <Box>{option.planType}</Box>
+                </Box>
+              </li>
+            )}
+            renderInput={(params) => (
+              <TextField
+                {...params}
+                label="Select Plan"
+                value={planQuery}
+                onChange={(e) => setPlanQuery(e.target.value)}
+                variant="outlined"
+                size="small"
+              />
+            )}
+            value={selectedPlan}
+            onChange={(event, newValue) => {
+              setSelectedPlan(newValue);
+            }}
+            isOptionEqualToValue={(option, value) => option.planType === value.planType}
+          />
+        </Stack>
+
+        <TableContainer component={Paper}>
+          <Table>
+            <TableHead>
+              <TableRow>
+                <TableCell>Code</TableCell>
+                <TableCell>Tooth Covered</TableCell>
+                <TableCell>Coverage Frequency</TableCell>
+                <TableCell>Age</TableCell>
+                <TableCell>Pre Auth Needed</TableCell>
+                <TableCell>Downgrade Applicable</TableCell>
+                <TableCell>Status</TableCell>
+                <TableCell align="right">Actions</TableCell>
+              </TableRow>
+            </TableHead>
+            <TableBody>
+              {serviceCodes?.map((code) => (
+                <TableRow sx={{ textTransform: 'capitalize' }} key={code.id}>
+                  <TableCell>{code.serviceCode}</TableCell>
+                  <TableCell>{code?.toothCovered || 'NA'}</TableCell>
+                  <TableCell>{code?.coverageFrequency || 'NA'}</TableCell>
+                  <TableCell>{code.age}</TableCell>
+                  <TableCell>{code.preAuthNeeded}</TableCell>
+                  <TableCell>{code.downgradeApplicable}</TableCell>
+                  <TableCell>
+                    <Chip
+                      label={code?.status === 1 ? 'Active' : 'Inactive'}
+                      size="small"
+                      variant="outlined"
+                      sx={{
+                        backgroundColor: code?.status === 1 ? '#dbffd9' : '#ffdddd',
+                        borderColor: code?.status === 1 ? 'green' : 'red',
+                        color: code?.status === 1 ? 'green' : 'red',
+                        borderRadius: '5px',
+                      }}
+                    />
+                  </TableCell>
+                  <TableCell align="right">
+                    <Stack direction="row" spacing={1} justifyContent="flex-end">
+                      <IconButton
+                        size="small"
+                        onClick={() => setUpdateModalConfig({ open: true, serviceCode: code })}
+                        color="primary"
+                      >
+                        <EditIcon fontSize="small" />
+                      </IconButton>
+                      <IconButton
+                        size="small"
+                        onClick={() => setDeleteDialog({ open: true, id: code.id })}
+                        color="error"
+                      >
+                        <DeleteIcon fontSize="small" />
+                      </IconButton>
+                    </Stack>
+                  </TableCell>
+                </TableRow>
+              ))}
+              {serviceCodes.length === 0 && (
+                <TableRow>
+                  <TableCell />
+                  <TableCell />
+                  <TableCell colSpan={4} align="center">
+                    <Typography variant="body2" sx={{ py: 3 }}>
+                      No records found
+                    </Typography>
+                  </TableCell>
+                </TableRow>
+              )}
+            </TableBody>
+          </Table>
+        </TableContainer>
+      </Stack>
+
+      <Dialog
+        open={deleteDialog.open}
+        onClose={() => setDeleteDialog({ open: false, id: null })}
+        PaperProps={{ className: 'rounded-lg' }}
+      >
+        <DialogTitle className="bg-red-50">
+          <Box className="flex items-center gap-2 text-red-600">
+            <DeleteIcon />
+            <Typography variant="h6">Confirm Delete</Typography>
+          </Box>
+        </DialogTitle>
+        <DialogContent className="mt-4">
+          <DialogContentText>
+            Are you sure you want to delete this service Code? This action cannot be undone.
+          </DialogContentText>
+        </DialogContent>
+        <DialogActions className="p-4">
+          <Button onClick={() => setDeleteDialog({ open: false, id: null })} variant="outlined">
+            Cancel
+          </Button>
+          <Button onClick={handleDelete} color="error" variant="contained">
+            Delete
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      <UpdateServiceCode
+        serviceCode={updateModalConfig.serviceCode}
+        open={updateModalConfig.open}
+        refetch={() => {
+          fetchServiceCodes();
+          setUpdateModalConfig({ open: false, serviceCode: null });
+        }}
+        onClose={() => setUpdateModalConfig((prev) => ({ ...prev, open: false }))}
+      />
+
+      <CreateServiceCode
+        serviceCode={createModalOpen.serviceCode}
+        open={createModalOpen}
+        planId={selectedPlan?.id}
+        refetch={() => {
+          fetchServiceCodes();
+          setCreateModalOpen(false);
+        }}
+        onClose={() => setCreateModalOpen(false)}
+      />
+    </Box>
+  );
+};
+
+export default ServiceCodesView;

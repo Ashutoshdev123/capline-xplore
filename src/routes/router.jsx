@@ -16,8 +16,11 @@ import RbacPermissions from 'src/pages/admin/rbac-permissions';
 import ModifyMapping from 'src/pages/admin/permissions-mapping';
 import { BETA_ACCESS_EMAILS, CREDENTIALING_CLIENTS_EMAILS } from 'src/constants';
 
-export const Credentialing = lazy(() => import('src/pages/credentialing'));
 export const EvDashboard = lazy(() => import('src/pages/ev'));
+export const Insurance = lazy(() => import('src/pages/admin/insurance'));
+export const ServiceCodes = lazy(() => import('src/pages/admin/service-codes'));
+export const Plan = lazy(() => import('src/pages/admin/plan'));
+export const Credentialing = lazy(() => import('src/pages/credentialing'));
 export const LoginPage = lazy(() => import('src/pages/login'));
 export const PatientSearch = lazy(() => import('src/pages/app'));
 export const ChatApp = lazy(() => import('src/pages/chat'));
@@ -63,6 +66,18 @@ const protectedRoutes = [
     path: '/admin/rbac/modify-mapping',
     element: <ModifyMapping />,
   },
+  {
+    path: '/admin/medicate/plan',
+    element: <Plan />,
+  },
+  {
+    path: '/admin/medicate/insurance',
+    element: <Insurance />,
+  },
+  {
+    path: '/admin/medicate/service-codes',
+    element: <ServiceCodes />,
+  },
 ];
 
 export default function Router() {
@@ -76,9 +91,9 @@ export default function Router() {
     : true;
 
   const filteredRoutes = protectedRoutes.filter((route) => {
-    if (route.path === '/credentialing' && !doesHaveCredentialingAccess) return false;
-    if ((route.path.startsWith('/admin') || route.path === '/ev') && !doesHaveBetaAccess)
+    if ((route.path === '/credentialing' || route.path === '/ev') && !doesHaveCredentialingAccess)
       return false;
+    if (route.path.startsWith('/admin') && !doesHaveBetaAccess) return false;
     return true;
   });
 

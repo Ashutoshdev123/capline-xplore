@@ -120,7 +120,7 @@ export default function AccountPopover() {
         <Divider sx={{ borderStyle: 'dashed' }} />
 
         {MENU_OPTIONS.map((option) => (
-          <StyledLink to={option?.route}>
+          <StyledLink to={option?.route} key={option.route}>
             <MenuItem key={option.label} onClick={handleClose}>
               {option.label}
             </MenuItem>

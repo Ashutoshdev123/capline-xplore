@@ -43,8 +43,9 @@ export default function Nav({ openNav, onCloseNav }) {
   const doesHaveCredentialingAccess = CREDENTIALING_CLIENTS_EMAILS.includes(userDetails?.email);
 
   const routes = navConfig.filter((route) => {
-    if (route.path === '/credentialing' && !doesHaveCredentialingAccess) return false;
-    if (route.path === '/admin' && !doesHaveBetaAccess) return false;
+    if ((route.path === '/credentialing' || route.path === '/ev') && !doesHaveCredentialingAccess)
+      return false;
+    if (route.path.startsWith('/admin') && !doesHaveBetaAccess) return false;
     return true;
   });
 

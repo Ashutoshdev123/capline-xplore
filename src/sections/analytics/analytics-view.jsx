@@ -38,10 +38,10 @@ const Analytics = () => {
   };
 
   const fontTitle = {
-    gptChatsCount: 'GPT Chats',
-    dailyPatientSearchCount: 'Patient Search',
-    weeklyPatientSearchCount: 'Weekly Patient Search',
-    currentActiveUsersCount: 'Current Active Users',
+    gptChatsCount: 'GPT Chat Interactions',
+    dailyPatientSearchCount: 'Daily Patient Search Activity',
+    weeklyPatientSearchCount: 'Weekly Patient Search Activity',
+    currentActiveUsersCount: 'Active Users',
   };
 
   const SvgMap = {
@@ -63,16 +63,21 @@ const Analytics = () => {
   }, []);
 
   const formatNumber = (number) => {
-    const num = Number(number);  
+    const num = Number(number);
     if (num >= 1000) {
-      return (num / 1000).toFixed(1) + 'K+';  
+      return (num / 1000).toFixed(1) + 'K+';
     }
-    return num;  
+    return num;
   };
 
   return (
     <div style={{ padding: '0 16px', overflow: 'hidden' }}>
-      <Grid container spacing={1} justifyContent="center" sx={{ maxWidth: '1300px', margin: '0 auto' }}>
+      <Grid
+        container
+        spacing={1}
+        justifyContent="center"
+        sx={{ maxWidth: '1300px', margin: '0 auto' }}
+      >
         {Object.keys(analyticsData).map((card) => (
           <Grid item xs={12} sm={6} md={3} lg={3} key={card} sx={{ p: 2 }}>
             <Card
@@ -103,7 +108,10 @@ const Analytics = () => {
                 <Box display="flex" justifyContent="space-between">
                   {iconMap[card] || <PersonIcon />}
                 </Box>
-                <Typography variant="h6" sx={{ marginTop: 2, fontWeight: '500', color: fontColorMap[card] || '#4A90E2' }}>
+                <Typography
+                  variant="h6"
+                  sx={{ marginTop: 2, fontWeight: '500', color: fontColorMap[card] || '#4A90E2' }}
+                >
                   {fontTitle[card]}
                 </Typography>
                 <Typography variant="h4" sx={{ fontWeight: 'bold', color: '#000', marginTop: 1 }}>

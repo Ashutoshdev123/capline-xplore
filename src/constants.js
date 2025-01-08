@@ -34,12 +34,13 @@ export const BETA_ACCESS_EMAILS = [
   'sa@caplineservices.com',
   'poojaagrawal@caplineservices.com',
   'rishavsingh@caplineservices.com',
-  'ubaishmalik@caplineservices.com',
   'vaibhavmittal@caplineservices.com',
+  'ubaishmalik@caplineservices.com',
 ];
 
 export const CREDENTIALING_CLIENTS_EMAILS = [
   ...BETA_ACCESS_EMAILS,
   'dikshaanand@caplineservices.com',
   'abdullahkidwai@caplineservices.com',
+  'akshaysharma@caplineservices.com',
 ];
