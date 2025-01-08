@@ -10,6 +10,7 @@ import InsuranceIcon from '@mui/icons-material/Newspaper';
 import PermissionsIcon from '@mui/icons-material/Checklist';
 import CredentialingIcon from '@mui/icons-material/Contacts';
 import LocalHospitalIcon from '@mui/icons-material/LocalHospital';
+import ServiceCodeIcon from '@mui/icons-material/SettingsSuggest';
 
 import SvgColor from 'src/components/svg-color';
 
@@ -84,6 +85,11 @@ const navConfig = [
             title: 'Plan',
             path: '/admin/medicate/plan',
             icon: <PlanIcon />,
+          },
+          {
+            title: 'Service Codes',
+            path: 'admin/medicate/service-codes',
+            icon: <ServiceCodeIcon />,
           },
         ],
       },

@@ -43,11 +43,13 @@ export function* GET_PLAN_BY_ID({ payload }) {
 export function* GET_PLAN_BY_INSURANCE_ID({ payload }) {
   const response = yield doApiCall(planService.getPlanInsuranceId, payload, PLAN_ACTIONS.SET_STATE);
   if (response.success) {
-    const { data } = response;
+    const {
+      data: { plans },
+    } = response;
     yield put({
       type: PLAN_ACTIONS.SET_STATE,
       payload: {
-        plan: data,
+        plans,
       },
     });
   }

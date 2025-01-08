@@ -1,0 +1,96 @@
+import { toast } from 'react-toastify';
+import { all, put, takeEvery } from 'redux-saga/effects';
+
+import { ServiceCodesAPIService } from 'src/services/service-codes/service-codes.service';
+
+// eslint-disable-next-line import/no-cycle
+import { doApiCall } from '../helper';
+import { SERVICE_CODE_ACTIONS } from './action';
+
+const serviceCodeService = new ServiceCodesAPIService();
+
+export function* GET_SERVICE_CODES({ payload }) {
+  const response = yield doApiCall(
+    serviceCodeService.getServiceCodes,
+    payload,
+    SERVICE_CODE_ACTIONS.SET_STATE
+  );
+  if (response.success) {
+    const {
+      data: { serviceCodes, ...plan },
+    } = response;
+    yield put({
+      type: SERVICE_CODE_ACTIONS.SET_STATE,
+      payload: {
+        serviceCodes,
+        plan,
+      },
+    });
+  }
+}
+
+export function* CREATE_SERVICE_CODE({ payload }) {
+  const response = yield doApiCall(
+    serviceCodeService.CreateServiceCode,
+    payload,
+    SERVICE_CODE_ACTIONS.SET_STATE
+  );
+  if (response.success) {
+    toast.success('Service Code Created successfully');
+    payload.onSuccess();
+  } else {
+    payload.onFailure();
+  }
+}
+
+export function* UPDATE_SERVICE_CODE({ payload }) {
+  const response = yield doApiCall(
+    serviceCodeService.UpdateServiceCode,
+    payload,
+    SERVICE_CODE_ACTIONS.SET_STATE
+  );
+  if (response.success) {
+    toast.success('Service Code Updated successfully');
+    payload.onSuccess();
+  } else {
+    payload.onFailure();
+    toast.error('Unable to update the Service Code');
+  }
+}
+
+export function* DELETE_SERVICE_CODE({ payload }) {
+  const response = yield doApiCall(
+    serviceCodeService.deleteServiceCode,
+    payload,
+    SERVICE_CODE_ACTIONS.SET_STATE
+  );
+  if (response.success) {
+    toast.success('Service Code Deleted successfully');
+    payload.onSuccess();
+  } else {
+    toast.error('Unable to delete the Service Code');
+  }
+}
+
+export function* UPDATE_PAGINATION({ payload }) {
+  yield put({
+    type: SERVICE_CODE_ACTIONS.SET_STATE,
+    payload: {
+      pagination: {
+        currentPage: payload.pagination.currentPage,
+        perPage: payload.pagination.perPage,
+        total: payload.pagination.total,
+      },
+    },
+  });
+}
+
+export function* serviceCodeSaga() {
+  yield all([
+    takeEvery(SERVICE_CODE_ACTIONS.GET_SERVICE_CODES, GET_SERVICE_CODES),
+    takeEvery(SERVICE_CODE_ACTIONS.CREATE_SERVICE_CODE, CREATE_SERVICE_CODE),
+    takeEvery(SERVICE_CODE_ACTIONS.UPDATE_SERVICE_CODE, UPDATE_SERVICE_CODE),
+    takeEvery(SERVICE_CODE_ACTIONS.DELETE_SERVICE_CODE, DELETE_SERVICE_CODE),
+    takeEvery(SERVICE_CODE_ACTIONS.UPDATE_PAGINATION, UPDATE_PAGINATION),
+  ]);
+}

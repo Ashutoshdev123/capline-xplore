@@ -1,6 +1,6 @@
+/* eslint-disable import/no-cycle */
 import { all } from 'redux-saga/effects';
 
-// eslint-disable-next-line import/no-cycle
 import { evSaga } from './ev/saga';
 import { authSaga } from './auth/saga';
 import { userSaga } from './user/saga';
@@ -11,6 +11,7 @@ import { patientSaga } from './patient/saga';
 import { gptChatSaga } from './gpt-chat/saga';
 import { analyticsSaga } from './analytics/saga';
 import { insuranceSaga } from './insurance/saga';
+import { serviceCodeSaga } from './service-codes/saga';
 import { credentialingSaga } from './credentialing/saga';
 
 export default function* rootSaga() {
@@ -26,5 +27,6 @@ export default function* rootSaga() {
     credentialingSaga(),
     evSaga(),
     insuranceSaga(),
+    serviceCodeSaga(),
   ]);
 }

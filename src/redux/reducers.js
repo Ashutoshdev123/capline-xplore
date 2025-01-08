@@ -11,6 +11,7 @@ import { patientReducer } from './patient/reducer';
 import { gptChatReducer } from './gpt-chat/reducer';
 import { insuranceReducer } from './insurance/reducer';
 import { analyticsReducer } from './analytics/reducers';
+import { serviceCodeReducer } from './service-codes/reducer';
 import { credentialingReducer } from './credentialing/reducer';
 
 export default (history) =>
@@ -27,4 +28,5 @@ export default (history) =>
     evReducer,
     insuranceReducer,
     planReducer,
+    serviceCodeReducer,
   });
