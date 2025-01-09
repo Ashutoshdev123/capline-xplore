@@ -1,7 +1,3 @@
-import RuleOutlinedIcon from '@mui/icons-material/RuleOutlined';
-import LocalHospitalIcon from '@mui/icons-material/LocalHospital';
-import DatasetTwoToneIcon from '@mui/icons-material/DatasetTwoTone';
-import SummarizeTwoToneIcon from '@mui/icons-material/SummarizeTwoTone';
 import ChatIcon from '@mui/icons-material/Chat';
 import RolesIcon from '@mui/icons-material/Cable';
 import PlanIcon from '@mui/icons-material/MyLocation';
@@ -13,8 +9,11 @@ import DashboardIcon from '@mui/icons-material/Dashboard';
 import InsuranceIcon from '@mui/icons-material/Newspaper';
 import PermissionsIcon from '@mui/icons-material/Checklist';
 import CredentialingIcon from '@mui/icons-material/Contacts';
+import RuleOutlinedIcon from '@mui/icons-material/RuleOutlined';
 import LocalHospitalIcon from '@mui/icons-material/LocalHospital';
 import ServiceCodeIcon from '@mui/icons-material/SettingsSuggest';
+import DatasetTwoToneIcon from '@mui/icons-material/DatasetTwoTone';
+import SummarizeTwoToneIcon from '@mui/icons-material/SummarizeTwoTone';
 
 import SvgColor from 'src/components/svg-color';
 

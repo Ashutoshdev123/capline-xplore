@@ -82,6 +82,9 @@ const protectedRoutes = [
     path: '/admin/medicate/service-codes',
     element: <ServiceCodes />,
   },
+  { path: 'hmo/hmo-form', element: <HmoForm /> },
+  { path: 'hmo/hmo-search', element: <HmoFormSearchPage /> },
+  { path: 'hmo/rule-engine', element: <HmoFormRuleEngine /> },
 ];
 
 export default function Router() {
@@ -108,26 +111,6 @@ export default function Router() {
           <Outlet />
         </DashboardLayout>
       ),
-      children: [
-        { path: 'patient-search', element: <PatientSearch /> },
-        { path: 'capline-gpt', element: <ChatApp /> },
-        { path: 'profile', element: <Profile /> },
-        {
-          path: '/admin/users',
-          element: <Users />,
-        },
-        {
-          path: '/admin/rbac/roles',
-          element: <RbacRoles />,
-        },
-        {
-          path: '/admin/rbac/permissions',
-          element: <RbacPermissions />,
-        },
-        { path: 'hmo/hmo-form', element: <HmoForm /> },
-        { path: 'hmo/hmo-search', element: <HmoFormSearchPage /> },
-        { path: 'hmo/rule-engine', element: <HmoFormRuleEngine /> },
-      ],
       children: filteredRoutes,
     },
     {

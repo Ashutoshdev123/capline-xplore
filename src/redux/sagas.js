@@ -10,9 +10,6 @@ import { planSaga } from './plan/saga';
 import { patientSaga } from './patient/saga';
 import { gptChatSaga } from './gpt-chat/saga';
 import { hmoFormSaga } from './hmo-form/saga';
-
-export default function* rootSaga() {
-  yield all([authSaga(), patientSaga(), gptChatSaga(), userSaga(), rbacSaga(), hmoFormSaga()]);
 import { analyticsSaga } from './analytics/saga';
 import { insuranceSaga } from './insurance/saga';
 import { serviceCodeSaga } from './service-codes/saga';
@@ -32,5 +29,6 @@ export default function* rootSaga() {
     evSaga(),
     insuranceSaga(),
     serviceCodeSaga(),
+    hmoFormSaga(),
   ]);
 }
