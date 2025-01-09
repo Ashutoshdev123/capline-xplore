@@ -15,7 +15,7 @@ import ResetPasswordPage from 'src/pages/reset-password';
 import AnalyticsView from 'src/pages/analytics/analytics';
 import RbacPermissions from 'src/pages/admin/rbac-permissions';
 import ModifyMapping from 'src/pages/admin/permissions-mapping';
-import { BETA_ACCESS_EMAILS, CREDENTIALING_CLIENTS_EMAILS } from 'src/constants';
+import { HMO_ACCESS_EMAILS, BETA_ACCESS_EMAILS, CREDENTIALING_CLIENTS_EMAILS } from 'src/constants';
 
 export const EvDashboard = lazy(() => import('src/pages/ev'));
 export const Insurance = lazy(() => import('src/pages/admin/insurance'));
@@ -96,11 +96,15 @@ export default function Router() {
   const doesHaveCredentialingAccess = userDetails?.email
     ? CREDENTIALING_CLIENTS_EMAILS.includes(userDetails?.email)
     : true;
+  const doesHaveHmoAccess = userDetails?.email
+    ? HMO_ACCESS_EMAILS.includes(userDetails?.email)
+    : true;
 
   const filteredRoutes = protectedRoutes.filter((route) => {
     if ((route.path === '/credentialing' || route.path === '/ev') && !doesHaveCredentialingAccess)
       return false;
     if (route.path.startsWith('/admin') && !doesHaveBetaAccess) return false;
+    if (route.path.startsWith('hmo') && !doesHaveHmoAccess) return false;
     return true;
   });
 
