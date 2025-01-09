@@ -9,8 +9,11 @@ import DashboardIcon from '@mui/icons-material/Dashboard';
 import InsuranceIcon from '@mui/icons-material/Newspaper';
 import PermissionsIcon from '@mui/icons-material/Checklist';
 import CredentialingIcon from '@mui/icons-material/Contacts';
+import RuleOutlinedIcon from '@mui/icons-material/RuleOutlined';
 import LocalHospitalIcon from '@mui/icons-material/LocalHospital';
 import ServiceCodeIcon from '@mui/icons-material/SettingsSuggest';
+import DatasetTwoToneIcon from '@mui/icons-material/DatasetTwoTone';
+import SummarizeTwoToneIcon from '@mui/icons-material/SummarizeTwoTone';
 
 import SvgColor from 'src/components/svg-color';
 
@@ -114,6 +117,23 @@ const navConfig = [
             icon: <ForkRightIcon />,
           },
         ],
+      },
+    ],
+  },
+  {
+    title: 'HMO IVF',
+    path: '/hmo',
+    icon: <SummarizeTwoToneIcon />,
+    children: [
+      {
+        title: 'HMO Form',
+        path: 'hmo/hmo-form',
+        icon: <DatasetTwoToneIcon />,
+      },
+      {
+        title: 'Rule Engine',
+        path: 'hmo/rule-engine',
+        icon: <RuleOutlinedIcon />,
       },
     ],
   },
