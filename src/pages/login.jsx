@@ -4,7 +4,7 @@ import { Helmet } from 'react-helmet-async';
 
 import { history } from 'src/main';
 
-// import { LoginView } from 'src/sections/login';
+import { LoginView } from 'src/sections/login';
 import TemproryLoginView from 'src/sections/login/temp-login-view';
 
 // ----------------------------------------------------------------------
@@ -18,8 +18,8 @@ export default function LoginPage() {
         <title> Login | Capline Xplore </title>
       </Helmet>
       {/* <LoginView /> */}
-      <TemproryLoginView />
-      {/* <LoginView /> */}
+      {/* <TemproryLoginView /> */}
+      <LoginView />
       <TemproryLoginView />
       git
     </>

@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/exhaustive-deps */
 /* eslint-disable react/jsx-boolean-value */
 /* eslint-disable unused-imports/no-unused-imports */
 /* eslint-disable object-shorthand */
@@ -38,6 +39,8 @@ import {
 import { useDispatch, useSelector } from 'react-redux';
 import { HMO_FORM_ACTIONS } from 'src/redux/hmo-form/actions';
 import PropTypes from 'prop-types';
+
+import { PATIENT_ACTIONS } from 'src/redux/patient/action';
 
 const MenuProps = {
   PaperProps: {
@@ -147,6 +150,15 @@ const HMOForm = () => {
     severity: 'success',
   });
 
+  const loadData = () => {
+    dispatch({
+      type: PATIENT_ACTIONS.GET_OFFICES,
+      payload: {
+        queryParams: {},
+      },
+    });
+  };
+
   const getInitialValues = () => {
     if (formDataFromSearch) {
       return {
@@ -164,6 +176,10 @@ const HMOForm = () => {
       loading: state.hmoFormReducer.loading,
       savedFormId: state.hmoFormReducer.savedFormId,
     }));
+
+  useEffect(() => {
+    loadData();
+  }, []);
 
   useEffect(() => {
     dispatch({ type: HMO_FORM_ACTIONS.GET_HMO_INSURANCE_DATA });
