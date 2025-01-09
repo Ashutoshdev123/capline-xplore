@@ -122,6 +122,8 @@ function NavItem({ item }) {
 
   const active = pathname.includes(item.path);
 
+  // console.log('PATH ', pathname, ' === ', item.path);
+
   // Check if this is a parent item with children
   const hasChildren = item.children && item.children.length > 0;
 

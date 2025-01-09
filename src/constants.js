@@ -44,3 +44,12 @@ export const CREDENTIALING_CLIENTS_EMAILS = [
   'abdullahkidwai@caplineservices.com',
   'akshaysharma@caplineservices.com',
 ];
+export const INSURANCE_PROVIDER = [
+  'Deltacare',
+  'Cigna',
+  'Humana',
+  'Metlife',
+  'Aetna',
+  'FCL',
+  'Oraquest',
+];

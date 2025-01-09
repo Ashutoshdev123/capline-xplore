@@ -1,3 +1,4 @@
+/* eslint-disable perfectionist/sort-imports */
 /* eslint-disable import/no-cycle */
 import { lazy } from 'react';
 import { useSelector } from 'react-redux';
@@ -24,6 +25,9 @@ export const Credentialing = lazy(() => import('src/pages/credentialing'));
 export const LoginPage = lazy(() => import('src/pages/login'));
 export const PatientSearch = lazy(() => import('src/pages/app'));
 export const ChatApp = lazy(() => import('src/pages/chat'));
+export const HmoForm = lazy(() => import('src/pages/hmo-form/hmo-form'));
+export const HmoFormSearchPage = lazy(() => import('src/pages/hmo-form/hmo-form-search'));
+export const HmoFormRuleEngine = lazy(() => import('src/pages/hmo-form/hmo-form-rule-engine'));
 
 export const Page404 = lazy(() => import('src/pages/page-not-found'));
 
@@ -104,6 +108,26 @@ export default function Router() {
           <Outlet />
         </DashboardLayout>
       ),
+      children: [
+        { path: 'patient-search', element: <PatientSearch /> },
+        { path: 'capline-gpt', element: <ChatApp /> },
+        { path: 'profile', element: <Profile /> },
+        {
+          path: '/admin/users',
+          element: <Users />,
+        },
+        {
+          path: '/admin/rbac/roles',
+          element: <RbacRoles />,
+        },
+        {
+          path: '/admin/rbac/permissions',
+          element: <RbacPermissions />,
+        },
+        { path: 'hmo/hmo-form', element: <HmoForm /> },
+        { path: 'hmo/hmo-search', element: <HmoFormSearchPage /> },
+        { path: 'hmo/rule-engine', element: <HmoFormRuleEngine /> },
+      ],
       children: filteredRoutes,
     },
     {

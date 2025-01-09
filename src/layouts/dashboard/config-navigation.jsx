@@ -1,3 +1,7 @@
+import RuleOutlinedIcon from '@mui/icons-material/RuleOutlined';
+import LocalHospitalIcon from '@mui/icons-material/LocalHospital';
+import DatasetTwoToneIcon from '@mui/icons-material/DatasetTwoTone';
+import SummarizeTwoToneIcon from '@mui/icons-material/SummarizeTwoTone';
 import ChatIcon from '@mui/icons-material/Chat';
 import RolesIcon from '@mui/icons-material/Cable';
 import PlanIcon from '@mui/icons-material/MyLocation';
@@ -114,6 +118,23 @@ const navConfig = [
             icon: <ForkRightIcon />,
           },
         ],
+      },
+    ],
+  },
+  {
+    title: 'HMO IVF',
+    path: '/hmo',
+    icon: <SummarizeTwoToneIcon />,
+    children: [
+      {
+        title: 'HMO Form',
+        path: 'hmo/hmo-form',
+        icon: <DatasetTwoToneIcon />,
+      },
+      {
+        title: 'Rule Engine',
+        path: 'hmo/rule-engine',
+        icon: <RuleOutlinedIcon />,
       },
     ],
   },

@@ -9,6 +9,7 @@ import { planReducer } from './plan/reducer';
 import { authReducer } from './auth/reducers';
 import { patientReducer } from './patient/reducer';
 import { gptChatReducer } from './gpt-chat/reducer';
+import { hmoFormReducer } from './hmo-form/reducers';
 import { insuranceReducer } from './insurance/reducer';
 import { analyticsReducer } from './analytics/reducers';
 import { serviceCodeReducer } from './service-codes/reducer';
@@ -22,6 +23,7 @@ export default (history) =>
     gptChatReducer,
     userReducer,
     rbacReducer,
+    hmoFormReducer,
     analyticsReducer,
     teamReducer,
     credentialingReducer,
