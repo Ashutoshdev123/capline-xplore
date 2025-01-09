@@ -7,12 +7,14 @@ import { userSaga } from './user/saga';
 import { rbacSaga } from './rbac/saga';
 import { teamSaga } from './team/saga';
 import { planSaga } from './plan/saga';
+import { hmoPcsSaga } from './hmo-pcs/saga';
 import { patientSaga } from './patient/saga';
 import { gptChatSaga } from './gpt-chat/saga';
 import { hmoFormSaga } from './hmo-form/saga';
 import { analyticsSaga } from './analytics/saga';
 import { insuranceSaga } from './insurance/saga';
 import { serviceCodeSaga } from './service-codes/saga';
+import { hmoInsuranceSaga } from './hmo-insurance/saga';
 import { credentialingSaga } from './credentialing/saga';
 
 export default function* rootSaga() {
@@ -29,6 +31,8 @@ export default function* rootSaga() {
     evSaga(),
     insuranceSaga(),
     serviceCodeSaga(),
+    hmoPcsSaga(),
+    hmoInsuranceSaga(),
     hmoFormSaga(),
   ]);
 }

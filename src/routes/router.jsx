@@ -17,6 +17,8 @@ import RbacPermissions from 'src/pages/admin/rbac-permissions';
 import ModifyMapping from 'src/pages/admin/permissions-mapping';
 import { HMO_ACCESS_EMAILS, BETA_ACCESS_EMAILS, CREDENTIALING_CLIENTS_EMAILS } from 'src/constants';
 
+export const HmoPcs = lazy(() => import('src/pages/admin/hmo-pcs'));
+export const HmoInsurance = lazy(() => import('src/pages/admin/hmo-insurance'));
 export const EvDashboard = lazy(() => import('src/pages/ev'));
 export const Insurance = lazy(() => import('src/pages/admin/insurance'));
 export const ServiceCodes = lazy(() => import('src/pages/admin/service-codes'));
@@ -81,6 +83,14 @@ const protectedRoutes = [
   {
     path: '/admin/medicate/service-codes',
     element: <ServiceCodes />,
+  },
+  {
+    path: '/admin/hmo/insurance',
+    element: <HmoInsurance />,
+  },
+  {
+    path: '/admin/hmo/pcs',
+    element: <HmoPcs />,
   },
   { path: 'hmo/hmo-form', element: <HmoForm /> },
   { path: 'hmo/hmo-search', element: <HmoFormSearchPage /> },

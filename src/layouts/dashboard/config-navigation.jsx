@@ -1,6 +1,7 @@
 import ChatIcon from '@mui/icons-material/Chat';
 import RolesIcon from '@mui/icons-material/Cable';
 import PlanIcon from '@mui/icons-material/MyLocation';
+import HmoIcon from '@mui/icons-material/HMobiledata';
 import TeamsIcon from '@mui/icons-material/Diversity1';
 import InsightsIcon from '@mui/icons-material/Insights';
 import MedicateIcon from '@mui/icons-material/Vaccines';
@@ -9,6 +10,8 @@ import DashboardIcon from '@mui/icons-material/Dashboard';
 import InsuranceIcon from '@mui/icons-material/Newspaper';
 import PermissionsIcon from '@mui/icons-material/Checklist';
 import CredentialingIcon from '@mui/icons-material/Contacts';
+import HmoPcsIcon from '@mui/icons-material/DisplaySettings';
+import HmoInsuranceIcon from '@mui/icons-material/ReceiptLong';
 import RuleOutlinedIcon from '@mui/icons-material/RuleOutlined';
 import LocalHospitalIcon from '@mui/icons-material/LocalHospital';
 import ServiceCodeIcon from '@mui/icons-material/SettingsSuggest';
@@ -93,6 +96,23 @@ const navConfig = [
             title: 'Service Codes',
             path: 'admin/medicate/service-codes',
             icon: <ServiceCodeIcon />,
+          },
+        ],
+      },
+      {
+        title: 'Hmo',
+        path: '/admin/hmo',
+        icon: <HmoIcon />,
+        children: [
+          {
+            title: 'Insurance',
+            path: '/admin/hmo/insurance',
+            icon: <HmoInsuranceIcon />,
+          },
+          {
+            title: 'Pcs',
+            path: '/admin/hmo/pcs',
+            icon: <HmoPcsIcon />,
           },
         ],
       },

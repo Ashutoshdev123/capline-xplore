@@ -7,12 +7,14 @@ import { rbacReducer } from './rbac/reducer';
 import { teamReducer } from './team/reducer';
 import { planReducer } from './plan/reducer';
 import { authReducer } from './auth/reducers';
+import { hmoPcsReducer } from './hmo-pcs/reducer';
 import { patientReducer } from './patient/reducer';
 import { gptChatReducer } from './gpt-chat/reducer';
 import { hmoFormReducer } from './hmo-form/reducers';
 import { insuranceReducer } from './insurance/reducer';
 import { analyticsReducer } from './analytics/reducers';
 import { serviceCodeReducer } from './service-codes/reducer';
+import { hmoInsuranceReducer } from './hmo-insurance/reducer';
 import { credentialingReducer } from './credentialing/reducer';
 
 export default (history) =>
@@ -31,4 +33,6 @@ export default (history) =>
     insuranceReducer,
     planReducer,
     serviceCodeReducer,
+    hmoPcsReducer,
+    hmoInsuranceReducer,
   });
