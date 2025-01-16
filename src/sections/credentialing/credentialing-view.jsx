@@ -243,7 +243,7 @@ const CredentialingView = () => {
                 <TableRow key={client.id}>
                   <TableCell>{client.clientId}</TableCell>
                   <TableCell>{client.clientName}</TableCell>
-                  <TableCell>{client.clientEmail}</TableCell>
+                  <TableCell>{client.to.join(', ')}</TableCell>
                   <TableCell>{client.officeName}</TableCell>
                   <TableCell>
                     <Chip

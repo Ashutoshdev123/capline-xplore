@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/exhaustive-deps */
 import * as Yup from 'yup';
 import PropTypes from 'prop-types';
 import { useFormik } from 'formik';
@@ -69,7 +70,7 @@ const UpdateEvClient = ({ open, onClose, client, refetch }) => {
         status: client.status || 1,
       });
     }
-  }, [client, formik]);
+  }, [client]);
 
   return (
     <Dialog

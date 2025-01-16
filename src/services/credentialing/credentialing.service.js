@@ -29,8 +29,6 @@ export class CredentialingAPIService {
   };
 
   deleteClient = async ({ queryParams }) => {
-    return this.client.delete(
-      `${CREDENTIALING_API_ROUTES.BASE_PATH}?${queryString.stringify(queryParams)}`
-    );
+    return this.client.delete(`${CREDENTIALING_API_ROUTES.BASE_PATH}/${queryParams.id}`);
   };
 }
