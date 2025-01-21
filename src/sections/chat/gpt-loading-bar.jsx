@@ -1,78 +1,166 @@
+/* eslint-disable import/no-duplicates */
 import React from 'react';
 
 import Box from '@mui/material/Box';
+import { alpha } from '@mui/material/styles';
 import { styled } from '@mui/material/styles';
+import SmartToyIcon from '@mui/icons-material/SmartToy';
 
-// Define the keyframes and styles for the loading bars
-const LoadingBar = styled(Box)(({ theme }) => ({
-  height: '1.25rem',
-  transformOrigin: 'left',
-  animation: 'expanding 0.4s 0.7s forwards linear, moving 1s 1s infinite forwards linear',
-  borderRadius: '0.125rem',
-  backgroundImage: 'linear-gradient(to right, #eff6ff 30%, #2563eb60 60%, #eff6ff)',
-  backgroundSize: '200% auto',
-  opacity: 0,
-  animationDelay: '100ms',
-  '@keyframes expanding': {
-    '0%': {
-      transform: 'scaleX(0)',
+const Container = styled(Box)(({ theme }) => ({
+  display: 'flex',
+  gap: '16px',
+  padding: '16px',
+  alignItems: 'flex-start',
+  maxWidth: '850px',
+  width: '100%',
+  animation: 'fadeIn 0.3s ease-out',
+  '@keyframes fadeIn': {
+    from: {
       opacity: 0,
+      transform: 'translateY(8px)',
     },
-    '100%': {
-      transform: 'scaleX(1)',
+    to: {
       opacity: 1,
-    },
-  },
-  '@keyframes moving': {
-    '0%': {
-      backgroundPosition: '0 0',
-    },
-    '100%': {
-      backgroundPosition: '-200% 0',
+      transform: 'translateY(0)',
     },
   },
 }));
 
-export default function GPTLoadingComponent() {
-  return (
-    <Box display="flex" flexDirection="row" gap={2} padding={2} className="fade-in-25" sx={{ width: '100%' }}>
-      {/* Circular Placeholder */}
-      <Box
-        width={36}
-        height={36}
-        borderRadius="50%"
-        bgcolor="grey.200"
-        className="rounded-full bg-gray-100"
-      />
+const IconContainer = styled(Box)(({ theme }) => ({
+  width: '36px',
+  height: '36px',
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  borderRadius: '50%',
+  backgroundColor: alpha(theme.palette.primary.main, 0.1),
+  animation: 'pulseIcon 2s infinite',
+  '& svg': {
+    fontSize: '20px',
+    color: theme.palette.primary.main,
+    transition: 'transform 0.3s ease',
+  },
+  '&:hover svg': {
+    transform: 'scale(1.1)',
+  },
+  '@keyframes pulseIcon': {
+    '0%': {
+      boxShadow: `0 0 0 0 ${alpha(theme.palette.primary.main, 0.4)}`,
+    },
+    '70%': {
+      boxShadow: `0 0 0 10px ${alpha(theme.palette.primary.main, 0)}`,
+    },
+    '100%': {
+      boxShadow: `0 0 0 0 ${alpha(theme.palette.primary.main, 0)}`,
+    },
+  },
+}));
 
-      {/* Loading Bars Container */}
+const LoadingContainer = styled(Box)({
+  flex: 1,
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '12px',
+  paddingTop: '8px',
+});
+
+const LoadingDots = styled(Box)(({ theme }) => ({
+  display: 'flex',
+  gap: '4px',
+  height: '8px',
+  alignItems: 'center',
+  padding: '0 2px',
+  '& span': {
+    width: '5px',
+    height: '5px',
+    backgroundColor: theme.palette.primary.main,
+    borderRadius: '50%',
+    display: 'inline-block',
+    animation: 'dotFade 1.4s infinite ease-in-out',
+  },
+  '& span:nth-of-type(2)': {
+    animationDelay: '0.2s',
+  },
+  '& span:nth-of-type(3)': {
+    animationDelay: '0.4s',
+  },
+  '@keyframes dotFade': {
+    '0%, 100%': {
+      opacity: 0.3,
+      transform: 'scale(0.8)',
+    },
+    '50%': {
+      opacity: 1,
+      transform: 'scale(1)',
+    },
+  },
+}));
+
+const LoadingBar = styled(Box)(({ theme }) => ({
+  height: '3px',
+  backgroundColor: alpha(theme.palette.primary.main, 0.08),
+  position: 'relative',
+  overflow: 'hidden',
+  borderRadius: '4px',
+  transition: 'transform 0.3s ease',
+  '&::after': {
+    content: '""',
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    width: '40%',
+    height: '100%',
+    background: `linear-gradient(90deg, 
+      transparent,
+      ${alpha(theme.palette.primary.main, 0.6)},
+      ${theme.palette.primary.main},
+      ${alpha(theme.palette.primary.main, 0.6)},
+      transparent
+    )`,
+    animation: 'shimmer 1.5s infinite ease-in-out',
+  },
+  '@keyframes shimmer': {
+    '0%': {
+      transform: 'translateX(-100%)',
+    },
+    '100%': {
+      transform: 'translateX(250%)',
+    },
+  },
+  '&:hover': {
+    transform: 'scaleY(1.2)',
+  },
+}));
+
+const ChatLoadingState = () => (
+  <Container>
+    <IconContainer>
+      <SmartToyIcon />
+    </IconContainer>
+
+    <LoadingContainer>
+      <LoadingDots>
+        <span />
+        <span />
+        <span />
+      </LoadingDots>
+
       <Box
-        display="flex"
-        flexDirection="column"
-        gap={2}
-        maxWidth="768px"
-        width="100%"
-        paddingTop={1}
+        sx={{
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '8px',
+          '& > *': {
+            transition: 'all 0.3s ease-in-out',
+          },
+        }}
       >
-        {/* First Loading Bar */}
-        <LoadingBar sx={{ width: '83.33%' }} />
-
-        {/* Second Loading Bar */}
-        <LoadingBar
-          sx={{
-            width: '100%',
-            backgroundImage: 'linear-gradient(to right, #2563eb60 30%, #f1f5f9 30%, #2563eb60 60%)',
-          }}
-        />
-
-        {/* Third Loading Bar */}
-        <LoadingBar
-          sx={{
-            width: '60%',
-            backgroundImage: 'linear-gradient(to right, #eff6ff 40%, #2563eb60 70%, #eff6ff)',
-          }}
-        />
+        <LoadingBar sx={{ width: '65%' }} />
+        <LoadingBar sx={{ width: '85%' }} />
+        <LoadingBar sx={{ width: '45%' }} />
       </Box>
-    </Box>
-  );
-}
+    </LoadingContainer>
+  </Container>
+);
+
+export default ChatLoadingState;

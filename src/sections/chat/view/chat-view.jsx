@@ -1,3 +1,4 @@
+/* eslint-disable no-unused-vars */
 /* eslint-disable consistent-return */
 /* eslint-disable react-hooks/exhaustive-deps */
 /* eslint-disable react/prop-types */
@@ -16,7 +17,6 @@ import {
   InputAdornment,
 } from '@mui/material';
 
-import TypingEffect from './typing-effect';
 import ChatHistorySidebar from '../chat-history';
 import GPTLoadingComponent from '../gpt-loading-bar';
 import { useChatScroll } from '../../../hooks/use-chat-scroll';
@@ -65,7 +65,7 @@ const StyledMessageBubble = styled(Paper)(({ theme, isUser }) => ({
   },
 }));
 
-const MessageBubble = React.memo(({ message, isUser }) => {
+const MessageBubble = ({ message, isUser }) => {
   const createMarkup = (content) => ({
     __html: content || '',
   });
@@ -92,37 +92,30 @@ const MessageBubble = React.memo(({ message, isUser }) => {
         />
       )}
       <StyledMessageBubble elevation={1} isUser={isUser}>
-        {message?.isNew ? (
-          <TypingEffect
-            text={message?.message || ''}
-            onComplete={() => {}} // Optional: Action on completion
-          />
-        ) : (
-          <Typography
-            component="div"
-            variant="body2"
-            className="message-content"
-            dangerouslySetInnerHTML={createMarkup(formatedResponse)}
-            sx={{
-              '& .list-item': {
-                my: 1,
-                pl: 2,
-              },
-              '& .section-header': {
-                fontWeight: 'bold',
-                fontSize: '1.1rem',
-                my: 2,
-              },
-            }}
-          />
-        )}
+        <Typography
+          component="div"
+          variant="body2"
+          className="message-content"
+          dangerouslySetInnerHTML={createMarkup(formatedResponse)}
+          sx={{
+            '& .list-item': {
+              my: 1,
+              pl: 2,
+            },
+            '& .section-header': {
+              fontWeight: 'bold',
+              fontSize: '1.1rem',
+              my: 2,
+            },
+          }}
+        />
         <Typography variant="caption" display="block" textAlign="right">
           {new Date(message.createdAt).toLocaleTimeString()}
         </Typography>
       </StyledMessageBubble>
     </Box>
   );
-});
+};
 
 const Header = React.memo(() => (
   <Box
@@ -154,7 +147,7 @@ export default function ChatComponent() {
   const dispatch = useDispatch();
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState('');
-  const [isLoading, setIsLoading] = useState(false);
+  const [isStreaming, setIsStreaming] = useState(false);
   const { messagesEndRef, scrollToBottom } = useChatScroll();
   const lastMessageRef = useRef(null); // Track the last message type
   const [isHistoryBarOpen, setHistoryBarOpen] = useState(false);
@@ -178,57 +171,93 @@ export default function ChatComponent() {
     if (!(!messages || messages?.length === 0)) scrollToBottom();
   }, [messages, scrollToBottom]);
 
-  useEffect(() => {
-    if (!aiChatlastMessage) return;
-
-    const cleanedResponse = removeAnnotations(aiChatlastMessage);
-    const processedResponse = processFormattedText(cleanedResponse);
-
-    const assistantMessage = {
-      role: 'assistant',
-      message: processedResponse,
-      createdAt: new Date().toISOString(),
-      isNew: true,
-    };
-    setMessages((prevMessages) => [...prevMessages, assistantMessage]);
-    setIsLoading(false);
-
-    // Only scroll if the last message was from the assistant
-    if (lastMessageRef.current === 'assistant') {
-      scrollToBottom();
-    }
-    lastMessageRef.current = 'assistant';
-  }, [aiChatlastMessage, scrollToBottom]);
-
-  const getResponse = async () => {
+  const handleSend = async () => {
     if (!input.trim()) return;
-    const newMessage = {
+
+    const newUserMessage = {
       role: 'user',
       message: input,
       createdAt: new Date().toISOString(),
     };
-    setMessages((prev) => [...prev, newMessage]);
+
+    setMessages((prev) => [...prev, newUserMessage]);
     setInput('');
-    setIsLoading(true);
+    setIsStreaming(true);
 
-    // Send user message but don’t trigger scroll yet
-    lastMessageRef.current = 'user';
-
-    dispatch({
-      type: GPT_CHAT_ACTIONS.GET_MESSAGE_BY_CONVERSATION_ID,
-      payload: {
-        body: {
-          conversationId: aiChatData.conversationId,
-          messages: input,
+    try {
+      const response = await fetch(`${import.meta.env.VITE_APP_BASE_URL}/caplinegpt/chat/stream`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
         },
-        prevResponse: aiChatlastMessage,
-      },
-    });
+        body: JSON.stringify({
+          message: input,
+          conversationId: aiChatData.conversationId,
+        }),
+      });
+
+      if (!response.body) throw new Error('ReadableStream not supported in this environment');
+
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder('utf-8');
+
+      let buffer = '';
+
+      const processStream = async () => {
+        const { done, value } = await reader.read();
+        if (done) {
+          setIsStreaming(false);
+          return;
+        }
+
+        buffer += decoder.decode(value, { stream: true });
+        const parts = buffer.split('\n');
+
+        parts.forEach((part, index) => {
+          if (index === parts.length - 1) {
+            buffer = part;
+          } else if (part.startsWith('data:')) {
+            const jsonString = part.replace('data:', '').trim();
+            try {
+              const data = JSON.parse(jsonString);
+              if (data.delta) {
+                setMessages((prev) => {
+                  const lastMessage = prev[prev.length - 1];
+                  if (lastMessage?.role === 'assistant') {
+                    lastMessage.message += data.delta;
+                    return [...prev];
+                  }
+                  setIsStreaming(false);
+                  return [
+                    ...prev,
+                    {
+                      role: 'assistant',
+                      message: data.delta,
+                      createdAt: new Date().toISOString(),
+                    },
+                  ];
+                });
+              }
+            } catch (err) {
+              console.error('Error parsing JSON:', err);
+            }
+          }
+        });
+
+        scrollToBottom();
+        processStream();
+      };
+
+      processStream();
+    } catch (error) {
+      console.error('Error streaming response:', error);
+      setIsStreaming(false);
+    }
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (aiChatData?.conversationId) getResponse();
+    if (aiChatData?.conversationId) handleSend();
     else startConversation();
   };
 
@@ -257,7 +286,7 @@ export default function ChatComponent() {
 
   useEffect(() => {
     if (!conversationId) {
-      getResponse();
+      handleSend();
       setConversationId(aiChatData?.conversationId);
     }
   }, [aiChatData?.conversationId]);
@@ -280,7 +309,7 @@ export default function ChatComponent() {
           {messages?.map((message, index) => (
             <MessageBubble key={index} message={message} isUser={message.role === 'user'} />
           ))}
-          {isLoading && (
+          {isStreaming && (
             <Box display="flex" justifyContent="flex-start" my={2}>
               <GPTLoadingComponent />
             </Box>
@@ -315,13 +344,13 @@ export default function ChatComponent() {
               InputProps={{
                 endAdornment: (
                   <InputAdornment position="end">
-                    <IconButton color="primary" onClick={handleSubmit} disabled={isLoading}>
+                    <IconButton color="primary" onClick={handleSubmit} disabled={isStreaming}>
                       <Send />
                     </IconButton>
                   </InputAdornment>
                 ),
               }}
-              disabled={isLoading}
+              disabled={isStreaming}
               sx={{
                 '& .MuiInputBase-root': {
                   alignItems: 'flex-end',
