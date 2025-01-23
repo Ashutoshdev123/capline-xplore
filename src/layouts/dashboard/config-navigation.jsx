@@ -17,6 +17,7 @@ import LocalHospitalIcon from '@mui/icons-material/LocalHospital';
 import ServiceCodeIcon from '@mui/icons-material/SettingsSuggest';
 import DatasetTwoToneIcon from '@mui/icons-material/DatasetTwoTone';
 import SummarizeTwoToneIcon from '@mui/icons-material/SummarizeTwoTone';
+import AdminPanelSettingsTwoToneIcon from '@mui/icons-material/AdminPanelSettingsTwoTone';
 
 import SvgColor from 'src/components/svg-color';
 
@@ -53,6 +54,52 @@ const navConfig = [
     icon: <DashboardIcon />,
   },
   {
+    title: 'Lookup Dashboard',
+    path: '/lookup',
+    icon: <AdminPanelSettingsTwoToneIcon />,
+    children: [
+      {
+        title: 'Medicate',
+        path: '/admin/lookup/medicate',
+        icon: <MedicateIcon />,
+        children: [
+          {
+            title: 'Insurance',
+            path: '/admin/lookup/medicate/insurance',
+            icon: <InsuranceIcon />,
+          },
+          {
+            title: 'Plan',
+            path: '/admin/lookup/medicate/plan',
+            icon: <PlanIcon />,
+          },
+          {
+            title: 'Service Codes',
+            path: '/admin/lookup/medicate/service-codes',
+            icon: <ServiceCodeIcon />,
+          },
+        ],
+      },
+      {
+        title: 'Hmo',
+        path: '/admin/lookup/hmo',
+        icon: <HmoIcon />,
+        children: [
+          {
+            title: 'Insurance',
+            path: '/admin/lookup/hmo/insurance',
+            icon: <HmoInsuranceIcon />,
+          },
+          {
+            title: 'Pcs',
+            path: '/admin/lookup/hmo/pcs',
+            icon: <HmoPcsIcon />,
+          },
+        ],
+      },
+    ]
+    },
+  {
     title: 'Admin Dashboard',
     path: '/admin',
     icon: icon('ic_analytics'),
@@ -73,50 +120,6 @@ const navConfig = [
         icon: <ChatIcon />,
       },
       {
-        title: 'Teams',
-        path: '/admin/teams',
-        icon: icon('users'),
-      },
-      {
-        title: 'Medicate',
-        path: '/admin/medicate',
-        icon: <MedicateIcon />,
-        children: [
-          {
-            title: 'Insurance',
-            path: '/admin/medicate/insurance',
-            icon: <InsuranceIcon />,
-          },
-          {
-            title: 'Plan',
-            path: '/admin/medicate/plan',
-            icon: <PlanIcon />,
-          },
-          {
-            title: 'Service Codes',
-            path: 'admin/medicate/service-codes',
-            icon: <ServiceCodeIcon />,
-          },
-        ],
-      },
-      {
-        title: 'Hmo',
-        path: '/admin/hmo',
-        icon: <HmoIcon />,
-        children: [
-          {
-            title: 'Insurance',
-            path: '/admin/hmo/insurance',
-            icon: <HmoInsuranceIcon />,
-          },
-          {
-            title: 'Pcs',
-            path: '/admin/hmo/pcs',
-            icon: <HmoPcsIcon />,
-          },
-        ],
-      },
-      {
         title: 'Rbac',
         path: '/admin/rbac',
         icon: icon('role'),
@@ -133,7 +136,7 @@ const navConfig = [
           },
           {
             title: 'Modify Mappings',
-            path: 'admin/rbac/modify-mapping',
+            path: '/admin/rbac/modify-mapping',
             icon: <ForkRightIcon />,
           },
         ],
@@ -147,12 +150,12 @@ const navConfig = [
     children: [
       {
         title: 'HMO Form',
-        path: 'hmo/hmo-form',
+        path: '/hmo/hmo-form',
         icon: <DatasetTwoToneIcon />,
       },
       {
         title: 'Rule Engine',
-        path: 'hmo/rule-engine',
+        path: '/hmo/rule-engine',
         icon: <RuleOutlinedIcon />,
       },
     ],

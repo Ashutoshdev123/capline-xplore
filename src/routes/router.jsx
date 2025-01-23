@@ -15,7 +15,7 @@ import ResetPasswordPage from 'src/pages/reset-password';
 import AnalyticsView from 'src/pages/analytics/analytics';
 import RbacPermissions from 'src/pages/admin/rbac-permissions';
 import ModifyMapping from 'src/pages/admin/permissions-mapping';
-import { HMO_ACCESS_EMAILS, BETA_ACCESS_EMAILS, CREDENTIALING_CLIENTS_EMAILS } from 'src/constants';
+import { HMO_ACCESS_EMAILS, BETA_ACCESS_EMAILS, LOOKUP_ACCESS_EMAILS, CREDENTIALING_CLIENTS_EMAILS } from 'src/constants';
 
 export const HmoPcs = lazy(() => import('src/pages/admin/hmo-pcs'));
 export const HmoInsurance = lazy(() => import('src/pages/admin/hmo-insurance'));
@@ -73,23 +73,23 @@ const protectedRoutes = [
     element: <ModifyMapping />,
   },
   {
-    path: '/admin/medicate/plan',
+    path: '/admin/lookup/medicate/plan',
     element: <Plan />,
   },
   {
-    path: '/admin/medicate/insurance',
+    path: '/admin/lookup/medicate/insurance',
     element: <Insurance />,
   },
   {
-    path: '/admin/medicate/service-codes',
+    path: '/admin/lookup/medicate/service-codes',
     element: <ServiceCodes />,
   },
   {
-    path: '/admin/hmo/insurance',
+    path: '/admin/lookup/hmo/insurance',
     element: <HmoInsurance />,
   },
   {
-    path: '/admin/hmo/pcs',
+    path: '/admin/lookup/hmo/pcs',
     element: <HmoPcs />,
   },
   { path: 'hmo/hmo-form', element: <HmoForm /> },
@@ -109,12 +109,16 @@ export default function Router() {
   const doesHaveHmoAccess = userDetails?.email
     ? HMO_ACCESS_EMAILS.includes(userDetails?.email)
     : true;
+  const doesHavelookupAccess = userDetails?.email
+    ? LOOKUP_ACCESS_EMAILS.includes(userDetails?.email)
+    :true;
 
   const filteredRoutes = protectedRoutes.filter((route) => {
     if ((route.path === '/credentialing' || route.path === '/ev') && !doesHaveCredentialingAccess)
       return false;
     if (route.path.startsWith('/admin') && !doesHaveBetaAccess) return false;
     if (route.path.startsWith('hmo') && !doesHaveHmoAccess) return false;
+    if (route.path.startsWith('/lookup') && !doesHavelookupAccess) return false;
     return true;
   });
 

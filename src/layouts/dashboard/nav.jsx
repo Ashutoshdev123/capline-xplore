@@ -18,7 +18,7 @@ import { RouterLink } from 'src/routes/components';
 
 import { useResponsive } from 'src/hooks/use-responsive';
 
-import { HMO_ACCESS_EMAILS, BETA_ACCESS_EMAILS, CREDENTIALING_CLIENTS_EMAILS } from 'src/constants';
+import { HMO_ACCESS_EMAILS, BETA_ACCESS_EMAILS, LOOKUP_ACCESS_EMAILS, CREDENTIALING_CLIENTS_EMAILS } from 'src/constants';
 
 import Logo from 'src/components/logo';
 import Scrollbar from 'src/components/scrollbar';
@@ -42,12 +42,15 @@ export default function Nav({ openNav, onCloseNav }) {
   const doesHaveBetaAccess = BETA_ACCESS_EMAILS.includes(userDetails?.email);
   const doesHaveCredentialingAccess = CREDENTIALING_CLIENTS_EMAILS.includes(userDetails?.email);
   const doesHaveHmoAccess = HMO_ACCESS_EMAILS.includes(userDetails?.email);
+  const doesHaveLookupAccess = LOOKUP_ACCESS_EMAILS.includes(userDetails?.email);
 
   const routes = navConfig.filter((route) => {
     if ((route.path === '/credentialing' || route.path === '/ev') && !doesHaveCredentialingAccess)
       return false;
     if (route.path.startsWith('/admin') && !doesHaveBetaAccess) return false;
     if (route.path.startsWith('/hmo') && !doesHaveHmoAccess) return false;
+    if (route.path.startsWith('/lookup') && !doesHaveLookupAccess) return false;
+
     return true;
   });
 
@@ -122,8 +125,10 @@ function NavItem({ item }) {
   const [open, setOpen] = useState(false);
   const { pathname } = useLocation();
 
-  const active = pathname.includes(item.path);
-
+  
+  const isActive =
+  pathname === item.path ||
+  (item.children && item.children.some((child) => pathname.startsWith(child.path)));
   // console.log('PATH ', pathname, ' === ', item.path);
 
   // Check if this is a parent item with children
@@ -146,7 +151,7 @@ function NavItem({ item }) {
     justifyContent: 'center',
     display: 'flex',
 
-    ...(active && {
+    ...(isActive && {
       color: 'primary.main',
       fontWeight: 'fontWeightSemiBold',
       bgcolor: (theme) => alpha(theme.palette.primary.main, 0.08),
@@ -183,7 +188,7 @@ function NavItem({ item }) {
         <Collapse in={open} timeout="auto" unmountOnExit>
           <Stack spacing={0.5} sx={{ pl: 3 }}>
             {item.children.map((child) => (
-              <NavItem item={child} />
+              <NavItem key={child.title} item={child} />
             ))}
           </Stack>
         </Collapse>
