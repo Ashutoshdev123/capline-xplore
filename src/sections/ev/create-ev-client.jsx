@@ -6,12 +6,14 @@ import { useDispatch } from 'react-redux';
 
 import {
   Box,
+  Grid,
   Dialog,
   Button,
   Switch,
   TextField,
   Typography,
   DialogTitle,
+  Autocomplete,
   DialogContent,
   DialogActions,
   CircularProgress,
@@ -20,12 +22,16 @@ import {
 
 import { EV_ACTIONS } from 'src/redux/ev/action';
 
+const emailRegex = /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i;
+
 const validationSchema = Yup.object({
   clientName: Yup.string().required('Client name is required'),
   clientId: Yup.string().required('Client ID is required'),
   officeName: Yup.string().required('Office name is required'),
-  clientEmail: Yup.string().email('Invalid email').required('Email is required'),
+  clientEmail: Yup.string().email('Invalid email').required('Login Id is required'),
   sheetURL: Yup.string().url('Invalid URL').required('Sheet URL is required'),
+  cc: Yup.array().of(Yup.string().email('Invalid email format').required('Email is required')),
+  bcc: Yup.array().of(Yup.string().email('Invalid email format').required('Email is required')),
 });
 
 const CreateEvClient = ({ open, onClose, refetch }) => {
@@ -39,8 +45,11 @@ const CreateEvClient = ({ open, onClose, refetch }) => {
       officeName: '',
       clientEmail: '',
       sheetURL: '',
+      to:[],
       isEmailVerified: false,
       status: 1,
+      cc: [],
+      bcc: [],
     },
     validationSchema,
     onSubmit: (values) => {
@@ -59,6 +68,21 @@ const CreateEvClient = ({ open, onClose, refetch }) => {
       });
     },
   });
+
+  const handleEmailPaste = (event, field) => {
+    event.preventDefault();
+    const pastedText = event.clipboardData.getData('text');
+    const emails = pastedText
+      .split(/[,\s]+/)
+      .map((email) => email.trim())
+      .filter((email) => emailRegex.test(email));
+
+    if (emails.length) {
+      const currentEmails = formik.values[field];
+      const uniqueEmails = [...new Set([...currentEmails, ...emails])];
+      formik.setFieldValue(field, uniqueEmails);
+    }
+  };
 
   return (
     <Dialog
@@ -84,77 +108,125 @@ const CreateEvClient = ({ open, onClose, refetch }) => {
 
         <DialogContent sx={{ mt: 2 }}>
           <Box display="grid" gap={3}>
-            <TextField
-              fullWidth
-              name="clientName"
-              label="Client Name"
-              value={formik.values.clientName}
-              onChange={formik.handleChange}
-              error={formik.touched.clientName && Boolean(formik.errors.clientName)}
-              helperText={formik.touched.clientName && formik.errors.clientName}
-              InputProps={{
-                sx: {
-                  padding: '4px 8px',
-                  '& input': {
-                    padding: '8px 12px',
-                  },
-                },
-              }}
-            />
+            <Grid container spacing={3}>
+              <Grid item xs={6} sx={{ mt: 2 }}>
+                <TextField
+                  fullWidth
+                  name="clientName"
+                  label="Client Name"
+                  value={formik.values.clientName}
+                  onChange={formik.handleChange}
+                  error={formik.touched.clientName && Boolean(formik.errors.clientName)}
+                  helperText={formik.touched.clientName && formik.errors.clientName}
+                />
+              </Grid>
 
-            <TextField
-              fullWidth
-              name="clientId"
-              label="Client ID"
-              value={formik.values.clientId}
-              onChange={formik.handleChange}
-              error={formik.touched.clientId && Boolean(formik.errors.clientId)}
-              helperText={formik.touched.clientId && formik.errors.clientId}
-              InputProps={{
-                sx: {
-                  padding: '4px 8px',
-                  '& input': {
-                    padding: '8px 12px',
-                  },
-                },
-              }}
-            />
+              <Grid item xs={6} sx={{ mt: 2 }}>
+                <TextField
+                  fullWidth
+                  name="clientId"
+                  label="Client ID"
+                  value={formik.values.clientId}
+                  onChange={formik.handleChange}
+                  error={formik.touched.clientId && Boolean(formik.errors.clientId)}
+                  helperText={formik.touched.clientId && formik.errors.clientId}
+                />
+              </Grid>
+            </Grid>
 
-            <TextField
-              fullWidth
-              name="officeName"
-              label="Office Name"
-              value={formik.values.officeName}
-              onChange={formik.handleChange}
-              error={formik.touched.officeName && Boolean(formik.errors.officeName)}
-              helperText={formik.touched.officeName && formik.errors.officeName}
-              InputProps={{
-                sx: {
-                  padding: '4px 8px',
-                  '& input': {
-                    padding: '8px 12px',
-                  },
-                },
-              }}
-            />
+            <Grid container spacing={3}>
+              <Grid item xs={6}>
+                <TextField
+                  fullWidth
+                  name="officeName"
+                  label="Office Name"
+                  value={formik.values.officeName}
+                  onChange={formik.handleChange}
+                  error={formik.touched.officeName && Boolean(formik.errors.officeName)}
+                  helperText={formik.touched.officeName && formik.errors.officeName}
+                />
+              </Grid>
 
-            <TextField
-              fullWidth
-              name="clientEmail"
-              label="Email"
-              value={formik.values.clientEmail}
-              onChange={formik.handleChange}
-              error={formik.touched.clientEmail && Boolean(formik.errors.clientEmail)}
-              helperText={formik.touched.clientEmail && formik.errors.clientEmail}
-              InputProps={{
-                sx: {
-                  padding: '4px 8px',
-                  '& input': {
-                    padding: '8px 12px',
-                  },
-                },
-              }}
-            />
+              <Grid item xs={6}>
+                <TextField
+                  fullWidth
+                  name="clientEmail"
+                  label="Login Id"
+                  value={formik.values.clientEmail}
+                  onChange={formik.handleChange}
+                  error={formik.touched.clientEmail && Boolean(formik.errors.clientEmail)}
+                  helperText={formik.touched.clientEmail && formik.errors.clientEmail}
+                />
+              </Grid>
+            </Grid>
+
+            <Grid item xs={6}>
+              <Autocomplete
+                multiple
+                freeSolo
+                options={[]}
+                value={formik.values.to}
+                onChange={(_, newValue) => {
+                  formik.setFieldValue('to', newValue);
+                }}
+                renderInput={(params) => (
+                  <TextField
+                    {...params}
+                    label="Email"
+                    placeholder="Email"
+                    error={formik.touched.to && Boolean(formik.errors.to)}
+                    helperText={formik.touched.to && formik.errors.to}
+                    onPaste={(e) => handleEmailPaste(e, 'to')}
+                  />
+                )}
+              />
+            </Grid>
+
+            <Grid container spacing={3}>
+              <Grid item xs={6}>
+                <Autocomplete
+                  multiple
+                  freeSolo
+                  options={[]}
+                  value={formik.values.cc}
+                  onChange={(_, newValue) => {
+                    formik.setFieldValue('cc', newValue);
+                  }}
+                  renderInput={(params) => (
+                    <TextField
+                      {...params}
+                      label="CC"
+                      placeholder="Add email addresses"
+                      error={formik.touched.cc && Boolean(formik.errors.cc)}
+                      helperText={formik.touched.cc && formik.errors.cc}
+                      onPaste={(e) => handleEmailPaste(e, 'cc')}
+                    />
+                  )}
+                />
+              </Grid>
+
+              <Grid item xs={6}>
+                <Autocomplete
+                  multiple
+                  freeSolo
+                  options={[]}
+                  value={formik.values.bcc}
+                  onChange={(_, newValue) => {
+                    formik.setFieldValue('bcc', newValue);
+                  }}
+                  renderInput={(params) => (
+                    <TextField
+                      {...params}
+                      label="BCC"
+                      placeholder="Add email addresses"
+                      error={formik.touched.bcc && Boolean(formik.errors.bcc)}
+                      helperText={formik.touched.bcc && formik.errors.bcc}
+                      onPaste={(e) => handleEmailPaste(e, 'bcc')}
+                    />
+                  )}
+                />
+              </Grid>
+            </Grid>
 
             <TextField
               fullWidth

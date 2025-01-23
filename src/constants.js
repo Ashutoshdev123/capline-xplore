@@ -59,3 +59,10 @@ export const INSURANCE_PROVIDER = [
   'FCL',
   'Oraquest',
 ];
+
+export const LOOKUP_ACCESS_EMAILS =[
+  ...BETA_ACCESS_EMAILS,
+  'sumitsingh@caplineservices.com',
+  'khushboogupta@caplineservices.com',
+  'akshaysharma@caplineservices.com',
+]

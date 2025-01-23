@@ -39,8 +39,8 @@ const Analytics = () => {
 
   const fontTitle = {
     gptChatsCount: 'GPT Chat Interactions',
-    dailyPatientSearchCount: 'Daily Patient Search Activity',
-    weeklyPatientSearchCount: 'Weekly Patient Search Activity',
+    dailyPatientSearchCount: 'Daily Patient Search ',
+    weeklyPatientSearchCount: 'Weekly Patient Search ',
     currentActiveUsersCount: 'Active Users',
   };
 
