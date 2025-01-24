@@ -6,6 +6,7 @@ import { CREDENTIALING_ACTIONS } from './action';
 
 const initialState = {
   clients: [],
+  agents: [],
   client: {},
   pagination: {
     currentPage: 1,

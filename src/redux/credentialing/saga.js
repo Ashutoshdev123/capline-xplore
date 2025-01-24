@@ -47,6 +47,36 @@ export function* GET_CLIENT_BY_ID({ payload }) {
   }
 }
 
+export function* GET_AGENTS({ payload }) {
+  const response = yield doApiCall(
+    credentialingService.getAgentsList,
+    payload,
+    CREDENTIALING_ACTIONS.SET_STATE
+  );
+  if (response.success) {
+    const { data } = response;
+    yield put({
+      type: CREDENTIALING_ACTIONS.SET_STATE,
+      payload: {
+        agents: data,
+      },
+    });
+  }
+}
+export function* SEND_REPORT({ payload }) {
+  const response = yield doApiCall(
+    credentialingService.sendReports,
+    payload,
+    CREDENTIALING_ACTIONS.SET_STATE
+  );
+  if (response.success) {
+    toast.success('Report Sent Successfully');
+    payload.cb();
+  } else {
+    toast.error('Something went wrong! Please Try Again');
+  }
+}
+
 export function* CREATE_CLIENT({ payload }) {
   const response = yield doApiCall(
     credentialingService.createClient,
@@ -106,9 +136,11 @@ export function* credentialingSaga() {
   yield all([
     takeEvery(CREDENTIALING_ACTIONS.GET_ALL_CLIENTS, GET_ALL_CLIENTS),
     takeEvery(CREDENTIALING_ACTIONS.GET_CLIENT_BY_ID, GET_CLIENT_BY_ID),
+    takeEvery(CREDENTIALING_ACTIONS.GET_AGENTS, GET_AGENTS),
     takeEvery(CREDENTIALING_ACTIONS.CREATE_CLIENT, CREATE_CLIENT),
     takeEvery(CREDENTIALING_ACTIONS.UPDATE_CLIENT, UPDATE_CLIENT),
     takeEvery(CREDENTIALING_ACTIONS.DELETE_CLIENT, DELETE_CLIENT),
+    takeEvery(CREDENTIALING_ACTIONS.SEND_REPORT, SEND_REPORT),
     takeEvery(CREDENTIALING_ACTIONS.UPDATE_PAGINATION, UPDATE_PAGINATION),
   ]);
 }
