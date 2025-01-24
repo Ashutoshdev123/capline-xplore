@@ -34,7 +34,6 @@ const UpdatePlan = ({ open, onClose, plan, refetch }) => {
   const [loading, setLoading] = useState(false);
   const { insurances } = useSelector((state) => state.insuranceReducer);
   const [insuranceQuery, setInsuranceQuery] = useState('');
-  const [selectedInsurance, setSelectedInsurance] = useState();
   const dispatch = useDispatch();
 
   const formik = useFormik({
@@ -43,6 +42,7 @@ const UpdatePlan = ({ open, onClose, plan, refetch }) => {
       planType: '',
       groupNumber: '',
       annualMax: '',
+      insurance: null,
       status: 1,
     },
     validationSchema,
@@ -51,7 +51,7 @@ const UpdatePlan = ({ open, onClose, plan, refetch }) => {
       dispatch({
         type: PLAN_ACTIONS.UPDATE_PLAN,
         payload: {
-          body: { ...values, id: plan?.id, insuranceId: selectedInsurance.id },
+          body: { ...values, id: plan?.id, insuranceId: values.insurance.id },
           onSuccess: () => {
             setLoading(false);
             onClose();
@@ -66,13 +66,13 @@ const UpdatePlan = ({ open, onClose, plan, refetch }) => {
   useEffect(() => {
     if (plan) {
       const insurance = insurances.find((i) => i.id === plan.insurance.id);
-      setSelectedInsurance(insurance);
       formik.setValues({
         employerName: plan.employerName || '',
-        planType: plan.planType || '',
+        planType: plan?.planType || '',
         groupNumber: plan.groupNumber || '',
         annual_max: plan.annualMax || '',
         status: plan.status,
+        insurance,
       });
     }
   }, [plan]);
@@ -207,9 +207,9 @@ const UpdatePlan = ({ open, onClose, plan, refetch }) => {
                   size="small"
                 />
               )}
-              value={selectedInsurance}
+              value={formik.values.insurance}
               onChange={(event, newValue) => {
-                setSelectedInsurance(newValue);
+                formik.setFieldValue('insurance', newValue);
               }}
               isOptionEqualToValue={(option, value) => option.insuranceName === value.insuranceName}
             />
