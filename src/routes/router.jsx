@@ -78,15 +78,15 @@ const protectedRoutes = [
     element: <ModifyMapping />,
   },
   {
-    path: '/lookup/medicate/plan',
+    path: '/lookup/medicaid-and-medicare/plan',
     element: <Plan />,
   },
   {
-    path: '/lookup/medicate/insurance',
+    path: '/lookup/medicaid-and-medicare/insurance',
     element: <Insurance />,
   },
   {
-    path: '/lookup/medicate/service-codes',
+    path: '/lookup/medicaid-and-medicare/service-codes',
     element: <ServiceCodes />,
   },
   {
