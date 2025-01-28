@@ -60,45 +60,45 @@ const navConfig = [
     children: [
       {
         title: 'Medicate',
-        path: '/admin/lookup/medicate',
+        path: '/lookup/medicate',
         icon: <MedicateIcon />,
         children: [
           {
             title: 'Insurance',
-            path: '/admin/lookup/medicate/insurance',
+            path: '/lookup/medicate/insurance',
             icon: <InsuranceIcon />,
           },
           {
             title: 'Plan',
-            path: '/admin/lookup/medicate/plan',
+            path: '/lookup/medicate/plan',
             icon: <PlanIcon />,
           },
           {
             title: 'Service Codes',
-            path: '/admin/lookup/medicate/service-codes',
+            path: '/lookup/medicate/service-codes',
             icon: <ServiceCodeIcon />,
           },
         ],
       },
       {
         title: 'Hmo',
-        path: '/admin/lookup/hmo',
+        path: '/lookup/hmo',
         icon: <HmoIcon />,
         children: [
           {
             title: 'Insurance',
-            path: '/admin/lookup/hmo/insurance',
+            path: '/lookup/hmo/insurance',
             icon: <HmoInsuranceIcon />,
           },
           {
             title: 'Pcs',
-            path: '/admin/lookup/hmo/pcs',
+            path: '/lookup/hmo/pcs',
             icon: <HmoPcsIcon />,
           },
         ],
       },
-    ]
-    },
+    ],
+  },
   {
     title: 'Admin Dashboard',
     path: '/admin',

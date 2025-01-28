@@ -15,7 +15,12 @@ import ResetPasswordPage from 'src/pages/reset-password';
 import AnalyticsView from 'src/pages/analytics/analytics';
 import RbacPermissions from 'src/pages/admin/rbac-permissions';
 import ModifyMapping from 'src/pages/admin/permissions-mapping';
-import { HMO_ACCESS_EMAILS, BETA_ACCESS_EMAILS, LOOKUP_ACCESS_EMAILS, CREDENTIALING_CLIENTS_EMAILS } from 'src/constants';
+import {
+  HMO_ACCESS_EMAILS,
+  BETA_ACCESS_EMAILS,
+  LOOKUP_ACCESS_EMAILS,
+  CREDENTIALING_CLIENTS_EMAILS,
+} from 'src/constants';
 
 export const HmoPcs = lazy(() => import('src/pages/admin/hmo-pcs'));
 export const HmoInsurance = lazy(() => import('src/pages/admin/hmo-insurance'));
@@ -36,10 +41,10 @@ export const Page404 = lazy(() => import('src/pages/page-not-found'));
 // ----------------------------------------------------------------------
 
 const protectedRoutes = [
-  { path: 'analytics', element: <AnalyticsView /> },
-  { path: 'patient-search', element: <PatientSearch /> },
-  { path: 'capline-gpt', element: <ChatApp /> },
-  { path: 'profile', element: <Profile /> },
+  { path: '/analytics', element: <AnalyticsView /> },
+  { path: '/patient-search', element: <PatientSearch /> },
+  { path: '/capline-gpt', element: <ChatApp /> },
+  { path: '/profile', element: <Profile /> },
   {
     path: '/credentialing',
     element: <Credentialing />,
@@ -73,25 +78,26 @@ const protectedRoutes = [
     element: <ModifyMapping />,
   },
   {
-    path: '/admin/lookup/medicate/plan',
+    path: '/lookup/medicate/plan',
     element: <Plan />,
   },
   {
-    path: '/admin/lookup/medicate/insurance',
+    path: '/lookup/medicate/insurance',
     element: <Insurance />,
   },
   {
-    path: '/admin/lookup/medicate/service-codes',
+    path: '/lookup/medicate/service-codes',
     element: <ServiceCodes />,
   },
   {
-    path: '/admin/lookup/hmo/insurance',
+    path: '/lookup/hmo/insurance',
     element: <HmoInsurance />,
   },
   {
-    path: '/admin/lookup/hmo/pcs',
+    path: '/lookup/hmo/pcs',
     element: <HmoPcs />,
   },
+
   { path: 'hmo/hmo-form', element: <HmoForm /> },
   { path: 'hmo/hmo-search', element: <HmoFormSearchPage /> },
   { path: 'hmo/rule-engine', element: <HmoFormRuleEngine /> },
@@ -103,15 +109,18 @@ export default function Router() {
   const doesHaveBetaAccess = userDetails?.email
     ? BETA_ACCESS_EMAILS.includes(userDetails?.email)
     : true;
+
   const doesHaveCredentialingAccess = userDetails?.email
     ? CREDENTIALING_CLIENTS_EMAILS.includes(userDetails?.email)
     : true;
+
   const doesHaveHmoAccess = userDetails?.email
     ? HMO_ACCESS_EMAILS.includes(userDetails?.email)
     : true;
+
   const doesHavelookupAccess = userDetails?.email
     ? LOOKUP_ACCESS_EMAILS.includes(userDetails?.email)
-    :true;
+    : true;
 
   const filteredRoutes = protectedRoutes.filter((route) => {
     if ((route.path === '/credentialing' || route.path === '/ev') && !doesHaveCredentialingAccess)

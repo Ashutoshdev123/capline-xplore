@@ -18,7 +18,12 @@ import { RouterLink } from 'src/routes/components';
 
 import { useResponsive } from 'src/hooks/use-responsive';
 
-import { HMO_ACCESS_EMAILS, BETA_ACCESS_EMAILS, LOOKUP_ACCESS_EMAILS, CREDENTIALING_CLIENTS_EMAILS } from 'src/constants';
+import {
+  HMO_ACCESS_EMAILS,
+  BETA_ACCESS_EMAILS,
+  LOOKUP_ACCESS_EMAILS,
+  CREDENTIALING_CLIENTS_EMAILS,
+} from 'src/constants';
 
 import Logo from 'src/components/logo';
 import Scrollbar from 'src/components/scrollbar';
@@ -125,10 +130,9 @@ function NavItem({ item }) {
   const [open, setOpen] = useState(false);
   const { pathname } = useLocation();
 
-  
   const isActive =
-  pathname === item.path ||
-  (item.children && item.children.some((child) => pathname.startsWith(child.path)));
+    pathname === item.path ||
+    (item.children && item.children.some((child) => pathname.startsWith(child.path)));
   // console.log('PATH ', pathname, ' === ', item.path);
 
   // Check if this is a parent item with children
