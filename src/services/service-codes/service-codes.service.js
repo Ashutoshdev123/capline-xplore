@@ -10,7 +10,7 @@ export class ServiceCodesAPIService {
 
   getServiceCodes = async ({ queryParams }) => {
     return this.client.get(
-      SERVICE_CODES_API_ROUTES.CODE_BY_PLAN_ID.replace(':planId', queryParams.planId)
+      `${SERVICE_CODES_API_ROUTES.CODE_BY_PLAN_ID.replace(':planId', queryParams.planId)}?query=${queryParams.query}`
     );
   };
 
