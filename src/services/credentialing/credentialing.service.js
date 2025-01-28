@@ -31,4 +31,12 @@ export class CredentialingAPIService {
   deleteClient = async ({ queryParams }) => {
     return this.client.delete(`${CREDENTIALING_API_ROUTES.BASE_PATH}/${queryParams.id}`);
   };
+
+  getAgentsList = async () => {
+    return this.client.get(CREDENTIALING_API_ROUTES.LIST_AGENTS);
+  };
+
+  sendReports = async ({ body }) => {
+    return this.client.post(CREDENTIALING_API_ROUTES.SEND_REPORT, body);
+  };
 }

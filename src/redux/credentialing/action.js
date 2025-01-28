@@ -5,5 +5,7 @@ export const CREDENTIALING_ACTIONS = {
   CREATE_CLIENT: 'credentialing/create',
   UPDATE_CLIENT: 'credentialing/update',
   DELETE_CLIENT: 'credentialing/delete',
+  GET_AGENTS: 'credentialing/getAgents',
+  SEND_REPORT: 'credentialing/sendReport',
   UPDATE_PAGINATION: 'credentialing/updatePagination',
 };
