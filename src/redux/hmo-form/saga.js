@@ -239,7 +239,28 @@ export function* RUN_RULE_ENGINE_BY_PT_ID({ payload }) {
     payload.cb();
   }
 }
+export function* GET_PROVIDER_FROM_SHEET({ payload }) {
+  try {
+    const { officeId, appointmentDate } = payload;
 
+    const response = yield doApiCall(
+      hmoFormService.updateProviderName,
+      payload,
+      HMO_FORM_ACTIONS.SET_STATE
+    );
+    console.log('@@@@@@', response);
+    if (response.success) {
+      yield put({
+        type: HMO_FORM_ACTIONS.SET_STATE,
+        payload: {
+          providerData: response.data,
+        },
+      });
+    }
+  } catch (error) {
+    console.error('Error updating provider name:', error);
+  }
+}
 export function* hmoFormSaga() {
   yield all([
     takeEvery(HMO_FORM_ACTIONS.EMPTY_OTHER_DATA, EMPTY_OTHER_DATA),
@@ -250,5 +271,6 @@ export function* hmoFormSaga() {
     takeEvery(HMO_FORM_ACTIONS.GET_HMO_FORM_BY_PT_ID, GET_HMO_FORM_BY_PT_ID),
     takeEvery(HMO_FORM_ACTIONS.RUN_RULE_ENGINE_BY_IVF_ID, RUN_RULE_ENGINE_BY_IVF_ID),
     takeEvery(HMO_FORM_ACTIONS.RUN_RULE_ENGINE_BY_PT_ID, RUN_RULE_ENGINE_BY_PT_ID),
+    takeEvery(HMO_FORM_ACTIONS.GET_PROVIDER_FROM_SHEET, GET_PROVIDER_FROM_SHEET),
   ]);
 }

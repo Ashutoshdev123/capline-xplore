@@ -6,4 +6,5 @@ export const HMO_FORM_API_ROUTES = {
   GET_HMO_FORM_BY_PT_ID: 'hmo-ivf/ivf-by-ptid',
   RUN_RULE_ENGINE_BY_IVF_ID: 'hmo-ivf/rule-by-ivf/:id',
   RUN_RULE_ENGINE_BY_PT_ID: 'hmo-ivf/rule-by-ptid',
+  GET_PROVIDER_FROM_SHEET: 'hmo-ivf/get-provider-from-sheet',
 };

@@ -4,6 +4,7 @@ const sheetInitialState = {
   hmoInsuranceDropDownData: [],
   pcsDropDownData: [],
   hmoIvData: [],
+  providerData: null,
   pagination: {
     currentPage: 0,
     totalPages: 1,
