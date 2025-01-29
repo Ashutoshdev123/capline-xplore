@@ -120,7 +120,7 @@ const HmoInsuranceView = () => {
             startIcon={<AddIcon />}
             onClick={() => setOpenCreateModal(true)}
           >
-            Create
+            Add Insurance
           </Button>
         </Stack>
 

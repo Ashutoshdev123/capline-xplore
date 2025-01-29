@@ -7,6 +7,8 @@ const analyticsInitialState = {
     weeklyPatientSearchCount: 0,
     currentActiveUsersCount: 0,
   },
+  dailyDetailedAnalytics: [],
+  topWordsSearch: [],
 };
 
 export function analyticsReducer(state = analyticsInitialState, action) {

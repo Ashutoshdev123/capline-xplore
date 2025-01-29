@@ -127,7 +127,7 @@ const ServiceCodesView = () => {
             startIcon={<AddIcon />}
             className="normal-case"
           >
-            Create Code
+            Add Code
           </Button>
         </Stack>
 

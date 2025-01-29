@@ -202,7 +202,7 @@ const UsersView = () => {
             onClick={() => setOpenCreateModal(true)}
           >
             <AddIcon />
-            Create
+            Add Users
           </Button>
         </Stack>
 

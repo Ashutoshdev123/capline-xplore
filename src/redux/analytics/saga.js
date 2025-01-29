@@ -9,7 +9,7 @@ const analyticservice = new AnalyticsAPIService();
 
 export function* GET_ANALYTICS_DATA({ payload }) {
     try {
-      const response = yield doApiCall(analyticservice.getanalytics, payload, ANALYTICS_ACTION.SET_STATE);
+      const response = yield doApiCall(analyticservice.getAnalytics, payload, ANALYTICS_ACTION.SET_STATE);
   
       if (response.success) {
         yield put({
@@ -22,10 +22,39 @@ export function* GET_ANALYTICS_DATA({ payload }) {
     }
   }
   
+  export function* DAILY_DETAILED_ANALYTICS({ payload }) {
+    try {
+      const response = yield doApiCall(analyticservice.getDailyDetailedAnalytics, payload, ANALYTICS_ACTION.SET_STATE);
   
+      if (response.success) {
+        yield put({
+          type: ANALYTICS_ACTION.SET_STATE,
+          payload: { dailyDetailedAnalytics: response.data },
+        });
+      }
+    } catch (error) {
+      console.error("Saga error:", error);
+    }
+  }
+  
+  export function* TOP_WORDS({ payload }) {
+    try {
+      const response = yield doApiCall(analyticservice.getTopWords, payload, ANALYTICS_ACTION.SET_STATE);
+      if (response.success) {
+        yield put({
+          type: ANALYTICS_ACTION.SET_STATE,
+          payload: { topWordsSearch: response.data },
+        });
+      }
+    } catch (error) {
+      console.error("Saga error:", error);
+    }
+  }
 
 export function* analyticsSaga() {
   yield all([
-    takeEvery(ANALYTICS_ACTION.GET_ANALYTICS_DATA, GET_ANALYTICS_DATA)
+    takeEvery(ANALYTICS_ACTION.GET_ANALYTICS_DATA, GET_ANALYTICS_DATA),
+    takeEvery(ANALYTICS_ACTION.DAILY_DETAILED_ANALYTICS, DAILY_DETAILED_ANALYTICS),
+    takeEvery(ANALYTICS_ACTION.TOP_WORDS, TOP_WORDS),
   ]);
 }
