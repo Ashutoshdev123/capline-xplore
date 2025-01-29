@@ -9,8 +9,15 @@ export class AnalyticsAPIService {
       this.client = axiosClient;
     }
 
-    getanalytics = async () => {
+    getAnalytics = async () => {
         return this.client.get(ANALYTIC_API_ROUTES.BASE_URL);
     };
 
+    getDailyDetailedAnalytics = async () => {
+      return this.client.get(ANALYTIC_API_ROUTES.DAILY_DETAILED_ANALYTICS);
+  };
+
+    getTopWords = async () => {
+      return this.client.get(ANALYTIC_API_ROUTES.TOP_WORDS);
+  };
 }

@@ -92,7 +92,7 @@ const RbacRolesView = () => {
             onClick={() => setCreateModalOpen(true)}
           >
             <AddIcon />
-            Create
+            Add Roles
           </Button>
         </Stack>
         {/* Table */}

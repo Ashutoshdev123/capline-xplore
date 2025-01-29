@@ -164,7 +164,7 @@ const PermissionsView = () => {
             onClick={() => setOpenCreateModal(true)}
           >
             <AddIcon />
-            Create
+            Add Permission
           </Button>
         </Stack>
 

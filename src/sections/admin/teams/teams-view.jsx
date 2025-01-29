@@ -124,7 +124,7 @@ const TeamsTable = () => {
           Teams
         </Typography>
         <Button variant="contained" startIcon={<AddIcon />}>
-          New team
+          New Team
         </Button>
       </Box>
 
