@@ -4,6 +4,7 @@ import { useDispatch, useSelector } from 'react-redux';
 
 import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
+import SearchIcon from '@mui/icons-material/Search';
 import AddIcon from '@mui/icons-material/AddCircleOutline';
 import {
   Box,
@@ -25,8 +26,11 @@ import {
   DialogActions,
   DialogContent,
   TableContainer,
+  InputAdornment,
   DialogContentText,
 } from '@mui/material';
+
+import { useDebounce } from 'src/hooks/use-debounce';
 
 import { PLAN_ACTIONS } from 'src/redux/plan/action';
 import { INSURANCE_ACTIONS } from 'src/redux/insurance/action';
@@ -44,6 +48,8 @@ const ServiceCodesView = () => {
   const [updateModalConfig, setUpdateModalConfig] = useState({ open: false, serviceCode: null });
   const [insuranceQuery, setInsuranceQuery] = useState('');
   const [selectedInsurance, setSelectedInsurance] = useState();
+  const [searchQuery, setSearchQuery] = useState('');
+  const debounceValue = useDebounce(searchQuery);
 
   const [planQuery, setPlanQuery] = useState('');
   const [selectedPlan, setSelectedPlan] = useState();
@@ -78,6 +84,7 @@ const ServiceCodesView = () => {
         payload: {
           queryParams: {
             planId: selectedPlan.id,
+            query: searchQuery || '',
           },
         },
       });
@@ -85,7 +92,7 @@ const ServiceCodesView = () => {
 
   useEffect(() => {
     fetchServiceCodes();
-  }, [selectedPlan]);
+  }, [selectedPlan, debounceValue]);
 
   useEffect(() => {
     fetchPlans();
@@ -120,7 +127,7 @@ const ServiceCodesView = () => {
             startIcon={<AddIcon />}
             className="normal-case"
           >
-            Create Code
+            Add Code
           </Button>
         </Stack>
 
@@ -169,7 +176,7 @@ const ServiceCodesView = () => {
           <Autocomplete
             disabled={!(selectedInsurance && selectedInsurance.id)}
             sx={{ width: '300px' }}
-            getOptionLabel={(option) => option.planType}
+            getOptionLabel={(option) => option.employerName}
             options={plans}
             ListboxProps={{
               sx: {
@@ -188,14 +195,14 @@ const ServiceCodesView = () => {
             renderOption={(props, option) => (
               <li {...props}>
                 <Box>
-                  <Box>{option.planType}</Box>
+                  <Box>{option.employerName}</Box>
                 </Box>
               </li>
             )}
             renderInput={(params) => (
               <TextField
                 {...params}
-                label="Select Plan"
+                label="Select Employer"
                 value={planQuery}
                 onChange={(e) => setPlanQuery(e.target.value)}
                 variant="outlined"
@@ -207,6 +214,21 @@ const ServiceCodesView = () => {
               setSelectedPlan(newValue);
             }}
             isOptionEqualToValue={(option, value) => option.planType === value.planType}
+          />
+
+          <TextField
+            size="small"
+            placeholder="Search..."
+            className="flex-1"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            InputProps={{
+              startAdornment: (
+                <InputAdornment position="start">
+                  <SearchIcon fontSize="small" />
+                </InputAdornment>
+              ),
+            }}
           />
         </Stack>
 

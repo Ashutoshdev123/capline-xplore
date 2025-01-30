@@ -120,7 +120,7 @@ const HmoPcsView = () => {
             startIcon={<AddIcon />}
             onClick={() => setOpenCreateModal(true)}
           >
-            Create
+            Add PCS
           </Button>
         </Stack>
 

@@ -59,23 +59,23 @@ const navConfig = [
     icon: <AdminPanelSettingsTwoToneIcon />,
     children: [
       {
-        title: 'Medicate',
-        path: '/lookup/medicate',
+        title: 'Medicaid and Medicare',
+        path: '/lookup/medicaid-and-medicare',
         icon: <MedicateIcon />,
         children: [
           {
             title: 'Insurance',
-            path: '/lookup/medicate/insurance',
+            path: '/lookup/medicaid-and-medicare/insurance',
             icon: <InsuranceIcon />,
           },
           {
             title: 'Plan',
-            path: '/lookup/medicate/plan',
+            path: '/lookup/medicaid-and-medicare/plan',
             icon: <PlanIcon />,
           },
           {
             title: 'Service Codes',
-            path: '/lookup/medicate/service-codes',
+            path: '/lookup/medicaid-and-medicare/service-codes',
             icon: <ServiceCodeIcon />,
           },
         ],
