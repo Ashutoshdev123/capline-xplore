@@ -1,3 +1,4 @@
+/* eslint-disable func-names */
 /* eslint-disable import/no-extraneous-dependencies */
 /* eslint-disable react-hooks/exhaustive-deps */
 /* eslint-disable react/jsx-boolean-value */
@@ -116,16 +117,20 @@ const validationSchema = Yup.object().shape({
   [FORM_FIELDS.SOURCE]: Yup.string().required('Source is required'),
   [FORM_FIELDS.BENEFITS_VERIFIED_BY]: Yup.string().required('Enter your Name'),
   [FORM_FIELDS.VERIFIED_DATE]: Yup.string().required('Date is Required'),
-  [FORM_FIELDS.SECONDARY_PROVIDER_NAME]: Yup.string().when('$hasMultipleProviders', {
-    is: true,
-    then: Yup.string().required('Secondary Provider Name is required'),
-    otherwise: Yup.string(),
-  }),
-  [FORM_FIELDS.SECONDARY_PROVIDER_NETWORK]: Yup.string().when('$hasMultipleProviders', {
-    is: true,
-    then: Yup.string().required('Secondary Provider Network is required'),
-    otherwise: Yup.string(),
-  }),
+  [FORM_FIELDS.SECONDARY_PROVIDER_NAME]: Yup.string().test(
+    'conditional-required',
+    'Secondary Provider Name is required',
+    function (value) {
+      return !this.parent.hasMultipleProviders || (this.parent.hasMultipleProviders && value);
+    }
+  ),
+  [FORM_FIELDS.SECONDARY_PROVIDER_NETWORK]: Yup.string().test(
+    'conditional-required',
+    'Secondary Provider Network is required',
+    function (value) {
+      return !this.parent.hasMultipleProviders || (this.parent.hasMultipleProviders && value);
+    }
+  ),
 });
 
 const initialValues = {
