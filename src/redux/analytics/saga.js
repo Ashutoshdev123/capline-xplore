@@ -50,11 +50,26 @@ export function* GET_ANALYTICS_DATA({ payload }) {
       console.error("Saga error:", error);
     }
   }
+  
+  export function* PERIOD_COMPARISON({ payload }) {
+    try {
+      const response = yield doApiCall(analyticservice.getPeriodComparison, payload, ANALYTICS_ACTION.SET_STATE);
+      if (response.success) {
+        yield put({
+          type: ANALYTICS_ACTION.SET_STATE,
+          payload: { periodComparison: response },
+        });
+      }
+    } catch (error) {
+      console.error("Saga error:", error);
+    }
+  }
 
 export function* analyticsSaga() {
   yield all([
     takeEvery(ANALYTICS_ACTION.GET_ANALYTICS_DATA, GET_ANALYTICS_DATA),
     takeEvery(ANALYTICS_ACTION.DAILY_DETAILED_ANALYTICS, DAILY_DETAILED_ANALYTICS),
     takeEvery(ANALYTICS_ACTION.TOP_WORDS, TOP_WORDS),
+    takeEvery(ANALYTICS_ACTION.PERIOD_COMPARISON, PERIOD_COMPARISON),
   ]);
 }

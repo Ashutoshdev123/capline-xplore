@@ -68,7 +68,7 @@ const TopWords = () => {
     <Card 
       sx={{ 
         width: '100%',
-        maxWidth: { xs: '100%', sm: 450, md: 400 },
+        maxWidth: { xs: '100%', sm: 400, md: 400 },
         minWidth: { xs: '100%', sm: 100 },
         borderRadius: 2,
         boxShadow: 3,
@@ -94,7 +94,7 @@ const TopWords = () => {
             variant={isMobile ? "subtitle1" : "h6"} 
             fontWeight={600}
             sx={{ 
-              fontSize: { xs: '1rem', sm: '1.1rem', md: '1.25rem' },
+              fontSize: { xs: '1rem', sm: '1rem', md: '1.25rem' },
               flex: 1
             }}
           >
@@ -132,11 +132,7 @@ const TopWords = () => {
           </Box>
         </Box>
 
-        <Box sx={{ 
-          maxHeight: { xs: '300px', sm: '400px' },
-          overflowY: 'auto',
-          pr: 1
-        }}>
+        <Box>
           {sortedWords.map((item, index) => (
             <Box
               key={(item?.word || 1) + index}

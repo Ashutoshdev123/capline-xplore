@@ -9,6 +9,7 @@ const analyticsInitialState = {
   },
   dailyDetailedAnalytics: [],
   topWordsSearch: [],
+  periodComparison:[],           
 };
 
 export function analyticsReducer(state = analyticsInitialState, action) {

@@ -20,4 +20,8 @@ export class AnalyticsAPIService {
     getTopWords = async () => {
       return this.client.get(ANALYTIC_API_ROUTES.TOP_WORDS);
   };
+
+    getPeriodComparison = async () => {
+      return this.client.get(ANALYTIC_API_ROUTES.PERIOD_COMPARISON);
+  };
 }
