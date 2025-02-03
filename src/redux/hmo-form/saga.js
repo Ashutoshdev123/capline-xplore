@@ -1,7 +1,7 @@
 /* eslint-disable import/no-cycle */
 /* eslint-disable perfectionist/sort-imports */
 /* eslint-disable no-unused-vars */
-import { all, put, takeEvery } from 'redux-saga/effects';
+import { all, put, call, takeEvery } from 'redux-saga/effects';
 
 // eslint-disable-next-line import/no-cycle
 import { HmoFormAPIService } from 'src/services/hmo-form/sheet';
@@ -261,6 +261,32 @@ export function* GET_PROVIDER_FROM_SHEET({ payload }) {
     console.error('Error updating provider name:', error);
   }
 }
+export function* DOWNLOAD_PDF({ payload }) {
+  try {
+    // Direct API call for blob data instead of using doApiCall helper
+    const response = yield call(hmoFormService.downloadPdf, { ivfId: payload.ivfId });
+
+    // For blob response, we don't check for success property
+    const blob = response;
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `HMO_Form_${payload.ivfId}.pdf`;
+    document.body.appendChild(a);
+    a.click();
+    window.URL.revokeObjectURL(url);
+    document.body.removeChild(a);
+
+    if (payload.onSuccess) {
+      payload.onSuccess();
+    }
+  } catch (error) {
+    console.error('Error downloading PDF:', error);
+    if (payload.onFailure) {
+      payload.onFailure(error);
+    }
+  }
+}
 export function* hmoFormSaga() {
   yield all([
     takeEvery(HMO_FORM_ACTIONS.EMPTY_OTHER_DATA, EMPTY_OTHER_DATA),
@@ -272,5 +298,6 @@ export function* hmoFormSaga() {
     takeEvery(HMO_FORM_ACTIONS.RUN_RULE_ENGINE_BY_IVF_ID, RUN_RULE_ENGINE_BY_IVF_ID),
     takeEvery(HMO_FORM_ACTIONS.RUN_RULE_ENGINE_BY_PT_ID, RUN_RULE_ENGINE_BY_PT_ID),
     takeEvery(HMO_FORM_ACTIONS.GET_PROVIDER_FROM_SHEET, GET_PROVIDER_FROM_SHEET),
+    takeEvery(HMO_FORM_ACTIONS.DOWNLOAD_PDF, DOWNLOAD_PDF),
   ]);
 }

@@ -9,4 +9,5 @@ export const HMO_FORM_ACTIONS = {
   RUN_RULE_ENGINE_BY_IVF_ID: 'hmo-form/runRuleEngineByIvfId',
   RUN_RULE_ENGINE_BY_PT_ID: 'hmo-form/runRuleEngineByPtId',
   GET_PROVIDER_FROM_SHEET: 'hmo-form/getProviderFromSheet',
+  DOWNLOAD_PDF: 'hmo-form/downloadPdf',
 };

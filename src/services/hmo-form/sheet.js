@@ -37,4 +37,18 @@ export class HmoFormAPIService {
       officeId,
       appointmentDate,
     });
+
+  downloadPdf = async ({ ivfId }) => {
+    const response = await this.client.get(
+      `${HMO_FORM_API_ROUTES.DOWNLOAD_PDF}`.replace(':id', ivfId),
+      {
+        responseType: 'blob', // Important for PDF download
+        headers: {
+          'Content-Type': 'application/pdf',
+          Accept: 'application/pdf',
+        },
+      }
+    );
+    return response.data;
+  };
 }

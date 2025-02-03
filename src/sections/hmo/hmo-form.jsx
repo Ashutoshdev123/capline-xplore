@@ -955,34 +955,23 @@ const HMOForm = () => {
                       <Button
                         variant="contained"
                         startIcon={<DownloadIcon />}
-                        onClick={async () => {
-                          try {
-                            const response = await fetch(
-                              `${import.meta.env.VITE_APP_BASE_URL}/hmo-ivf/download/${successDialog.ivfId}`,
-                              {
-                                method: 'GET',
-                              }
-                            );
-
-                            if (!response.ok) throw new Error('Download failed');
-
-                            const blob = await response.blob();
-                            const url = window.URL.createObjectURL(blob);
-                            const a = document.createElement('a');
-                            a.href = url;
-                            a.download = `HMO_Form_${successDialog.ivfId}.pdf`;
-                            document.body.appendChild(a);
-                            a.click();
-                            window.URL.revokeObjectURL(url);
-                            document.body.removeChild(a);
-                          } catch (error) {
-                            console.error('Error downloading PDF:', error);
-                            setSnackbar({
-                              open: true,
-                              message: 'Error downloading PDF',
-                              severity: 'error',
-                            });
-                          }
+                        onClick={() => {
+                          dispatch({
+                            type: HMO_FORM_ACTIONS.DOWNLOAD_PDF,
+                            payload: {
+                              ivfId: successDialog.ivfId,
+                              onSuccess: () => {
+                                // Optional: Show success message
+                              },
+                              onFailure: () => {
+                                setSnackbar({
+                                  open: true,
+                                  message: 'Error downloading PDF',
+                                  severity: 'error',
+                                });
+                              },
+                            },
+                          });
                         }}
                         sx={{ mt: 2, mb: 3 }}
                       >
