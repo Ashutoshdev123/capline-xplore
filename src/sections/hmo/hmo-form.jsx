@@ -11,6 +11,9 @@
 import { Formik, Form, useFormik } from 'formik';
 import * as Yup from 'yup';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import CheckCircleIcon from '@mui/icons-material/CheckCircle';
+import DownloadIcon from '@mui/icons-material/Download';
+import CloseIcon from '@mui/icons-material/Close';
 import SearchIcon from '@mui/icons-material/Search';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
@@ -172,6 +175,10 @@ const HMOForm = () => {
     message: '',
     severity: 'success',
   });
+  const [successDialog, setSuccessDialog] = useState({
+    open: false,
+    ivfId: null,
+  });
 
   const loadData = () => {
     dispatch({
@@ -327,13 +334,11 @@ const HMOForm = () => {
         payload: {
           data: formPayload,
           onSuccess: (response) => {
-            setSnackbar({
+            setSuccessDialog({
               open: true,
-              // message: `Form submitted successfully! Form ID:`,
-              message: `Form submitted successfully! IVF  ID: ${response.data.hmoIvfId}`,
-              severity: 'success',
+              ivfId: response.data.hmoIvfId,
             });
-            formikHelpers.resetForm();
+            // formikHelpers.resetForm();
             formikHelpers.setSubmitting(false);
           },
           onFailure: () => {
@@ -873,7 +878,6 @@ const HMOForm = () => {
                       />
                     </FormControl>
                   </Grid>
-
                   {/* Submit Button */}
                   <Grid
                     item
@@ -897,6 +901,7 @@ const HMOForm = () => {
                       {isSubmitting || loading ? <CircularProgress size={24} /> : 'Submit'}
                     </Button>
                   </Grid>
+
                   {/* Confirmation Dialog */}
                   <Dialog
                     open={confirmDialog}
@@ -922,6 +927,75 @@ const HMOForm = () => {
                         Submit
                       </Button>
                     </DialogActions>
+                  </Dialog>
+
+                  {/* Success Dialog with Download Option */}
+                  <Dialog
+                    open={successDialog.open}
+                    onClose={() => setSuccessDialog({ open: false, ivfId: null })}
+                    maxWidth="sm"
+                    fullWidth
+                  >
+                    <Box sx={{ p: 3, textAlign: 'center' }}>
+                      <CheckCircleIcon
+                        sx={{
+                          fontSize: 60,
+                          color: 'success.main',
+                          mb: 2,
+                        }}
+                      />
+                      <Typography variant="h5" gutterBottom>
+                        Hooray! You Did It! Data Saved 😃
+                      </Typography>
+
+                      <Typography variant="h6" color="primary" sx={{ my: 2 }}>
+                        IVF ID: {successDialog.ivfId}
+                      </Typography>
+
+                      <Button
+                        variant="contained"
+                        startIcon={<DownloadIcon />}
+                        onClick={async () => {
+                          try {
+                            const response = await fetch(
+                              `${import.meta.env.VITE_APP_BASE_URL}/hmo-ivf/download/${successDialog.ivfId}`,
+                              {
+                                method: 'GET',
+                              }
+                            );
+
+                            if (!response.ok) throw new Error('Download failed');
+
+                            const blob = await response.blob();
+                            const url = window.URL.createObjectURL(blob);
+                            const a = document.createElement('a');
+                            a.href = url;
+                            a.download = `HMO_Form_${successDialog.ivfId}.pdf`;
+                            document.body.appendChild(a);
+                            a.click();
+                            window.URL.revokeObjectURL(url);
+                            document.body.removeChild(a);
+                          } catch (error) {
+                            console.error('Error downloading PDF:', error);
+                            setSnackbar({
+                              open: true,
+                              message: 'Error downloading PDF',
+                              severity: 'error',
+                            });
+                          }
+                        }}
+                        sx={{ mt: 2, mb: 3 }}
+                      >
+                        Download PDF File
+                      </Button>
+
+                      <IconButton
+                        onClick={() => setSuccessDialog({ open: false, ivfId: null })}
+                        sx={{ position: 'absolute', right: 8, top: 8 }}
+                      >
+                        <CloseIcon />
+                      </IconButton>
+                    </Box>
                   </Dialog>
                 </Grid>
               </Form>
