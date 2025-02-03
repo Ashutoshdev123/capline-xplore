@@ -1,6 +1,7 @@
 /* eslint-disable no-unused-vars */
 /* eslint-disable consistent-return */
 /* eslint-disable react-hooks/exhaustive-deps */
+import store from 'store';
 /* eslint-disable react/prop-types */
 import { useDispatch, useSelector } from 'react-redux';
 import React, { useRef, useState, useEffect } from 'react';
@@ -185,10 +186,13 @@ export default function ChatComponent() {
     setIsStreaming(true);
 
     try {
+      const accessToken = store.get('accessToken');
+
       const response = await fetch(`${import.meta.env.VITE_APP_BASE_URL}/caplinegpt/chat/stream`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
+          Authorization: `Bearer ${accessToken}`,
         },
         body: JSON.stringify({
           message: input,

@@ -145,7 +145,7 @@ const Analytics = () => {
         container 
         spacing={{ xs: 2, sm: 3 }}
         sx={{
-          flexDirection: { xs: 'column', lg: 'row' }
+          flexDirection: { xs: 'column', lg: 'row' },
         }}
       >
         <Grid 
@@ -178,7 +178,6 @@ const Analytics = () => {
           <Box sx={{
             width: '100%',
             height: '100%',
-            minHeight: { xs: 200, sm: 300 }
           }}>
             <TopWords />
           </Box>
