@@ -86,6 +86,7 @@ export function* GET_HMO_FORM({ payload }) {
     yield put({
       type: HMO_FORM_ACTIONS.SET_STATE,
       payload: {
+        providerData: null,
         // If no data, set as empty array instead of array with undefined values
         hmoIvData: hasData
           ? [
@@ -97,12 +98,14 @@ export function* GET_HMO_FORM({ payload }) {
                 subscriberDOB: meta.subscriberDOB,
                 insuranceName: meta.insuranceName,
                 memberId: meta.memberId,
-                appointmentDate: meta.appointmentDate,
+                appointmentDate: '',
                 assignedToOffice: meta.assignedToOffice,
                 employerName: meta.employerName,
                 groupNumber: meta.groupNumber,
                 providerName: meta.providerName,
                 providerNetwork: meta.providerNetwork,
+                secondaryProviderName: meta.secondaryProviderName,
+                secondaryProviderNetwork: meta.secondaryProviderNetwork,
                 pcsName: meta.pcsName,
                 coverageBook: meta.coverageBook,
                 feeSchedule: meta.feeSchedule,
@@ -143,6 +146,7 @@ export function* GET_HMO_FORM_BY_PT_ID({ payload }) {
     yield put({
       type: HMO_FORM_ACTIONS.SET_STATE,
       payload: {
+        providerData: null,
         hmoIvData: data.map((item) => ({
           patientId: item.patientId,
           patientName: item.patientName,
@@ -151,12 +155,14 @@ export function* GET_HMO_FORM_BY_PT_ID({ payload }) {
           subscriberDOB: item.subscriberDOB,
           insuranceName: item.insuranceName,
           memberId: item.memberId,
-          appointmentDate: item.appointmentDate,
+          appointmentDate: '',
           assignedToOffice: item.assignedToOffice,
           employerName: item.employerName,
           groupNumber: item.groupNumber,
           providerName: item.providerName,
           providerNetwork: item.providerNetwork,
+          secondaryProviderName: item.secondaryProviderName,
+          secondaryProviderNetwork: item.secondaryProviderNetwork,
           pcsName: item.pcsName,
           coverageBook: item.coverageBook,
           feeSchedule: item.feeSchedule,
