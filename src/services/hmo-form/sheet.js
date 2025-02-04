@@ -31,4 +31,24 @@ export class HmoFormAPIService {
     this.client.get(`${HMO_FORM_API_ROUTES.RUN_RULE_ENGINE_BY_PT_ID}?${qs.stringify(queryParams)}`);
 
   saveHmoForm = async ({ data }) => this.client.post(`${HMO_FORM_API_ROUTES.SAVE_HMO_FORM}`, data);
+
+  updateProviderName = async ({ officeId, appointmentDate }) =>
+    this.client.post(`${HMO_FORM_API_ROUTES.GET_PROVIDER_FROM_SHEET}`, {
+      officeId,
+      appointmentDate,
+    });
+
+  downloadPdf = async ({ ivfId }) => {
+    const response = await this.client.get(
+      `${HMO_FORM_API_ROUTES.DOWNLOAD_PDF}`.replace(':id', ivfId),
+      {
+        responseType: 'blob', // Important for PDF download
+        headers: {
+          'Content-Type': 'application/pdf',
+          Accept: 'application/pdf',
+        },
+      }
+    );
+    return response.data;
+  };
 }

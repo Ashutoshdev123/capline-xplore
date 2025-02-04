@@ -1,7 +1,7 @@
 /* eslint-disable import/no-cycle */
 /* eslint-disable perfectionist/sort-imports */
 /* eslint-disable no-unused-vars */
-import { all, put, takeEvery } from 'redux-saga/effects';
+import { all, put, call, takeEvery } from 'redux-saga/effects';
 
 // eslint-disable-next-line import/no-cycle
 import { HmoFormAPIService } from 'src/services/hmo-form/sheet';
@@ -86,6 +86,7 @@ export function* GET_HMO_FORM({ payload }) {
     yield put({
       type: HMO_FORM_ACTIONS.SET_STATE,
       payload: {
+        providerData: null,
         // If no data, set as empty array instead of array with undefined values
         hmoIvData: hasData
           ? [
@@ -97,12 +98,14 @@ export function* GET_HMO_FORM({ payload }) {
                 subscriberDOB: meta.subscriberDOB,
                 insuranceName: meta.insuranceName,
                 memberId: meta.memberId,
-                appointmentDate: meta.appointmentDate,
+                appointmentDate: '',
                 assignedToOffice: meta.assignedToOffice,
                 employerName: meta.employerName,
                 groupNumber: meta.groupNumber,
                 providerName: meta.providerName,
                 providerNetwork: meta.providerNetwork,
+                secondaryProviderName: meta.secondaryProviderName,
+                secondaryProviderNetwork: meta.secondaryProviderNetwork,
                 pcsName: meta.pcsName,
                 coverageBook: meta.coverageBook,
                 feeSchedule: meta.feeSchedule,
@@ -143,6 +146,7 @@ export function* GET_HMO_FORM_BY_PT_ID({ payload }) {
     yield put({
       type: HMO_FORM_ACTIONS.SET_STATE,
       payload: {
+        providerData: null,
         hmoIvData: data.map((item) => ({
           patientId: item.patientId,
           patientName: item.patientName,
@@ -151,12 +155,14 @@ export function* GET_HMO_FORM_BY_PT_ID({ payload }) {
           subscriberDOB: item.subscriberDOB,
           insuranceName: item.insuranceName,
           memberId: item.memberId,
-          appointmentDate: item.appointmentDate,
+          appointmentDate: '',
           assignedToOffice: item.assignedToOffice,
           employerName: item.employerName,
           groupNumber: item.groupNumber,
           providerName: item.providerName,
           providerNetwork: item.providerNetwork,
+          secondaryProviderName: item.secondaryProviderName,
+          secondaryProviderNetwork: item.secondaryProviderNetwork,
           pcsName: item.pcsName,
           coverageBook: item.coverageBook,
           feeSchedule: item.feeSchedule,
@@ -239,7 +245,54 @@ export function* RUN_RULE_ENGINE_BY_PT_ID({ payload }) {
     payload.cb();
   }
 }
+export function* GET_PROVIDER_FROM_SHEET({ payload }) {
+  try {
+    const { officeId, appointmentDate } = payload;
 
+    const response = yield doApiCall(
+      hmoFormService.updateProviderName,
+      payload,
+      HMO_FORM_ACTIONS.SET_STATE
+    );
+    console.log('@@@@@@', response);
+    if (response.success) {
+      yield put({
+        type: HMO_FORM_ACTIONS.SET_STATE,
+        payload: {
+          providerData: response.data,
+        },
+      });
+    }
+  } catch (error) {
+    console.error('Error updating provider name:', error);
+  }
+}
+export function* DOWNLOAD_PDF({ payload }) {
+  try {
+    // Direct API call for blob data instead of using doApiCall helper
+    const response = yield call(hmoFormService.downloadPdf, { ivfId: payload.ivfId });
+
+    // For blob response, we don't check for success property
+    const blob = response;
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `HMO_Form_${payload.ivfId}.pdf`;
+    document.body.appendChild(a);
+    a.click();
+    window.URL.revokeObjectURL(url);
+    document.body.removeChild(a);
+
+    if (payload.onSuccess) {
+      payload.onSuccess();
+    }
+  } catch (error) {
+    console.error('Error downloading PDF:', error);
+    if (payload.onFailure) {
+      payload.onFailure(error);
+    }
+  }
+}
 export function* hmoFormSaga() {
   yield all([
     takeEvery(HMO_FORM_ACTIONS.EMPTY_OTHER_DATA, EMPTY_OTHER_DATA),
@@ -250,5 +303,7 @@ export function* hmoFormSaga() {
     takeEvery(HMO_FORM_ACTIONS.GET_HMO_FORM_BY_PT_ID, GET_HMO_FORM_BY_PT_ID),
     takeEvery(HMO_FORM_ACTIONS.RUN_RULE_ENGINE_BY_IVF_ID, RUN_RULE_ENGINE_BY_IVF_ID),
     takeEvery(HMO_FORM_ACTIONS.RUN_RULE_ENGINE_BY_PT_ID, RUN_RULE_ENGINE_BY_PT_ID),
+    takeEvery(HMO_FORM_ACTIONS.GET_PROVIDER_FROM_SHEET, GET_PROVIDER_FROM_SHEET),
+    takeEvery(HMO_FORM_ACTIONS.DOWNLOAD_PDF, DOWNLOAD_PDF),
   ]);
 }
