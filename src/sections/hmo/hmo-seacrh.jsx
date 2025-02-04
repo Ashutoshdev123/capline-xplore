@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 // import { format } from 'date-fns';
 import { useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
@@ -55,11 +55,18 @@ export default function HmoSearchView() {
   const officeData = useSelector((state) => state.patientReducer.officeData);
   const hmoIvData = useSelector((state) => state.hmoFormReducer.hmoIvData);
   const loading = useSelector((state) => state.hmoFormReducer.loading);
+  const hmoInsuranceDropDownData = useSelector(
+    (state) => state.hmoFormReducer.hmoInsuranceDropDownData
+  );
 
   const handlePatientClick = (iv) => {
     navigate('/hmo/hmo-form', {
       state: { formData: iv },
     });
+  };
+  const getInsuranceName = (insuranceId) => {
+    const insurance = hmoInsuranceDropDownData?.find((ins) => ins.id === insuranceId);
+    return insurance?.insuranceName || 'NA';
   };
 
   const handleSearch = () => {
@@ -72,6 +79,9 @@ export default function HmoSearchView() {
       payload,
     });
   };
+  useEffect(() => {
+    dispatch({ type: HMO_FORM_ACTIONS.GET_HMO_INSURANCE_DATA });
+  }, [dispatch]);
 
   return (
     <Container maxWidth="xl">
@@ -181,7 +191,7 @@ export default function HmoSearchView() {
                   <TableCell>{iv?.patientId || 'NA'}</TableCell>
                   <TableCell>{iv?.patientDOB || 'NA'}</TableCell>
                   <TableCell>{iv?.employerName || 'NA'}</TableCell>
-                  <TableCell>{iv?.insuranceName || 'NA'}</TableCell>
+                  <TableCell>{getInsuranceName(iv?.insuranceName) || 'NA'}</TableCell>
                   <TableCell>{iv.verifiedOnDate}</TableCell>
                   <TableCell>{iv?.hmoIvfId || 'NA'}</TableCell>
                 </TableRow>

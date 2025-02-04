@@ -1,3 +1,5 @@
+/* eslint-disable func-names */
+/* eslint-disable import/no-extraneous-dependencies */
 /* eslint-disable react-hooks/exhaustive-deps */
 /* eslint-disable react/jsx-boolean-value */
 /* eslint-disable unused-imports/no-unused-imports */
@@ -5,9 +7,13 @@
 /* eslint-disable no-unused-vars */
 /* eslint-disable perfectionist/sort-named-imports */
 /* eslint-disable perfectionist/sort-imports */
+
 import { Formik, Form, useFormik } from 'formik';
 import * as Yup from 'yup';
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import CheckCircleIcon from '@mui/icons-material/CheckCircle';
+import DownloadIcon from '@mui/icons-material/Download';
+import CloseIcon from '@mui/icons-material/Close';
 import SearchIcon from '@mui/icons-material/Search';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
@@ -56,6 +62,8 @@ const FORM_FIELDS = {
   PATIENT_ID: 'patientId',
   MEMBER_ID: 'memberId',
   PROVIDER_NETWORK: 'providerNetwork',
+  SECONDARY_PROVIDER_NAME: 'secondaryProviderName',
+  SECONDARY_PROVIDER_NETWORK: 'secondaryProviderNetwork',
   PATIENT_NAME: 'patientName',
   APPOINTMENT_DATE: 'appointmentDate',
   PCS_NAME: 'pcsName',
@@ -112,6 +120,20 @@ const validationSchema = Yup.object().shape({
   [FORM_FIELDS.SOURCE]: Yup.string().required('Source is required'),
   [FORM_FIELDS.BENEFITS_VERIFIED_BY]: Yup.string().required('Enter your Name'),
   [FORM_FIELDS.VERIFIED_DATE]: Yup.string().required('Date is Required'),
+  [FORM_FIELDS.SECONDARY_PROVIDER_NAME]: Yup.string().test(
+    'conditional-required',
+    'Secondary Provider Name is required',
+    function (value) {
+      return !this.parent.hasMultipleProviders || (this.parent.hasMultipleProviders && value);
+    }
+  ),
+  [FORM_FIELDS.SECONDARY_PROVIDER_NETWORK]: Yup.string().test(
+    'conditional-required',
+    'Secondary Provider Network is required',
+    function (value) {
+      return !this.parent.hasMultipleProviders || (this.parent.hasMultipleProviders && value);
+    }
+  ),
 });
 
 const initialValues = {
@@ -129,6 +151,8 @@ const initialValues = {
   [FORM_FIELDS.GROUP_NUMBER]: '',
   [FORM_FIELDS.PROVIDER_NAME]: '',
   [FORM_FIELDS.PROVIDER_NETWORK]: '',
+  [FORM_FIELDS.SECONDARY_PROVIDER_NAME]: '',
+  [FORM_FIELDS.SECONDARY_PROVIDER_NETWORK]: '',
   [FORM_FIELDS.PCS_NAME]: '',
   [FORM_FIELDS.COVERAGE_BOOK]: '',
   [FORM_FIELDS.FEE_SCHEDULE]: '',
@@ -140,14 +164,20 @@ const initialValues = {
 };
 const HMOForm = () => {
   const location = useLocation();
+  const formikRef = useRef(null);
   const formDataFromSearch = location.state?.formData;
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const [confirmDialog, setConfirmDialog] = useState(false);
+  const [hasMultipleProviders, setHasMultipleProviders] = useState(false);
   const [snackbar, setSnackbar] = useState({
     open: false,
     message: '',
     severity: 'success',
+  });
+  const [successDialog, setSuccessDialog] = useState({
+    open: false,
+    ivfId: null,
   });
 
   const loadData = () => {
@@ -168,14 +198,21 @@ const HMOForm = () => {
     }
     return initialValues;
   };
-  const { officeData, hmoInsuranceDropDownData, pcsDropDownData, loading, savedFormId } =
-    useSelector((state) => ({
-      officeData: state.patientReducer.officeData,
-      hmoInsuranceDropDownData: state.hmoFormReducer.hmoInsuranceDropDownData,
-      pcsDropDownData: state.hmoFormReducer.pcsDropDownData,
-      loading: state.hmoFormReducer.loading,
-      savedFormId: state.hmoFormReducer.savedFormId,
-    }));
+  const {
+    officeData,
+    hmoInsuranceDropDownData,
+    pcsDropDownData,
+    loading,
+    savedFormId,
+    providerData,
+  } = useSelector((state) => ({
+    officeData: state.patientReducer.officeData,
+    hmoInsuranceDropDownData: state.hmoFormReducer.hmoInsuranceDropDownData,
+    pcsDropDownData: state.hmoFormReducer.pcsDropDownData,
+    loading: state.hmoFormReducer.loading,
+    savedFormId: state.hmoFormReducer.savedFormId,
+    providerData: state.hmoFormReducer.providerData,
+  }));
 
   useEffect(() => {
     loadData();
@@ -185,6 +222,56 @@ const HMOForm = () => {
     dispatch({ type: HMO_FORM_ACTIONS.GET_HMO_INSURANCE_DATA });
   }, [dispatch]);
 
+  const handleOfficeOrDateChange = useCallback(
+    (setFieldValue) => async (event, fieldName) => {
+      const newValue = event.target.value;
+      setFieldValue(fieldName, newValue);
+
+      // Get current values from formik ref
+      const currentValues = formikRef.current?.values || {};
+      const officeId =
+        fieldName === FORM_FIELDS.OFFICE ? newValue : currentValues[FORM_FIELDS.OFFICE];
+      const appointmentDate =
+        fieldName === FORM_FIELDS.APPOINTMENT_DATE
+          ? newValue
+          : currentValues[FORM_FIELDS.APPOINTMENT_DATE];
+
+      if (officeId && appointmentDate) {
+        dispatch({
+          type: HMO_FORM_ACTIONS.GET_PROVIDER_FROM_SHEET,
+          payload: {
+            officeId,
+            appointmentDate,
+          },
+        });
+      }
+    },
+    [dispatch]
+  );
+
+  // Update the useEffect for provider data
+  useEffect(() => {
+    if (providerData && formikRef.current) {
+      console.log('Provider Data Updated:', providerData);
+
+      setHasMultipleProviders(providerData.hasMultipleProviders || false);
+
+      // Use formikRef to set values
+      if (providerData.primaryProvider) {
+        formikRef.current.setFieldValue(FORM_FIELDS.PROVIDER_NAME, providerData.primaryProvider);
+      }
+
+      if (providerData.hasMultipleProviders && providerData.secondaryProvider) {
+        formikRef.current.setFieldValue(
+          FORM_FIELDS.SECONDARY_PROVIDER_NAME,
+          providerData.secondaryProvider
+        );
+      } else {
+        formikRef.current.setFieldValue(FORM_FIELDS.SECONDARY_PROVIDER_NAME, '');
+        formikRef.current.setFieldValue(FORM_FIELDS.SECONDARY_PROVIDER_NETWORK, '');
+      }
+    }
+  }, [providerData]);
   const handleInsuranceChange = useCallback(
     (setFieldValue) => (event) => {
       const insuranceId = event.target.value;
@@ -237,6 +324,8 @@ const HMOForm = () => {
         status: 1,
         officeId: values.officeId,
         hmoIvfId: values.hmoIvfId,
+        secondaryProviderName: hasMultipleProviders ? values.secondaryProviderName : null,
+        secondaryProviderNetwork: hasMultipleProviders ? values.secondaryProviderNetwork : null,
       };
 
       setConfirmDialog(false);
@@ -245,13 +334,11 @@ const HMOForm = () => {
         payload: {
           data: formPayload,
           onSuccess: (response) => {
-            setSnackbar({
+            setSuccessDialog({
               open: true,
-              // message: `Form submitted successfully! Form ID:`,
-              message: `Form submitted successfully! IVF  ID: ${response.data.hmoIvfId}`,
-              severity: 'success',
+              ivfId: response.data.hmoIvfId,
             });
-            formikHelpers.resetForm();
+            // formikHelpers.resetForm();
             formikHelpers.setSubmitting(false);
           },
           onFailure: () => {
@@ -265,7 +352,7 @@ const HMOForm = () => {
         },
       });
     },
-    [dispatch]
+    [dispatch, hasMultipleProviders]
   );
 
   return (
@@ -284,6 +371,7 @@ const HMOForm = () => {
             </Tooltip>
           </Box>
           <Formik
+            innerRef={formikRef}
             initialValues={getInitialValues()}
             validationSchema={validationSchema}
             onSubmit={handleFormSubmit}
@@ -293,12 +381,42 @@ const HMOForm = () => {
               <Form>
                 <Grid container spacing={2}>
                   {/* Office Selection */}
-                  <Grid item xs={12} sm={3}>
+                  {/* <Grid item xs={12} sm={3}>
                     <FormControl fullWidth>
                       <InputLabel>Office Name</InputLabel>
                       <Select
                         value={values[FORM_FIELDS.OFFICE]}
                         onChange={(e) => setFieldValue(FORM_FIELDS.OFFICE, e.target.value)}
+                        label="Office Name"
+                        error={touched[FORM_FIELDS.OFFICE] && Boolean(errors[FORM_FIELDS.OFFICE])}
+                      >
+                        {officeData?.map(({ id, officeName }) => (
+                          <MenuItem key={id} value={id}>
+                            {officeName}
+                          </MenuItem>
+                        ))}
+                      </Select>
+                    </FormControl>
+                  </Grid> */}
+                  <Grid item xs={12} sm={3}>
+                    <FormControl fullWidth>
+                      <InputLabel>Office Name</InputLabel>
+                      <Select
+                        value={values[FORM_FIELDS.OFFICE]}
+                        // onChange={(e) => {
+                        //   const newValue = e.target.value;
+                        //   setFieldValue(FORM_FIELDS.OFFICE, newValue);
+                        //   handleOfficeOrDateChange(
+                        //     {
+                        //       ...values,
+                        //       [FORM_FIELDS.OFFICE]: newValue,
+                        //     },
+                        //     setFieldValue
+                        //   );
+                        // }}
+                        onChange={(e) =>
+                          handleOfficeOrDateChange(setFieldValue)(e, FORM_FIELDS.OFFICE)
+                        }
                         label="Office Name"
                         error={touched[FORM_FIELDS.OFFICE] && Boolean(errors[FORM_FIELDS.OFFICE])}
                       >
@@ -331,8 +449,29 @@ const HMOForm = () => {
                       </Select>
                     </FormControl>
                   </Grid>
-                  {/* Provider Name */}
                   <Grid item xs={12} sm={3}>
+                    <FormControl fullWidth>
+                      <TextField
+                        label="Appointment Date"
+                        type="date"
+                        value={values[FORM_FIELDS.APPOINTMENT_DATE]}
+                        onChange={(e) =>
+                          handleOfficeOrDateChange(setFieldValue)(e, FORM_FIELDS.APPOINTMENT_DATE)
+                        }
+                        InputLabelProps={{ shrink: true }}
+                        error={
+                          touched[FORM_FIELDS.APPOINTMENT_DATE] &&
+                          Boolean(errors[FORM_FIELDS.APPOINTMENT_DATE])
+                        }
+                        helperText={
+                          touched[FORM_FIELDS.APPOINTMENT_DATE] &&
+                          errors[FORM_FIELDS.APPOINTMENT_DATE]
+                        }
+                      />
+                    </FormControl>
+                  </Grid>
+                  {/* Provider Name */}
+                  {/* <Grid item xs={12} sm={3}>
                     <FormControl fullWidth>
                       <TextField
                         label="Provider Name"
@@ -347,7 +486,7 @@ const HMOForm = () => {
                         }
                       />
                     </FormControl>
-                  </Grid>
+                  </Grid> */}
 
                   {/* Patient ID */}
                   <Grid item xs={12} sm={3}>
@@ -365,18 +504,19 @@ const HMOForm = () => {
                       />
                     </FormControl>
                   </Grid>
-
-                  {/* Member ID */}
                   <Grid item xs={12} sm={3}>
                     <FormControl fullWidth>
                       <TextField
-                        label="Member ID"
-                        value={values[FORM_FIELDS.MEMBER_ID]}
-                        onChange={(e) => setFieldValue(FORM_FIELDS.MEMBER_ID, e.target.value)}
+                        label="Provider Name"
+                        value={values[FORM_FIELDS.PROVIDER_NAME]}
+                        onChange={(e) => setFieldValue(FORM_FIELDS.PROVIDER_NAME, e.target.value)}
                         error={
-                          touched[FORM_FIELDS.MEMBER_ID] && Boolean(errors[FORM_FIELDS.MEMBER_ID])
+                          touched[FORM_FIELDS.PROVIDER_NAME] &&
+                          Boolean(errors[FORM_FIELDS.PROVIDER_NAME])
                         }
-                        helperText={touched[FORM_FIELDS.MEMBER_ID] && errors[FORM_FIELDS.MEMBER_ID]}
+                        helperText={
+                          touched[FORM_FIELDS.PROVIDER_NAME] && errors[FORM_FIELDS.PROVIDER_NAME]
+                        }
                       />
                     </FormControl>
                   </Grid>
@@ -401,6 +541,64 @@ const HMOForm = () => {
                       </Select>
                     </FormControl>
                   </Grid>
+                  {/* Secondary Provider Fields - Only shown when hasMultipleProviders is true */}
+                  {hasMultipleProviders && (
+                    <>
+                      <Grid item xs={12} sm={3}>
+                        <FormControl fullWidth>
+                          <TextField
+                            label="Secondary Provider Name"
+                            value={values[FORM_FIELDS.SECONDARY_PROVIDER_NAME]}
+                            onChange={(e) =>
+                              setFieldValue(FORM_FIELDS.SECONDARY_PROVIDER_NAME, e.target.value)
+                            }
+                            error={
+                              touched[FORM_FIELDS.SECONDARY_PROVIDER_NAME] &&
+                              Boolean(errors[FORM_FIELDS.SECONDARY_PROVIDER_NAME])
+                            }
+                            helperText={
+                              touched[FORM_FIELDS.SECONDARY_PROVIDER_NAME] &&
+                              errors[FORM_FIELDS.SECONDARY_PROVIDER_NAME]
+                            }
+                          />
+                        </FormControl>
+                      </Grid>
+
+                      <Grid item xs={12} sm={3}>
+                        <FormControl fullWidth>
+                          <InputLabel>Secondary Provider Network</InputLabel>
+                          <Select
+                            value={values[FORM_FIELDS.SECONDARY_PROVIDER_NETWORK]}
+                            onChange={(e) =>
+                              setFieldValue(FORM_FIELDS.SECONDARY_PROVIDER_NETWORK, e.target.value)
+                            }
+                            label="Secondary Provider Network"
+                            error={
+                              touched[FORM_FIELDS.SECONDARY_PROVIDER_NETWORK] &&
+                              Boolean(errors[FORM_FIELDS.SECONDARY_PROVIDER_NETWORK])
+                            }
+                          >
+                            <MenuItem value="In">IN</MenuItem>
+                            <MenuItem value="Out">OUT</MenuItem>
+                          </Select>
+                        </FormControl>
+                      </Grid>
+                    </>
+                  )}
+                  {/* Member ID */}
+                  <Grid item xs={12} sm={3}>
+                    <FormControl fullWidth>
+                      <TextField
+                        label="Member ID"
+                        value={values[FORM_FIELDS.MEMBER_ID]}
+                        onChange={(e) => setFieldValue(FORM_FIELDS.MEMBER_ID, e.target.value)}
+                        error={
+                          touched[FORM_FIELDS.MEMBER_ID] && Boolean(errors[FORM_FIELDS.MEMBER_ID])
+                        }
+                        helperText={touched[FORM_FIELDS.MEMBER_ID] && errors[FORM_FIELDS.MEMBER_ID]}
+                      />
+                    </FormControl>
+                  </Grid>
 
                   {/* Patient Name */}
                   <Grid item xs={12} sm={3}>
@@ -421,7 +619,7 @@ const HMOForm = () => {
                   </Grid>
 
                   {/* Appointment Date */}
-                  <Grid item xs={12} sm={3}>
+                  {/* <Grid item xs={12} sm={3}>
                     <FormControl fullWidth>
                       <TextField
                         label="Appointment Date"
@@ -441,7 +639,7 @@ const HMOForm = () => {
                         }
                       />
                     </FormControl>
-                  </Grid>
+                  </Grid> */}
 
                   {/* PCS Name */}
                   <Grid item xs={12} sm={3}>
@@ -680,7 +878,6 @@ const HMOForm = () => {
                       />
                     </FormControl>
                   </Grid>
-
                   {/* Submit Button */}
                   <Grid
                     item
@@ -704,6 +901,7 @@ const HMOForm = () => {
                       {isSubmitting || loading ? <CircularProgress size={24} /> : 'Submit'}
                     </Button>
                   </Grid>
+
                   {/* Confirmation Dialog */}
                   <Dialog
                     open={confirmDialog}
@@ -729,6 +927,64 @@ const HMOForm = () => {
                         Submit
                       </Button>
                     </DialogActions>
+                  </Dialog>
+
+                  {/* Success Dialog with Download Option */}
+                  <Dialog
+                    open={successDialog.open}
+                    onClose={() => setSuccessDialog({ open: false, ivfId: null })}
+                    maxWidth="sm"
+                    fullWidth
+                  >
+                    <Box sx={{ p: 3, textAlign: 'center' }}>
+                      <CheckCircleIcon
+                        sx={{
+                          fontSize: 60,
+                          color: 'success.main',
+                          mb: 2,
+                        }}
+                      />
+                      <Typography variant="h5" gutterBottom>
+                        Hooray! You Did It! Data Saved 😃
+                      </Typography>
+
+                      <Typography variant="h6" color="primary" sx={{ my: 2 }}>
+                        IVF ID: {successDialog.ivfId}
+                      </Typography>
+
+                      <Button
+                        variant="contained"
+                        startIcon={<DownloadIcon />}
+                        onClick={() => {
+                          dispatch({
+                            type: HMO_FORM_ACTIONS.DOWNLOAD_PDF,
+                            payload: {
+                              ivfId: successDialog.ivfId,
+                              onSuccess: () => {
+                                // Optional: Show success message
+                              },
+                              onFailure: () => {
+                                setSnackbar({
+                                  open: true,
+                                  message: 'Error downloading PDF',
+                                  severity: 'error',
+                                });
+                              },
+                            },
+                          });
+                        }}
+                        sx={{ mt: 2, mb: 3 }}
+                      >
+                        Download PDF File
+                      </Button>
+
+                      <IconButton
+                        onClick={() => setSuccessDialog({ open: false, ivfId: null })}
+                        sx={{ position: 'absolute', right: 8, top: 8 }}
+                      >
+                        <CloseIcon />
+                      </IconButton>
+                    </Box>
                   </Dialog>
                 </Grid>
               </Form>
