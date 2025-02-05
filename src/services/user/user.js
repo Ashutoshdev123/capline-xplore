@@ -19,7 +19,7 @@ export class UserAPIService {
   };
 
   updateUser = async ({ body }) => {
-    return this.client.patch(USER_API_ROUTES.BASE_PATH, body);
+    return this.client.patch(USER_API_ROUTES.UPDATE_USER, body);
   };
 
   createUser = async ({ body }) => {
@@ -29,9 +29,8 @@ export class UserAPIService {
   updatepassword = async ({ body }) => {
     return this.client.patch(USER_API_ROUTES.UPDATE_PASSWORD, body);
   };
-  
-  resetPassword = ({body}) => {
+
+  resetPassword = ({ body }) => {
     return this.client.patch(USER_API_ROUTES.RESET_PASSWORD, body);
   };
-
 }

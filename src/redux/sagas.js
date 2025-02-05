@@ -7,6 +7,7 @@ import { userSaga } from './user/saga';
 import { rbacSaga } from './rbac/saga';
 import { teamSaga } from './team/saga';
 import { planSaga } from './plan/saga';
+import { aliasSaga } from './alias/saga';
 import { hmoPcsSaga } from './hmo-pcs/saga';
 import { patientSaga } from './patient/saga';
 import { gptChatSaga } from './gpt-chat/saga';
@@ -34,5 +35,6 @@ export default function* rootSaga() {
     hmoPcsSaga(),
     hmoInsuranceSaga(),
     hmoFormSaga(),
+    aliasSaga(),
   ]);
 }

@@ -7,6 +7,7 @@ import { rbacReducer } from './rbac/reducer';
 import { teamReducer } from './team/reducer';
 import { planReducer } from './plan/reducer';
 import { authReducer } from './auth/reducers';
+import { aliasReducer } from './alias/reducer';
 import { hmoPcsReducer } from './hmo-pcs/reducer';
 import { patientReducer } from './patient/reducer';
 import { gptChatReducer } from './gpt-chat/reducer';
@@ -35,4 +36,5 @@ export default (history) =>
     serviceCodeReducer,
     hmoPcsReducer,
     hmoInsuranceReducer,
+    aliasReducer,
   });

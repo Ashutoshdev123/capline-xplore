@@ -213,6 +213,7 @@ const UsersView = () => {
               <TableRow>
                 <TableCell>User Details</TableCell>
                 <TableCell>Team</TableCell>
+                <TableCell>Role</TableCell>
                 <TableCell>Phone</TableCell>
                 <TableCell>Joined</TableCell>
                 <TableCell>Status</TableCell>
@@ -233,7 +234,8 @@ const UsersView = () => {
                       </Box>
                     </Stack>
                   </TableCell>
-                  <TableCell>{user?.team || 'NA'}</TableCell>
+                  <TableCell>{user?.team?.name || 'NA'}</TableCell>
+                  <TableCell>{user?.role || 'NA'}</TableCell>
                   <TableCell>{user?.mobileNumber || 'NA'}</TableCell>
                   <TableCell>{format(user.createdAt)}</TableCell>
                   <TableCell>
@@ -278,6 +280,7 @@ const UsersView = () => {
         onClose={closeUpdateModal}
         user={updateModalConfig.user}
         refetch={fetchAllUsers}
+        roles={roles}
       />
       <CreateUser
         open={isOpenCreateModal}

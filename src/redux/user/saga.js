@@ -78,9 +78,9 @@ export function* GET_USER_BY_ID({ payload }) {
 }
 
 export function* UPDATE_USER({ payload }) {
-  const response = yield doApiCall(userService.updatepassword, payload, USER_ACTIONS.SET_STATE);
+  const response = yield doApiCall(userService.updateUser, payload, USER_ACTIONS.SET_STATE);
   if (response.success) {
-    toast.success('Password update successfull', {
+    toast.success('User updated successfull', {
       position: 'top-right',
       autoClose: '1000',
       hideProgressBar: false,

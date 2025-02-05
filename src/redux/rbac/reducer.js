@@ -8,6 +8,9 @@ const userInitialState = {
   userData: {},
   permissions: [],
   rolePermissions: [],
+  teamPermissions: [],
+  teamAvailablePermissions: [],
+
   pagination: {
     currentPage: 1,
     totalPages: 1,
