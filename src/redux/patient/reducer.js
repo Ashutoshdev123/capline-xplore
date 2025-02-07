@@ -7,6 +7,7 @@ const patientInitialState = {
   officeData: [],
   patientData: {},
   appointments: [],
+  treatmentPlan: [],
   pagination: {
     currentPage: 0,
     totalPages: 1,

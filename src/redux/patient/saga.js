@@ -1,3 +1,4 @@
+/* eslint-disable import/no-unresolved */
 import { toast } from 'react-toastify';
 import { all, put, takeEvery } from 'redux-saga/effects';
 
@@ -60,6 +61,41 @@ export function* GET_APPOINTMENT_DETAILS({ payload }) {
       type: PATIENT_ACTIONS.SET_STATE,
       payload: {
         appointments: data,
+      },
+    });
+  } else {
+    toast.warning('Patient Not found', {
+      position: 'top-right',
+      autoClose: '5000',
+      hideProgressBar: true,
+      closeButton: true,
+      closeOnClick: true,
+      draggable: false,
+      progress: undefined,
+      theme: 'colored',
+    });
+  }
+}
+
+export function* GET_TREATMENTPLAN_DETAILS({ payload }) {
+  yield put({
+    type: PATIENT_ACTIONS.SET_STATE,
+    payload: {
+      treatmentPlan: [],
+    },
+  });
+  const response = yield doApiCall(
+    patientService.getTreatmentPlanDetails,
+    payload,
+    PATIENT_ACTIONS.SET_STATE
+  );
+
+  if (response.success) {
+    const { data } = response;
+    yield put({
+      type: PATIENT_ACTIONS.SET_STATE,
+      payload: {
+        treatmentPlan: data,
       },
     });
   } else {
@@ -153,5 +189,6 @@ export function* patientSaga() {
     takeEvery(PATIENT_ACTIONS.CLEAR_PATIENT_SEARCH_DATA, CLEAR_PATIENT_SEARCH_DATA),
     takeEvery(PATIENT_ACTIONS.PATIENT_ACCESS_LOG, PATIENT_ACCESS_LOG),
     takeEvery(PATIENT_ACTIONS.GET_APPOINTMENT_DETAILS, GET_APPOINTMENT_DETAILS),
+    takeEvery(PATIENT_ACTIONS.GET_TREATMENTPLAN_DETAILS, GET_TREATMENTPLAN_DETAILS),
   ]);
 }

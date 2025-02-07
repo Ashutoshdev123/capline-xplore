@@ -1,3 +1,4 @@
+/* eslint-disable import/no-unresolved */
 /* eslint-disable perfectionist/sort-imports */
 /* eslint-disable import/no-cycle */
 import { useSelector } from 'react-redux';
