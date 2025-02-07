@@ -24,6 +24,8 @@ import { useChatScroll } from '../../../hooks/use-chat-scroll';
 import { GPT_CHAT_ACTIONS } from '../../../redux/gpt-chat/action';
 import { removeAnnotations, processFormattedText } from '../../../utility';
 
+const IS_MAINTENANCE_MODE = true;
+
 // Styled components with responsive design
 const ChatContainer = styled(Box)(({ theme }) => ({
   flexGrow: 1,
@@ -308,6 +310,30 @@ export default function ChatComponent() {
         }}
       >
         <Header />
+        {IS_MAINTENANCE_MODE && (
+          <Box
+            position="absolute"
+            top="50%"
+            left="50%"
+            sx={{
+              transform: 'translate(-50%, -50%)',
+              textAlign: 'center',
+              backgroundColor: 'rgba(255, 244, 229, 0.9)',
+              padding: 3,
+              borderRadius: 2,
+              border: '1px solid #FFB74D',
+              maxWidth: '90%',
+              zIndex: 1000,
+            }}
+          >
+            <Typography variant="h6" color="warning.dark" gutterBottom>
+              ⚠️ Apologies for the inconvenience.
+            </Typography>
+            <Typography color="text.secondary">
+              Capline GPT is currently down. We will notify you once it is back up.
+            </Typography>
+          </Box>
+        )}
 
         <Box flexGrow={1} overflow="auto" p={2}>
           {messages?.map((message, index) => (
@@ -348,13 +374,17 @@ export default function ChatComponent() {
               InputProps={{
                 endAdornment: (
                   <InputAdornment position="end">
-                    <IconButton color="primary" onClick={handleSubmit} disabled={isStreaming}>
+                    <IconButton
+                      color="primary"
+                      onClick={handleSubmit}
+                      disabled={isStreaming || IS_MAINTENANCE_MODE}
+                    >
                       <Send />
                     </IconButton>
                   </InputAdornment>
                 ),
               }}
-              disabled={isStreaming}
+              disabled={isStreaming || IS_MAINTENANCE_MODE}
               sx={{
                 '& .MuiInputBase-root': {
                   alignItems: 'flex-end',
