@@ -29,6 +29,15 @@ export function* GET_SERVICE_CODES({ payload }) {
   }
 }
 
+export function* FLUSH_SERVICE_CODES({ payload }) {
+  yield put({
+    type: SERVICE_CODE_ACTIONS.SET_STATE,
+    payload: {
+      serviceCodes: [],
+    },
+  });
+}
+
 export function* CREATE_SERVICE_CODE({ payload }) {
   const response = yield doApiCall(
     serviceCodeService.CreateServiceCode,
@@ -88,6 +97,7 @@ export function* UPDATE_PAGINATION({ payload }) {
 export function* serviceCodeSaga() {
   yield all([
     takeEvery(SERVICE_CODE_ACTIONS.GET_SERVICE_CODES, GET_SERVICE_CODES),
+    takeEvery(SERVICE_CODE_ACTIONS.FLUSH_SERVICE_CODES, FLUSH_SERVICE_CODES),
     takeEvery(SERVICE_CODE_ACTIONS.CREATE_SERVICE_CODE, CREATE_SERVICE_CODE),
     takeEvery(SERVICE_CODE_ACTIONS.UPDATE_SERVICE_CODE, UPDATE_SERVICE_CODE),
     takeEvery(SERVICE_CODE_ACTIONS.DELETE_SERVICE_CODE, DELETE_SERVICE_CODE),

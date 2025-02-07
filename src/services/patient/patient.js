@@ -32,4 +32,10 @@ export class PatientAPIService {
       `${PATIENT_API_ROUTES.APPOINTMENT_DETAILS}?${qs.stringify(queryParams)}`
     );
   };
+
+  getTreatmentPlanDetails = async ({ queryParams }) => {
+    return this.client.get(
+      `${PATIENT_API_ROUTES.TREATMENTPLAN_DETAILS}?${qs.stringify(queryParams)}`
+    );
+  };
 }

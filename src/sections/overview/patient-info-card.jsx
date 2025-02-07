@@ -16,6 +16,7 @@ import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import AppointmentIcon from '@mui/icons-material/CalendarMonth';
 import LocalHospitalIcon from '@mui/icons-material/LocalHospital';
 import HealthAndSafetyIcon from '@mui/icons-material/HealthAndSafety';
+import MedicalServicesIcon from '@mui/icons-material/MedicalServices';
 // MUI Components
 import {
   Box,
@@ -154,7 +155,7 @@ const AccordionHeader = ({ icon: Icon, title, count }) => (
   </Box>
 );
 
-const PatientInfoCard = ({ patientData, appointments = [] }) => {
+const PatientInfoCard = ({ patientData, appointments = [], treatmentPlan = [] }) => {
   const dispatch = useDispatch();
   const [expanded, setExpanded] = useState(['personal']);
   const [isValidating, setIsValidating] = useState(false);
@@ -173,7 +174,7 @@ const PatientInfoCard = ({ patientData, appointments = [] }) => {
       esValue: es[field],
     };
   };
-
+  console.log('treatmentPlan', treatmentPlan);
   const isExpanded = (key) => expanded.includes(key);
 
   const handleEsValidation = () => {
@@ -438,6 +439,33 @@ const PatientInfoCard = ({ patientData, appointments = [] }) => {
               </Grid>
             </AccordionDetails>
           </Accordion>
+
+          {/* Treatment Plan */}
+          <Accordion
+            expanded={isExpanded('treatmentplan')}
+            onChange={handleAccordionChange('treatmentplan')}
+            sx={{
+              '&:before': { display: 'none' },
+              boxShadow: 'none',
+              '&.Mui-expanded': {
+                boxShadow: '0 4px 12px rgba(0,0,0,0.05)',
+                bgcolor: '#f8f9fa',
+              },
+            }}
+          >
+            <AccordionSummary expandIcon={<ExpandMoreIcon />}>
+              <AccordionHeader
+                icon={MedicalServicesIcon}
+                title="Treatment Plan Details"
+                count={treatmentPlan.length || 0}
+              />
+            </AccordionSummary>
+            <AccordionDetails>
+              <Grid item xs={12}>
+                <TreatmentPlanTable data={treatmentPlan} />
+              </Grid>
+            </AccordionDetails>
+          </Accordion>
         </Box>
       </CardContent>
     </Card>
@@ -540,4 +568,87 @@ const InsuranceHistoryTable = ({ data }) => {
   );
 };
 
+const TreatmentPlanTable = ({ data }) => {
+  const [expandedRows, setExpandedRows] = useState({});
+
+  const truncateText = (text, maxLength = 50) => {
+    if (text.length <= maxLength) return text;
+    return `${text.slice(0, maxLength)}...`;
+  };
+
+  const toggleRowExpansion = (index) => {
+    setExpandedRows((prev) => ({
+      ...prev,
+      [index]: !prev[index],
+    }));
+  };
+
+  const formatDate = (date) => {
+    const months = [
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
+    ];
+
+    const [year, month, day] = date.split('-').map(Number);
+    const formattedDate = `${day} ${months[month - 1]} ${year}`;
+    return formattedDate;
+  };
+
+  return (
+    <TableContainer component={Paper} className="mt-4 shadow-sm">
+      <Table className="min-w-full">
+        <TableHead>
+          <TableRow className="bg-gray-50">
+            <TableCell className="font-semibold">Service Code</TableCell>
+            <TableCell className="font-semibold">date of treatment plan</TableCell>
+            <TableCell className="font-semibold">Description</TableCell>
+            <TableCell className="font-semibold">Tooth No.</TableCell>
+            <TableCell className="font-semibold">Status</TableCell>
+            <TableCell className="font-semibold">Fee</TableCell>
+            <TableCell className="font-semibold"> Est Primary</TableCell>
+            <TableCell className="font-semibold"> Est Secondary</TableCell>
+            <TableCell className="font-semibold max-w-md">Appointment Date</TableCell>
+            <TableCell className="font-semibold max-w-md">Out Of Pocket</TableCell>
+          </TableRow>
+        </TableHead>
+        <TableBody>
+          {data.map((row, index) => (
+            <TableRow key={index} className={index % 2 === 0 ? 'bg-white' : 'bg-gray-50'}>
+              <TableCell>{row.serviceCode}</TableCell>
+              <TableCell>{formatDate(row.datePlanned)}</TableCell>
+              <TableCell className="max-w-md">
+                <div style={{ cursor: 'pointer' }} onClick={() => toggleRowExpansion(index)}>
+                  {expandedRows[index] ? (
+                    <div className="whitespace-pre-line">{row?.description}</div>
+                  ) : (
+                    <Tooltip title="Click to show more" arrow>
+                      <div className="whitespace-pre-line">{truncateText(row?.description)}</div>
+                    </Tooltip>
+                  )}
+                </div>
+              </TableCell>
+              <TableCell>{row.tooth || '-'}</TableCell>
+              <TableCell>{row.status}</TableCell>
+              <TableCell>{row.fee}</TableCell>
+              <TableCell>{row.estimatedPrimary}</TableCell>
+              <TableCell>{row.estimatedSecondary}</TableCell>
+              <TableCell>{formatDate(row.treatmentPlan)}</TableCell>
+              <TableCell>{row.outOfPocket}</TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </TableContainer>
+  );
+};
 export default PatientInfoCard;

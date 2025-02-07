@@ -1,3 +1,4 @@
+/* eslint-disable import/no-unresolved */
 /* eslint-disable react-hooks/exhaustive-deps */
 /* eslint-disable no-nested-ternary */
 /* eslint-disable no-unused-vars */
@@ -62,7 +63,9 @@ export default function AppView() {
 
   const { patientData } = useSelector((reducer) => reducer.patientReducer);
   const { userDetails } = useSelector((reducer) => reducer.authReducer);
-  const { officeData, appointments } = useSelector((reducer) => reducer.patientReducer);
+  const { officeData, appointments, treatmentPlan } = useSelector(
+    (reducer) => reducer.patientReducer
+  );
 
   const firstName = localUserDetails?.name?.split(' ')[0];
   const displayName = `${getGreetingMessage()}! ${firstName || ''} `;
@@ -102,6 +105,18 @@ export default function AppView() {
     });
   };
 
+  const getTreatmentPlanDetails = async (patientId, officeName) => {
+    dispatch({
+      type: PATIENT_ACTIONS.GET_TREATMENTPLAN_DETAILS,
+      payload: {
+        queryParams: {
+          patientId,
+          officeName,
+        },
+      },
+    });
+  };
+
   const getPatientData = async () => {
     setIsLoading(true);
     const onSuccess = (response) => {
@@ -126,6 +141,7 @@ export default function AppView() {
   const handleSearch = () => {
     getPatientData();
     getAppointmentDetails(patientID, selectedOfficeDetails?.officeName);
+    getTreatmentPlanDetails(patientID, selectedOfficeDetails?.officeName);
   };
 
   useEffect(() => {
@@ -143,6 +159,7 @@ export default function AppView() {
 
   const handlePatientSelect = (selectedPatient, searchQuery) => {
     getAppointmentDetails(selectedPatient.patientID, selectedPatient.office.officeName);
+    getTreatmentPlanDetails(selectedPatient.patientID, selectedPatient.office.officeName);
     setLocalPatientData(selectedPatient);
     dispatch({
       type: PATIENT_ACTIONS.PATIENT_ACCESS_LOG,
@@ -242,7 +259,11 @@ export default function AppView() {
               <PatientInfoCardSkeleton />
             </Box>
           ) : localPatientData && Object.keys(localPatientData).length > 0 ? (
-            <PatientInfoCard appointments={appointments || []} patientData={localPatientData} />
+            <PatientInfoCard
+              appointments={appointments || []}
+              patientData={localPatientData}
+              treatmentPlan={treatmentPlan || []}
+            />
           ) : localPatientData && Object.keys(localPatientData).length === 0 ? (
             <Typography variant="body1" sx={{ mt: 2, textAlign: 'center' }}>
               Patient Details not found
