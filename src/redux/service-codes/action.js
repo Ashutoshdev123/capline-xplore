@@ -4,5 +4,6 @@ export const SERVICE_CODE_ACTIONS = {
   CREATE_SERVICE_CODE: 'serviceCode/create',
   UPDATE_SERVICE_CODE: 'serviceCode/update',
   DELETE_SERVICE_CODE: 'serviceCode/delete',
+  FLUSH_SERVICE_CODES: 'serviceCode/flush',
   UPDATE_PAGINATION: 'serviceCode/updatePagination',
 };

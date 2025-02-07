@@ -100,7 +100,7 @@ const UserAliasManager = () => {
       type: USER_ACTIONS.GET_ALL_USERS,
       payload: {
         body: { type: 'admins' },
-        queryParams: { perPage: 100, page: 1 },
+        queryParams: { perPage: 1000, page: 1 },
       },
     });
     dispatch({

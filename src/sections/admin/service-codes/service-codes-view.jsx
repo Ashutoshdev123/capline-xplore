@@ -90,11 +90,21 @@ const ServiceCodesView = () => {
       });
   };
 
+  const flushServiceCodes = () => {
+    dispatch({ type: SERVICE_CODE_ACTIONS.FLUSH_SERVICE_CODES, payload: {} });
+  };
+
   useEffect(() => {
     fetchServiceCodes();
+    return flushServiceCodes;
   }, [selectedPlan, debounceValue]);
 
   useEffect(() => {
+    console.log('###', selectedInsurance);
+    if (!selectedInsurance) {
+      setSelectedPlan(null);
+      console.log('###', selectedInsurance);
+    }
     fetchPlans();
   }, [selectedInsurance]);
 
@@ -213,7 +223,7 @@ const ServiceCodesView = () => {
             onChange={(event, newValue) => {
               setSelectedPlan(newValue);
             }}
-            isOptionEqualToValue={(option, value) => option.planType === value.planType}
+            isOptionEqualToValue={(option, value) => option.employerName === value.employerName}
           />
 
           <TextField

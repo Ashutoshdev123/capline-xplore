@@ -151,10 +151,10 @@ const PlanView = () => {
         <Stack direction="row" spacing={2}>
           <TextField
             size="small"
-            placeholder="Search by employer name or group number..."
+            placeholder="Search by employer name or group number"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            sx={{ width: 300 }}
+            sx={{ width: 400 }}
             InputProps={{
               startAdornment: (
                 <InputAdornment position="start">

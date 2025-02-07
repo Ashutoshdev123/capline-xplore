@@ -202,6 +202,7 @@ const AliasPermissionsManager = () => {
                     borderRadius: 2,
                     background: theme.palette.background.paper,
                     height: 'calc(100vh - 300px)',
+                    width: 'calc(100vw - 400px)',
                     display: 'flex',
                     gap: 3,
                   }}
