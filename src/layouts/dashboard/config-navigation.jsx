@@ -5,7 +5,7 @@ import HmoIcon from '@mui/icons-material/HMobiledata';
 import TeamsIcon from '@mui/icons-material/Diversity1';
 import InsightsIcon from '@mui/icons-material/Insights';
 import MedicateIcon from '@mui/icons-material/Vaccines';
-import ForkRightIcon from '@mui/icons-material/ForkRight';
+import AliasIcon from '@mui/icons-material/Attribution';
 import DashboardIcon from '@mui/icons-material/Dashboard';
 import InsuranceIcon from '@mui/icons-material/Newspaper';
 import PermissionsIcon from '@mui/icons-material/Checklist';
@@ -135,9 +135,29 @@ const navConfig = [
             icon: <PermissionsIcon />,
           },
           {
+            title: 'Aliases',
+            path: '/admin/rbac/aliases',
+            icon: <AliasIcon />,
+          },
+          {
             title: 'Modify Mappings',
             path: '/admin/rbac/modify-mapping',
-            icon: <ForkRightIcon />,
+            icon: icon('ic_role_permission_mapping'),
+          },
+          {
+            title: 'User Alias Mapping',
+            path: '/admin/rbac/user-alias-mapping',
+            icon: icon('ic_user_alias_mapping'),
+          },
+          {
+            title: 'Alias Permissions Mapping',
+            path: '/admin/rbac/alias-permissions-mapping',
+            icon: icon('ic_alias_permissions_mapping'),
+          },
+          {
+            title: 'Team Permissions Mapping',
+            path: '/admin/rbac/modify-mapping-teams',
+            icon: icon('ic_team_permissions_mapping'),
           },
         ],
       },

@@ -21,6 +21,10 @@ import {
   LOOKUP_ACCESS_EMAILS,
   CREDENTIALING_CLIENTS_EMAILS,
 } from 'src/constants';
+import TeamPermissionsMapping from 'src/pages/admin/team-permissions-mapping';
+import Aliases from 'src/pages/admin/alias';
+import UserAliasMapping from 'src/pages/admin/user-alias-mapping';
+import AliasPermissionsMapping from 'src/pages/admin/alias-permissions-mapping';
 
 export const HmoPcs = lazy(() => import('src/pages/admin/hmo-pcs'));
 export const HmoInsurance = lazy(() => import('src/pages/admin/hmo-insurance'));
@@ -74,8 +78,24 @@ const protectedRoutes = [
     element: <RbacPermissions />,
   },
   {
+    path: '/admin/rbac/aliases',
+    element: <Aliases />,
+  },
+  {
     path: '/admin/rbac/modify-mapping',
     element: <ModifyMapping />,
+  },
+  {
+    path: '/admin/rbac/user-alias-mapping',
+    element: <UserAliasMapping />,
+  },
+  {
+    path: '/admin/rbac/alias-permissions-mapping',
+    element: <AliasPermissionsMapping />,
+  },
+  {
+    path: '/admin/rbac/modify-mapping-teams',
+    element: <TeamPermissionsMapping />,
   },
   {
     path: '/lookup/medicaid-and-medicare/plan',

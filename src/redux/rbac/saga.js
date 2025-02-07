@@ -77,6 +77,50 @@ export function* CREATE_NEW_ROLE({ payload }) {
   }
 }
 
+export function* GET_TEAM_PERMISSIONS({ payload }) {
+  const response = yield doApiCall(rbacService.getTeamPermissions, payload, RBAC_ACTIONS.SET_STATE);
+  if (response.success) {
+    yield put({
+      type: RBAC_ACTIONS.SET_STATE,
+      payload: {
+        teamPermissions: response.data,
+      },
+    });
+  }
+}
+
+export function* GET_TEAM_AVAILABLE_PERMISSIONS({ payload }) {
+  const response = yield doApiCall(
+    rbacService.getTeamAvailablePermissions,
+    payload,
+    RBAC_ACTIONS.SET_STATE
+  );
+  if (response.success) {
+    yield put({
+      type: RBAC_ACTIONS.SET_STATE,
+      payload: {
+        teamAvailablePermissions: response.data,
+      },
+    });
+  }
+}
+
+export function* MODIFY_TEAM_MAPPINGS({ payload }) {
+  const response = yield doApiCall(rbacService.modifyTeamMappings, payload, RBAC_ACTIONS.SET_STATE);
+  if (response.success) {
+    toast.success('Team permissions modified successfully', {
+      position: 'top-right',
+      autoClose: 1000,
+      hideProgressBar: false,
+      closeButton: true,
+      closeOnClick: true,
+      draggable: false,
+      progress: undefined,
+      theme: 'colored',
+    });
+  }
+}
+
 export function* UPDATE_PAGINATION({ payload }) {
   yield put({
     type: RBAC_ACTIONS.SET_STATE,
@@ -132,5 +176,8 @@ export function* rbacSaga() {
     takeEvery(RBAC_ACTIONS.GET_ALL_PERMISSIONS, GET_ALL_PERMISSIONS),
     takeEvery(RBAC_ACTIONS.MODIFY_MAPPINGS, MODIFY_MAPPINGS),
     takeEvery(RBAC_ACTIONS.GET_PERMISSIONS_BY_ROLE_ID, GET_PERMISSIONS_BY_ROLE_ID),
+    takeEvery(RBAC_ACTIONS.GET_TEAM_PERMISSIONS, GET_TEAM_PERMISSIONS),
+    takeEvery(RBAC_ACTIONS.GET_TEAM_AVAILABLE_PERMISSIONS, GET_TEAM_AVAILABLE_PERMISSIONS),
+    takeEvery(RBAC_ACTIONS.MODIFY_TEAM_MAPPINGS, MODIFY_TEAM_MAPPINGS),
   ]);
 }

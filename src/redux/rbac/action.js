@@ -7,4 +7,7 @@ export const RBAC_ACTIONS = {
   CREATE_PERMISSION: 'rbac/createPermission',
   GET_PERMISSIONS_BY_ROLE_ID: 'rbac/getPermissionByRoleId',
   MODIFY_MAPPINGS: 'rbac/modifyMappings',
+  GET_TEAM_PERMISSIONS: 'rbac/getTeamPermissions',
+  GET_TEAM_AVAILABLE_PERMISSIONS: 'rbac/getTeamAvailablePermissions',
+  MODIFY_TEAM_MAPPINGS: 'rbac/modifyTeamMappings',
 };

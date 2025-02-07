@@ -40,4 +40,20 @@ export class RbacAPIService {
       body
     );
   };
+
+  getTeamPermissions = async ({ queryParams }) => {
+    return this.client.get(`${RBAC_API_ROUTES.TEAM_PERMISSIONS}`, {
+      params: queryParams,
+    });
+  };
+
+  getTeamAvailablePermissions = async ({ queryParams }) => {
+    return this.client.get(`${RBAC_API_ROUTES.TEAM_AVAILABLE_PERMISSIONS}`, {
+      params: queryParams,
+    });
+  };
+
+  modifyTeamMappings = async ({ body }) => {
+    return this.client.post(RBAC_API_ROUTES.MODIFY_TEAM_MAPPINGS, body);
+  };
 }
