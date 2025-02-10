@@ -94,6 +94,40 @@ export function* UPDATE_PAGINATION({ payload }) {
   });
 }
 
+export function* IMPORT_SERVICE_CODES({ payload }) {
+  const response = yield doApiCall(
+    serviceCodeService.importServiceCodes,
+    payload,
+    SERVICE_CODE_ACTIONS.SET_STATE
+  );
+  if (response.success) {
+    const { data } = response;
+    yield put({
+      type: SERVICE_CODE_ACTIONS.SET_STATE,
+      payload: {
+        importPreview: data,
+      },
+    });
+    payload.onSuccess();
+  } else {
+    payload.onFailure();
+  }
+}
+
+export function* SERVICE_CODES_BULK_UPLOAD({ payload }) {
+  const response = yield doApiCall(
+    serviceCodeService.serviceCodesBulkUpload,
+    payload,
+    SERVICE_CODE_ACTIONS.SET_STATE
+  );
+  if (response.success) {
+    toast.success('Data imported successfully');
+    payload.onSuccess();
+  } else {
+    payload.onFailure();
+  }
+}
+
 export function* serviceCodeSaga() {
   yield all([
     takeEvery(SERVICE_CODE_ACTIONS.GET_SERVICE_CODES, GET_SERVICE_CODES),
@@ -101,6 +135,8 @@ export function* serviceCodeSaga() {
     takeEvery(SERVICE_CODE_ACTIONS.CREATE_SERVICE_CODE, CREATE_SERVICE_CODE),
     takeEvery(SERVICE_CODE_ACTIONS.UPDATE_SERVICE_CODE, UPDATE_SERVICE_CODE),
     takeEvery(SERVICE_CODE_ACTIONS.DELETE_SERVICE_CODE, DELETE_SERVICE_CODE),
+    takeEvery(SERVICE_CODE_ACTIONS.SERVICE_CODES_BULK_UPLOAD, SERVICE_CODES_BULK_UPLOAD),
+    takeEvery(SERVICE_CODE_ACTIONS.IMPORT_SERVICE_CODES, IMPORT_SERVICE_CODES),
     takeEvery(SERVICE_CODE_ACTIONS.UPDATE_PAGINATION, UPDATE_PAGINATION),
   ]);
 }

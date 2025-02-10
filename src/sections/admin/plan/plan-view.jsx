@@ -27,6 +27,7 @@ import {
   IconButton,
   Typography,
   DialogTitle,
+  Autocomplete,
   DialogActions,
   DialogContent,
   TableContainer,
@@ -48,9 +49,12 @@ const PlanView = () => {
   const [tab, setTab] = useState(0);
   const [status, setStatus] = useState('');
   const [query, setQuery] = useState('');
+  const [insuranceQuery, setInsuranceQuery] = useState('');
+  const [selectedInsurance, setSelectedInsurance] = useState(null);
   const [deleteDialog, setDeleteDialog] = useState({ open: false, id: null });
   const [createModalOpen, setCreateModalOpen] = useState(false);
   const [updateModalConfig, setUpdateModalConfig] = useState({ open: false, plan: null });
+  const { insurances } = useSelector((state) => state.insuranceReducer);
 
   const { plans, pagination } = useSelector((state) => state.planReducer);
   const queryDebounceValue = useDebounce(query, 500);
@@ -66,6 +70,7 @@ const PlanView = () => {
           perPage: pagination?.perPage || 10,
           page: pagination?.currentPage || 1,
           query: queryDebounceValue,
+          insuranceId: selectedInsurance?.id ? selectedInsurance?.id : undefined,
         },
       },
     });
@@ -83,10 +88,9 @@ const PlanView = () => {
   };
 
   useEffect(() => {
-    console.log('### CALLING THE API');
     fetchPlans();
     fetchInsurances();
-  }, [pagination.currentPage, pagination.perPage, queryDebounceValue]);
+  }, [pagination.currentPage, pagination.perPage, queryDebounceValue, selectedInsurance]);
 
   const handleDelete = () => {
     dispatch({
@@ -149,6 +153,48 @@ const PlanView = () => {
         </Box>
 
         <Stack direction="row" spacing={2}>
+          <Autocomplete
+            getOptionLabel={(option) => option.insuranceName}
+            options={insurances}
+            sx={{ width: 300 }}
+            ListboxProps={{
+              sx: {
+                maxHeight: '300px',
+                minWidth: 400,
+                border: '1px solid #e0e0e0',
+                borderRadius: '8px',
+                boxShadow: '10px 10px 5px 0px rgba(0,0,0,0.75)',
+                '& .MuiAutocomplete-option': {
+                  borderBottom: '1px solid #f0f0f0',
+                  '&:last-child': {
+                    borderBottom: 'none',
+                  },
+                },
+              },
+            }}
+            renderOption={(props, option) => (
+              <li {...props}>
+                <Box>
+                  <Box>{option.insuranceName}</Box>
+                </Box>
+              </li>
+            )}
+            renderInput={(params) => (
+              <TextField
+                {...params}
+                label="Select Insurance"
+                value={insuranceQuery}
+                onChange={(e) => setInsuranceQuery(e.target.value)}
+                variant="outlined"
+                size="small"
+              />
+            )}
+            value={selectedInsurance}
+            onChange={(event, newValue) => {
+              setSelectedInsurance(newValue);
+            }}
+            isOptionEqualToValue={(option, value) => option.insuranceName === value.insuranceName}
+          />
           <TextField
             size="small"
             placeholder="Search by employer name or group number"
@@ -187,7 +233,7 @@ const PlanView = () => {
                   </TableCell>
                   <TableCell>{plan.planType}</TableCell>
                   <TableCell>{plan.groupNumber}</TableCell>
-                  <TableCell>${plan.annualMax}</TableCell>
+                  <TableCell>{plan.annualMax}</TableCell>
                   <TableCell>
                     <Chip
                       label={plan.status === 1 ? 'Active' : 'Inactive'}

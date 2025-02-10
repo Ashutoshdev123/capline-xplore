@@ -25,4 +25,12 @@ export class ServiceCodesAPIService {
   deleteServiceCode = async ({ queryParams: { id } }) => {
     return this.client.delete(`${SERVICE_CODES_API_ROUTES.DELETE_CODE_MAP}?id=${id}`);
   };
+
+  importServiceCodes = async ({ body }) => {
+    return this.client.post(SERVICE_CODES_API_ROUTES.IMPORT_SERVICE_CODES, body);
+  };
+
+  serviceCodesBulkUpload = async ({ body }) => {
+    return this.client.post(SERVICE_CODES_API_ROUTES.SERVICE_CODES_BULK_UPLOAD, body);
+  };
 }

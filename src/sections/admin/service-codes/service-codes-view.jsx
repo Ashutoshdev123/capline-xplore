@@ -5,6 +5,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
 import SearchIcon from '@mui/icons-material/Search';
+import ImportIcon from '@mui/icons-material/Download';
 import AddIcon from '@mui/icons-material/AddCircleOutline';
 import {
   Box,
@@ -36,6 +37,7 @@ import { PLAN_ACTIONS } from 'src/redux/plan/action';
 import { INSURANCE_ACTIONS } from 'src/redux/insurance/action';
 import { SERVICE_CODE_ACTIONS } from 'src/redux/service-codes/action';
 
+import ImportServiceCodes from './import-preview';
 import UpdateServiceCode from './update-service-code';
 import CreateServiceCode from './create-service-code';
 
@@ -43,7 +45,7 @@ const ServiceCodesView = () => {
   const dispatch = useDispatch();
 
   const [deleteDialog, setDeleteDialog] = useState({ open: false, id: null });
-  // eslint-disable-next-line no-unused-vars
+  const [importModalOpen, setImportModalOpen] = useState(false);
   const [createModalOpen, setCreateModalOpen] = useState(false);
   const [updateModalConfig, setUpdateModalConfig] = useState({ open: false, serviceCode: null });
   const [insuranceQuery, setInsuranceQuery] = useState('');
@@ -85,9 +87,26 @@ const ServiceCodesView = () => {
           queryParams: {
             planId: selectedPlan.id,
             query: searchQuery || '',
+            perPage: 1000,
           },
         },
       });
+  };
+
+  const handleImport = () => {
+    dispatch({
+      type: SERVICE_CODE_ACTIONS.IMPORT_SERVICE_CODES,
+      payload: {
+        body: {
+          insuranceId: selectedInsurance.id,
+          planId: selectedPlan.id,
+        },
+        onSuccess: () => {
+          setImportModalOpen(true);
+        },
+        onFailure: () => {},
+      },
+    });
   };
 
   const flushServiceCodes = () => {
@@ -100,10 +119,8 @@ const ServiceCodesView = () => {
   }, [selectedPlan, debounceValue]);
 
   useEffect(() => {
-    console.log('###', selectedInsurance);
     if (!selectedInsurance) {
       setSelectedPlan(null);
-      console.log('###', selectedInsurance);
     }
     fetchPlans();
   }, [selectedInsurance]);
@@ -130,15 +147,26 @@ const ServiceCodesView = () => {
       <Stack spacing={3}>
         <Stack direction="row" justifyContent="space-between" alignItems="center">
           <Typography variant="h4">Service Codes</Typography>
-          <Button
-            variant="contained"
-            disabled={!(selectedPlan && selectedPlan.id)}
-            onClick={() => setCreateModalOpen(true)}
-            startIcon={<AddIcon />}
-            className="normal-case"
-          >
-            Add Code
-          </Button>
+          <Box gap={1} display="flex">
+            <Button
+              variant="contained"
+              disabled={!(selectedPlan?.id && selectedInsurance?.id)}
+              onClick={handleImport}
+              startIcon={<ImportIcon />}
+              className="normal-case"
+            >
+              Import
+            </Button>
+            <Button
+              variant="contained"
+              disabled={!(selectedPlan && selectedPlan.id)}
+              onClick={() => setCreateModalOpen(true)}
+              startIcon={<AddIcon />}
+              className="normal-case"
+            >
+              Add Code
+            </Button>
+          </Box>
         </Stack>
 
         <Stack direction="row" spacing={2}>
@@ -359,6 +387,14 @@ const ServiceCodesView = () => {
           setCreateModalOpen(false);
         }}
         onClose={() => setCreateModalOpen(false)}
+      />
+
+      <ImportServiceCodes
+        open={importModalOpen}
+        onClose={() => setImportModalOpen(false)}
+        planId={selectedPlan?.id}
+        insuranceId={selectedInsurance?.id}
+        fetchServiceCodes={fetchServiceCodes}
       />
     </Box>
   );
