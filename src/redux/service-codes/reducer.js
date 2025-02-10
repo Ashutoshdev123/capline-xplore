@@ -6,6 +6,7 @@ import { SERVICE_CODE_ACTIONS } from './action';
 
 const initialState = {
   serviceCodes: [],
+  importPreview: [],
   plan: {},
   pagination: {
     currentPage: 1,

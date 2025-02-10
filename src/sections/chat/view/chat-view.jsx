@@ -24,7 +24,7 @@ import { useChatScroll } from '../../../hooks/use-chat-scroll';
 import { GPT_CHAT_ACTIONS } from '../../../redux/gpt-chat/action';
 import { removeAnnotations, processFormattedText } from '../../../utility';
 
-const IS_MAINTENANCE_MODE = true;
+const IS_MAINTENANCE_MODE = false;
 
 // Styled components with responsive design
 const ChatContainer = styled(Box)(({ theme }) => ({
