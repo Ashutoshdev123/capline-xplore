@@ -15,7 +15,11 @@ import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import DownloadIcon from '@mui/icons-material/Download';
 import CloseIcon from '@mui/icons-material/Close';
 import SearchIcon from '@mui/icons-material/Search';
+import { DatePicker } from '@mui/x-date-pickers/DatePicker';
+import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
+import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns';
 import { useLocation, useNavigate } from 'react-router-dom';
+import LinearProgress from '@mui/material/LinearProgress';
 import {
   Container,
   Card,
@@ -170,6 +174,7 @@ const HMOForm = () => {
   const navigate = useNavigate();
   const [confirmDialog, setConfirmDialog] = useState(false);
   const [hasMultipleProviders, setHasMultipleProviders] = useState(false);
+  const [providerLoading, setProviderLoading] = useState(false);
   const [snackbar, setSnackbar] = useState({
     open: false,
     message: '',
@@ -237,6 +242,7 @@ const HMOForm = () => {
           : currentValues[FORM_FIELDS.APPOINTMENT_DATE];
 
       if (officeId && appointmentDate) {
+        setProviderLoading(true);
         dispatch({
           type: HMO_FORM_ACTIONS.GET_PROVIDER_FROM_SHEET,
           payload: {
@@ -253,7 +259,7 @@ const HMOForm = () => {
   useEffect(() => {
     if (providerData && formikRef.current) {
       console.log('Provider Data Updated:', providerData);
-
+      setProviderLoading(false);
       setHasMultipleProviders(providerData.hasMultipleProviders || false);
 
       // Use formikRef to set values
@@ -451,23 +457,38 @@ const HMOForm = () => {
                   </Grid>
                   <Grid item xs={12} sm={3}>
                     <FormControl fullWidth>
-                      <TextField
-                        label="Appointment Date"
-                        type="date"
-                        value={values[FORM_FIELDS.APPOINTMENT_DATE]}
-                        onChange={(e) =>
-                          handleOfficeOrDateChange(setFieldValue)(e, FORM_FIELDS.APPOINTMENT_DATE)
-                        }
-                        InputLabelProps={{ shrink: true }}
-                        error={
-                          touched[FORM_FIELDS.APPOINTMENT_DATE] &&
-                          Boolean(errors[FORM_FIELDS.APPOINTMENT_DATE])
-                        }
-                        helperText={
-                          touched[FORM_FIELDS.APPOINTMENT_DATE] &&
-                          errors[FORM_FIELDS.APPOINTMENT_DATE]
-                        }
-                      />
+                      <LocalizationProvider dateAdapter={AdapterDateFns}>
+                        <DatePicker
+                          label="Appointment Date"
+                          value={
+                            values[FORM_FIELDS.APPOINTMENT_DATE]
+                              ? new Date(values[FORM_FIELDS.APPOINTMENT_DATE])
+                              : null
+                          }
+                          onChange={(newValue) => {
+                            const event = {
+                              target: {
+                                value: newValue ? newValue.toISOString().split('T')[0] : null,
+                              },
+                            };
+                            handleOfficeOrDateChange(setFieldValue)(
+                              event,
+                              FORM_FIELDS.APPOINTMENT_DATE
+                            );
+                          }}
+                          slotProps={{
+                            textField: {
+                              error:
+                                touched[FORM_FIELDS.APPOINTMENT_DATE] &&
+                                Boolean(errors[FORM_FIELDS.APPOINTMENT_DATE]),
+                              helperText:
+                                touched[FORM_FIELDS.APPOINTMENT_DATE] &&
+                                errors[FORM_FIELDS.APPOINTMENT_DATE],
+                            },
+                          }}
+                          format="MM/dd/yyyy"
+                        />
+                      </LocalizationProvider>
                     </FormControl>
                   </Grid>
                   {/* Provider Name */}
@@ -518,6 +539,18 @@ const HMOForm = () => {
                           touched[FORM_FIELDS.PROVIDER_NAME] && errors[FORM_FIELDS.PROVIDER_NAME]
                         }
                       />
+                      {providerLoading && (
+                        <Box sx={{ width: '95%', position: 'absolute', bottom: -5, marginLeft: 1 }}>
+                          <LinearProgress
+                            sx={{
+                              height: 2,
+                              '& .MuiLinearProgress-bar': {
+                                height: 1,
+                              },
+                            }}
+                          />
+                        </Box>
+                      )}
                     </FormControl>
                   </Grid>
 
@@ -665,20 +698,32 @@ const HMOForm = () => {
                   {/* Patient DOB */}
                   <Grid item xs={12} sm={3}>
                     <FormControl fullWidth>
-                      <TextField
-                        label="Patient DOB"
-                        type="date"
-                        value={values[FORM_FIELDS.PATIENT_DOB]}
-                        onChange={(e) => setFieldValue(FORM_FIELDS.PATIENT_DOB, e.target.value)}
-                        InputLabelProps={{ shrink: true }}
-                        error={
-                          touched[FORM_FIELDS.PATIENT_DOB] &&
-                          Boolean(errors[FORM_FIELDS.PATIENT_DOB])
-                        }
-                        helperText={
-                          touched[FORM_FIELDS.PATIENT_DOB] && errors[FORM_FIELDS.PATIENT_DOB]
-                        }
-                      />
+                      <LocalizationProvider dateAdapter={AdapterDateFns}>
+                        <DatePicker
+                          label="Patient DOB"
+                          value={
+                            values[FORM_FIELDS.PATIENT_DOB]
+                              ? new Date(values[FORM_FIELDS.PATIENT_DOB])
+                              : null
+                          }
+                          onChange={(newValue) => {
+                            setFieldValue(
+                              FORM_FIELDS.PATIENT_DOB,
+                              newValue ? newValue.toISOString().split('T')[0] : null
+                            );
+                          }}
+                          slotProps={{
+                            textField: {
+                              error:
+                                touched[FORM_FIELDS.PATIENT_DOB] &&
+                                Boolean(errors[FORM_FIELDS.PATIENT_DOB]),
+                              helperText:
+                                touched[FORM_FIELDS.PATIENT_DOB] && errors[FORM_FIELDS.PATIENT_DOB],
+                            },
+                          }}
+                          format="MM/dd/yyyy"
+                        />
+                      </LocalizationProvider>
                     </FormControl>
                   </Grid>
 
@@ -777,20 +822,33 @@ const HMOForm = () => {
                   {/* Subscriber DOB */}
                   <Grid item xs={12} sm={3}>
                     <FormControl fullWidth>
-                      <TextField
-                        label="Subscriber DOB"
-                        type="date"
-                        value={values[FORM_FIELDS.SUBSCRIBER_DOB]}
-                        onChange={(e) => setFieldValue(FORM_FIELDS.SUBSCRIBER_DOB, e.target.value)}
-                        InputLabelProps={{ shrink: true }}
-                        error={
-                          touched[FORM_FIELDS.SUBSCRIBER_DOB] &&
-                          Boolean(errors[FORM_FIELDS.SUBSCRIBER_DOB])
-                        }
-                        helperText={
-                          touched[FORM_FIELDS.SUBSCRIBER_DOB] && errors[FORM_FIELDS.SUBSCRIBER_DOB]
-                        }
-                      />
+                      <LocalizationProvider dateAdapter={AdapterDateFns}>
+                        <DatePicker
+                          label="Subscriber DOB"
+                          value={
+                            values[FORM_FIELDS.SUBSCRIBER_DOB]
+                              ? new Date(values[FORM_FIELDS.SUBSCRIBER_DOB])
+                              : null
+                          }
+                          onChange={(newValue) => {
+                            setFieldValue(
+                              FORM_FIELDS.SUBSCRIBER_DOB,
+                              newValue ? newValue.toISOString().split('T')[0] : null
+                            );
+                          }}
+                          slotProps={{
+                            textField: {
+                              error:
+                                touched[FORM_FIELDS.SUBSCRIBER_DOB] &&
+                                Boolean(errors[FORM_FIELDS.SUBSCRIBER_DOB]),
+                              helperText:
+                                touched[FORM_FIELDS.SUBSCRIBER_DOB] &&
+                                errors[FORM_FIELDS.SUBSCRIBER_DOB],
+                            },
+                          }}
+                          format="MM/dd/yyyy"
+                        />
+                      </LocalizationProvider>
                     </FormControl>
                   </Grid>
 
@@ -849,20 +907,33 @@ const HMOForm = () => {
                   {/* Verified on Date */}
                   <Grid item xs={12} sm={3}>
                     <FormControl fullWidth>
-                      <TextField
-                        label="Verified on Date"
-                        type="date"
-                        value={values[FORM_FIELDS.VERIFIED_DATE]}
-                        onChange={(e) => setFieldValue(FORM_FIELDS.VERIFIED_DATE, e.target.value)}
-                        InputLabelProps={{ shrink: true }}
-                        error={
-                          touched[FORM_FIELDS.VERIFIED_DATE] &&
-                          Boolean(errors[FORM_FIELDS.VERIFIED_DATE])
-                        }
-                        helperText={
-                          touched[FORM_FIELDS.VERIFIED_DATE] && errors[FORM_FIELDS.VERIFIED_DATE]
-                        }
-                      />
+                      <LocalizationProvider dateAdapter={AdapterDateFns}>
+                        <DatePicker
+                          label="Verified on Date"
+                          value={
+                            values[FORM_FIELDS.VERIFIED_DATE]
+                              ? new Date(values[FORM_FIELDS.VERIFIED_DATE])
+                              : null
+                          }
+                          onChange={(newValue) => {
+                            setFieldValue(
+                              FORM_FIELDS.VERIFIED_DATE,
+                              newValue ? newValue.toISOString().split('T')[0] : null
+                            );
+                          }}
+                          slotProps={{
+                            textField: {
+                              error:
+                                touched[FORM_FIELDS.VERIFIED_DATE] &&
+                                Boolean(errors[FORM_FIELDS.VERIFIED_DATE]),
+                              helperText:
+                                touched[FORM_FIELDS.VERIFIED_DATE] &&
+                                errors[FORM_FIELDS.VERIFIED_DATE],
+                            },
+                          }}
+                          format="MM/dd/yyyy"
+                        />
+                      </LocalizationProvider>
                     </FormControl>
                   </Grid>
 

@@ -10,6 +10,7 @@ import {
   Box,
   Card,
   Grid,
+  Chip,
   Paper,
   Table,
   Button,
@@ -86,6 +87,7 @@ export default function HmoRuleEngineView() {
     });
   };
 
+  
   return (
     <Container maxWidth="xl">
       <Card sx={{ width: '100%', margin: 'auto', p: 2 }}>
@@ -119,7 +121,12 @@ export default function HmoRuleEngineView() {
                   label="Patient ID"
                   variant="outlined"
                   value={patientID}
-                  onChange={(e) => setPatientID(e.target.value)}
+                  onChange={(e) => {
+                    const { value } = e.target;
+                    if (!value || /^\d*$/.test(value)) {
+                      setPatientID(value);
+                    }
+                  }}
                   onKeyUp={(e) => e.key === 'Enter' && handleSearch()}
                 />
               </Grid>
@@ -145,7 +152,12 @@ export default function HmoRuleEngineView() {
                   label="IVF ID"
                   variant="outlined"
                   value={ivfID}
-                  onChange={(e) => setIvfID(e.target.value)}
+                  onChange={(e) => {
+                    const { value } = e.target;
+                    if (!value || /^\d*$/.test(value)) {
+                      setIvfID(value);
+                    }
+                  }}
                   onKeyUp={(e) => e.key === 'Enter' && handleSearch()}
                 />
               </Grid>
@@ -210,23 +222,41 @@ export default function HmoRuleEngineView() {
                 </Typography>
                 {Object.entries(ruleEngineResults.passed).map(([field, message]) => (
                   <Box key={field} sx={{ display: 'flex', alignItems: 'center', my: 1 }}>
-                    <CheckCircleOutlineIcon color="success" sx={{ mr: 1 }} />
-                    <Typography>
-                      {field}: {message}
-                    </Typography>
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                      <Chip
+                        label={field}
+                        size="small"
+                        sx={{
+                          backgroundColor: '#e8f5e9',
+                          color: '#2e7d32',
+                          fontWeight: 500,
+                        }}
+                      />
+                      <Typography>{message}</Typography>
+                    </Box>
                   </Box>
                 ))}
               </Grid>
               <Grid item xs={12}>
                 <Typography color="error" variant="subtitle1">
                   Mismatches ({ruleEngineResults.summary.totalFailed})
+                  
                 </Typography>
                 {Object.entries(ruleEngineResults.failed).map(([field, message]) => (
                   <Box key={field} sx={{ display: 'flex', alignItems: 'center', my: 1 }}>
-                    <ErrorOutlineIcon color="error" sx={{ mr: 1 }} />
-                    <Typography>
-                      {field}: {message}
-                    </Typography>
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                      <Chip
+                        label={field}
+                        size="small"
+                        sx={{
+                          backgroundColor: '#ffebee',
+                          color: '#d32f2f',
+                          fontWeight: 500,
+                          borderRadius: 1,
+                        }}
+                      />
+                      <Typography>{message}</Typography>
+                    </Box>
                   </Box>
                 ))}
               </Grid>

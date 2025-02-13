@@ -22,7 +22,7 @@ export default function LoginPage() {
       <Helmet>
         <title> Login | Capline Xplore </title>
       </Helmet>
-      {import.meta.env.VITE_APP_ENVIROMENT === 'developement' ? (
+      {import.meta.env.VITE_APP_ENVIROMENT === 'development' ? (
         <LoginView />
       ) : (
         <TemproryLoginView />
