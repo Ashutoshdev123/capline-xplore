@@ -3,21 +3,26 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 
+import FileDownloadIcon from '@mui/icons-material/FileDownload';
 import {
   Box,
   Card,
   Grid,
   Paper,
   Table,
+  Alert,
   Button,
   Select,
+  Tooltip,
   MenuItem,
   TableRow,
+  Snackbar,
   TextField,
   Container,
   TableHead,
   TableCell,
   TableBody,
+  IconButton,
   Typography,
   InputLabel,
   CardContent,
@@ -51,6 +56,11 @@ export default function HmoSearchView() {
   const [patientID, setPatientID] = useState('');
   const [ivfID, setIvfID] = useState('');
   const [selectedOfficeId, setSelectedOfficeId] = useState('');
+  const [snackbar, setSnackbar] = useState({
+    open: false,
+    message: '',
+    severity: 'success',
+  });
 
   const officeData = useSelector((state) => state.patientReducer.officeData);
   const hmoIvData = useSelector((state) => state.hmoFormReducer.hmoIvData);
@@ -64,6 +74,30 @@ export default function HmoSearchView() {
       state: { formData: iv },
     });
   };
+
+  const handleDownload = (iv) => {
+    dispatch({
+      type: HMO_FORM_ACTIONS.DOWNLOAD_PDF,
+      payload: {
+        ivfId: iv.hmoIvfId,
+        onSuccess: () => {
+          setSnackbar({
+            open: true,
+            message: 'PDF downloaded successfully',
+            severity: 'success',
+          });
+        },
+        onFailure: () => {
+          setSnackbar({
+            open: true,
+            message: 'Error downloading PDF',
+            severity: 'error',
+          });
+        },
+      },
+    });
+  };
+
   const getInsuranceName = (insuranceId) => {
     const insurance = hmoInsuranceDropDownData?.find((ins) => ins.id === insuranceId);
     return insurance?.insuranceName || 'NA';
@@ -116,7 +150,12 @@ export default function HmoSearchView() {
                   label="Patient ID"
                   variant="outlined"
                   value={patientID}
-                  onChange={(e) => setPatientID(e.target.value)}
+                  onChange={(e) => {
+                    const { value } = e.target;
+                    if (!value || /^\d*$/.test(value)) {
+                      setPatientID(value);
+                    }
+                  }}
                   onKeyUp={(e) => e.key === 'Enter' && handleSearch()}
                 />
               </Grid>
@@ -142,7 +181,12 @@ export default function HmoSearchView() {
                   label="IVF ID"
                   variant="outlined"
                   value={ivfID}
-                  onChange={(e) => setIvfID(e.target.value)}
+                  onChange={(e) => {
+                    const { value } = e.target;
+                    if (!value || /^\d*$/.test(value)) {
+                      setIvfID(value);
+                    }
+                  }}
                   onKeyUp={(e) => e.key === 'Enter' && handleSearch()}
                 />
               </Grid>
@@ -165,21 +209,22 @@ export default function HmoSearchView() {
         <Table>
           <TableHead>
             <TableRow>
-              <TableCell>Patient Name</TableCell>
-              <TableCell>Patient Id</TableCell>
-              <TableCell>DOB</TableCell>
-              <TableCell>Employer Name</TableCell>
-              <TableCell>Insurance Name</TableCell>
+              <TableCell align="center">Patient Name</TableCell>
+              <TableCell align="center">Patient Id</TableCell>
+              <TableCell align="center">DOB</TableCell>
+              <TableCell align="center">Employer Name</TableCell>
+              <TableCell align="center">Insurance Name</TableCell>
               {/* <TableCell>Group No</TableCell> */}
-              <TableCell>IVF Date</TableCell>
-              <TableCell>IVF ID</TableCell>
+              <TableCell align="center">IVF Date</TableCell>
+              <TableCell align="center">IVF Id</TableCell>
+              <TableCell align="center">Download Pdf</TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
             {hmoIvData?.length > 0 ? (
               hmoIvData.map((iv) => (
                 <TableRow key={iv.id}>
-                  <TableCell>
+                  <TableCell align="center">
                     <Button
                       color="primary"
                       onClick={() => handlePatientClick(iv)}
@@ -188,12 +233,21 @@ export default function HmoSearchView() {
                       {iv?.patientName || 'NA'}
                     </Button>
                   </TableCell>
-                  <TableCell>{iv?.patientId || 'NA'}</TableCell>
-                  <TableCell>{iv?.patientDOB || 'NA'}</TableCell>
-                  <TableCell>{iv?.employerName || 'NA'}</TableCell>
-                  <TableCell>{getInsuranceName(iv?.insuranceName) || 'NA'}</TableCell>
-                  <TableCell>{iv.verifiedOnDate}</TableCell>
-                  <TableCell>{iv?.hmoIvfId || 'NA'}</TableCell>
+                  <TableCell align="center">{iv?.patientId || 'NA'}</TableCell>
+                  <TableCell align="center">{iv?.patientDOB || 'NA'}</TableCell>
+                  <TableCell align="center">{iv?.employerName || 'NA'}</TableCell>
+                  <TableCell align="center">
+                    {getInsuranceName(iv?.insuranceName) || 'NA'}
+                  </TableCell>
+                  <TableCell align="center">{iv.verifiedOnDate}</TableCell>
+                  <TableCell align="center">{iv?.hmoIvfId || 'NA'}</TableCell>
+                  <TableCell align="center">
+                    <Tooltip title="Download PDF">
+                      <IconButton color="primary" onClick={() => handleDownload(iv)} size="small">
+                        <FileDownloadIcon />
+                      </IconButton>
+                    </Tooltip>
+                  </TableCell>
                 </TableRow>
               ))
             ) : (
@@ -206,6 +260,20 @@ export default function HmoSearchView() {
           </TableBody>
         </Table>
       </TableContainer>
+      <Snackbar
+        open={snackbar.open}
+        autoHideDuration={4000}
+        onClose={() => setSnackbar((prev) => ({ ...prev, open: false }))}
+        anchorOrigin={{ vertical: 'top', horizontal: 'right' }}
+      >
+        <Alert
+          onClose={() => setSnackbar((prev) => ({ ...prev, open: false }))}
+          severity={snackbar.severity}
+          variant="filled"
+        >
+          {snackbar.message}
+        </Alert>
+      </Snackbar>
     </Container>
   );
 }
