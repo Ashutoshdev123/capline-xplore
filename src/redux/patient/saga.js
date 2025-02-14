@@ -1,5 +1,4 @@
 /* eslint-disable import/no-unresolved */
-import { toast } from 'react-toastify';
 import { all, put, takeEvery } from 'redux-saga/effects';
 
 import { PatientAPIService } from 'src/services/patient/patient';
@@ -29,16 +28,6 @@ export function* GET_PATIENT({ payload }) {
     });
   } else {
     payload.onFailuer();
-    toast.warning('Patient Not found', {
-      position: 'top-right',
-      autoClose: '5000',
-      hideProgressBar: true,
-      closeButton: true,
-      closeOnClick: true,
-      draggable: false,
-      progress: undefined,
-      theme: 'colored',
-    });
   }
 }
 
@@ -62,17 +51,6 @@ export function* GET_APPOINTMENT_DETAILS({ payload }) {
       payload: {
         appointments: data,
       },
-    });
-  } else {
-    toast.warning('Patient Not found', {
-      position: 'top-right',
-      autoClose: '5000',
-      hideProgressBar: true,
-      closeButton: true,
-      closeOnClick: true,
-      draggable: false,
-      progress: undefined,
-      theme: 'colored',
     });
   }
 }
@@ -98,17 +76,6 @@ export function* GET_TREATMENTPLAN_DETAILS({ payload }) {
         treatmentPlan: data,
       },
     });
-  } else {
-    toast.warning('Patient Not found', {
-      position: 'top-right',
-      autoClose: '5000',
-      hideProgressBar: true,
-      closeButton: true,
-      closeOnClick: true,
-      draggable: false,
-      progress: undefined,
-      theme: 'colored',
-    });
   }
 }
 
@@ -128,17 +95,6 @@ export function* GET_PATIENT_BY_NAME({ payload }) {
         data: [...data],
       },
     });
-  } else {
-    toast.warning('Patient Not found', {
-      position: 'top-right',
-      autoClose: '5000',
-      hideProgressBar: true,
-      closeButton: true,
-      closeOnClick: true,
-      draggable: false,
-      progress: undefined,
-      theme: 'colored',
-    });
   }
 }
 
@@ -153,17 +109,6 @@ export function* GET_OFFICES({ payload }) {
       payload: {
         officeData: [...data],
       },
-    });
-  } else {
-    toast.warning('Patient Not found', {
-      position: 'top-right',
-      autoClose: '5000',
-      hideProgressBar: true,
-      closeButton: true,
-      closeOnClick: true,
-      draggable: false,
-      progress: undefined,
-      theme: 'colored',
     });
   }
 }
