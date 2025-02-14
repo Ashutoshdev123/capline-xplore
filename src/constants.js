@@ -38,6 +38,7 @@ export const BETA_ACCESS_EMAILS = [
   'ubaishmalik@caplineservices.com',
   'ashutoshkumar@caplineservices.com',
   'rohitkumar@caplineservices.com',
+  'mukundthakur@caplineservices.com',
 ];
 
 export const CREDENTIALING_CLIENTS_EMAILS = [
