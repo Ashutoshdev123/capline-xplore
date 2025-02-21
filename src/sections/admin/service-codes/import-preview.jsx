@@ -3,6 +3,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { useState, useEffect, useCallback } from 'react';
 
 import {
+  Chip,
   Table,
   Paper,
   Dialog,
@@ -25,6 +26,29 @@ const ImportServiceCodes = ({ open, onClose, planId, fetchServiceCodes }) => {
   const [loading, setLoading] = useState(false);
   const [internalOpen, setInternalOpen] = useState(open);
   const { importPreview } = useSelector((state) => state.serviceCodeReducer);
+  const serviceCodeMap = new Map();
+
+  const filteredPreview = importPreview
+    ?.filter((code) => code['Service codes'])
+    ?.filter((code) => {
+      const serviceCode = code['Service codes'];
+
+      if (serviceCodeMap.has(serviceCode)) {
+        const existingRecord = serviceCodeMap.get(serviceCode);
+
+        const isDifferent =
+          existingRecord.Frequency !== code.Frequency ||
+          existingRecord['Tooth Covered'] !== code['Tooth Covered'] ||
+          existingRecord.Age !== code.Age ||
+          existingRecord['Pre Auth Needed'] !== code['Pre Auth Needed'] ||
+          existingRecord.Downgrade !== code.Downgrade;
+
+        return isDifferent;
+      }
+
+      serviceCodeMap.set(serviceCode, code);
+      return true;
+    });
 
   useEffect(() => {
     setInternalOpen(open);
@@ -34,30 +58,28 @@ const ImportServiceCodes = ({ open, onClose, planId, fetchServiceCodes }) => {
     setInternalOpen(false);
     onClose();
   }, [onClose]);
-  
+
   const handleConfirmImport = () => {
     setLoading(true);
     handleInternalClose();
-  
+
     dispatch({
       type: SERVICE_CODE_ACTIONS.SERVICE_CODES_BULK_UPLOAD,
       payload: {
         body: {
           planId,
-          serviceCodes: importPreview.filter(code => code['Service codes']),
+          serviceCodes: filteredPreview,
         },
         onSuccess: () => {
           setLoading(false);
-          dispatch({ type: SERVICE_CODE_ACTIONS.CLEAR_IMPORT_PREVIEW });
           fetchServiceCodes();
         },
         onFailure: () => setLoading(false),
       },
     });
   };
-  
 
-  const hasValidCodes = importPreview?.some(code => code['Service codes']);
+  const hasValidCodes = filteredPreview?.length > 0;
 
   return (
     <Dialog
@@ -72,15 +94,15 @@ const ImportServiceCodes = ({ open, onClose, planId, fetchServiceCodes }) => {
       </DialogTitle>
       <DialogContent>
         {!hasValidCodes ? (
-          <Typography 
-            variant="h3" 
-            sx={{ 
-              textAlign: 'center', 
+          <Typography
+            variant="h3"
+            sx={{
+              textAlign: 'center',
               my: 4,
-              color: 'text.secondary'
+              color: 'text.secondary',
             }}
           >
-            Nothing to import !😕
+            Nothing to import! 😕
           </Typography>
         ) : (
           <TableContainer component={Paper} sx={{ mt: 2 }}>
@@ -97,7 +119,7 @@ const ImportServiceCodes = ({ open, onClose, planId, fetchServiceCodes }) => {
                 </TableRow>
               </TableHead>
               <TableBody>
-                {importPreview?.filter(code => code['Service codes']).map((code, index) => (
+                {filteredPreview?.map((code, index) => (
                   <TableRow key={index}>
                     <TableCell>{code['Service codes']}</TableCell>
                     <TableCell>{code.Frequency || '-'}</TableCell>
@@ -105,7 +127,25 @@ const ImportServiceCodes = ({ open, onClose, planId, fetchServiceCodes }) => {
                     <TableCell>{code.Age || '-'}</TableCell>
                     <TableCell>{code['Pre Auth Needed'] || '-'}</TableCell>
                     <TableCell>{code.Downgrade || '-'}</TableCell>
-                    <TableCell>{code.importType}</TableCell>
+                    <TableCell align="center">
+                      <Chip
+                        label={code.importType}
+                        size="small"
+                        sx={{
+                          borderRadius: '4px 4px',
+                          border:
+                            code.importType === 'UPDATE'
+                              ? '1px solid #FFA726'
+                              : '1px solid #2E7D32',
+                          backgroundColor: 'transparent',
+                          color: code.importType === 'UPDATE' ? '#FFA726' : '#2E7D32',
+                          fontWeight: 'bold',
+                          '& .MuiChip-label': {
+                            padding: '0 8px',
+                          },
+                        }}
+                      />
+                    </TableCell>
                   </TableRow>
                 ))}
               </TableBody>
@@ -117,9 +157,9 @@ const ImportServiceCodes = ({ open, onClose, planId, fetchServiceCodes }) => {
         <Button onClick={handleInternalClose} variant="outlined">
           Cancel
         </Button>
-        <Button 
-          onClick={handleConfirmImport} 
-          variant="contained" 
+        <Button
+          onClick={handleConfirmImport}
+          variant="contained"
           disabled={loading || !hasValidCodes}
         >
           {loading ? 'Importing...' : 'Confirm Import'}
@@ -133,7 +173,7 @@ ImportServiceCodes.propTypes = {
   open: PropTypes.bool.isRequired,
   onClose: PropTypes.func.isRequired,
   planId: PropTypes.string.isRequired,
-  fetchServiceCodes: PropTypes.func.isRequired
+  fetchServiceCodes: PropTypes.func.isRequired,
 };
 
 export default ImportServiceCodes;
