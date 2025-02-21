@@ -5,4 +5,5 @@ export const SERVICE_CODES_API_ROUTES = {
   DELETE_CODE_MAP: '/insurance-lookup/delete-codeMapPlan',
   IMPORT_SERVICE_CODES: '/insurance-lookup/service-codes/import',
   SERVICE_CODES_BULK_UPLOAD: '/insurance-lookup/service-codes/bulk-upload',
+  DELETE_MANY_CODES: '/insurance-lookup/insurance/delete-many',
 };

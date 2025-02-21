@@ -33,4 +33,9 @@ export class ServiceCodesAPIService {
   serviceCodesBulkUpload = async ({ body }) => {
     return this.client.post(SERVICE_CODES_API_ROUTES.SERVICE_CODES_BULK_UPLOAD, body);
   };
+
+  deleteManyCodes = async ({ queryParams: { ids } }) => {
+  return this.client.delete(`${SERVICE_CODES_API_ROUTES.DELETE_MANY_CODES}`, { params: { ids } });
+};
+
 }

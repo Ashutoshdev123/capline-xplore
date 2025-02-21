@@ -128,6 +128,21 @@ export function* SERVICE_CODES_BULK_UPLOAD({ payload }) {
   }
 }
 
+export function* DELETE_MANY_CODES({ payload }) {
+    const response = yield doApiCall(
+      serviceCodeService.deleteManyCodes,
+      payload,
+      SERVICE_CODE_ACTIONS.SET_STATE
+    );
+    if (response.success) {
+      toast.success('Service Codes Deleted Successfully');
+      if (payload.onSuccess) payload.onSuccess();
+    } else {
+      toast.error('Unable to delete the Service Codes');
+      if (payload.onFailure) payload.onFailure(response);
+    }
+}
+
 export function* serviceCodeSaga() {
   yield all([
     takeEvery(SERVICE_CODE_ACTIONS.GET_SERVICE_CODES, GET_SERVICE_CODES),
@@ -138,5 +153,7 @@ export function* serviceCodeSaga() {
     takeEvery(SERVICE_CODE_ACTIONS.SERVICE_CODES_BULK_UPLOAD, SERVICE_CODES_BULK_UPLOAD),
     takeEvery(SERVICE_CODE_ACTIONS.IMPORT_SERVICE_CODES, IMPORT_SERVICE_CODES),
     takeEvery(SERVICE_CODE_ACTIONS.UPDATE_PAGINATION, UPDATE_PAGINATION),
+    takeEvery(SERVICE_CODE_ACTIONS.DELETE_MANY_CODES, DELETE_MANY_CODES),
+    
   ]);
 }

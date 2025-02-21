@@ -8,4 +8,5 @@ export const SERVICE_CODE_ACTIONS = {
   UPDATE_PAGINATION: 'serviceCode/updatePagination',
   IMPORT_SERVICE_CODES: 'serviceCode/import',
   SERVICE_CODES_BULK_UPLOAD: 'serviceCode/bulkUpload',
+  DELETE_MANY_CODES: 'serviceCode/deleteManyCodes',
 };

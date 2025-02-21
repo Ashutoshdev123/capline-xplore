@@ -7,6 +7,7 @@ import DeleteIcon from '@mui/icons-material/Delete';
 import SearchIcon from '@mui/icons-material/Search';
 import ImportIcon from '@mui/icons-material/Download';
 import AddIcon from '@mui/icons-material/AddCircleOutline';
+import RestorePageTwoToneIcon from '@mui/icons-material/RestorePageTwoTone';
 import {
   Box,
   Chip,
@@ -15,6 +16,7 @@ import {
   Stack,
   Dialog,
   Button,
+  Checkbox,
   TableRow,
   TableBody,
   TableCell,
@@ -50,6 +52,7 @@ const ServiceCodesView = () => {
   const [updateModalConfig, setUpdateModalConfig] = useState({ open: false, serviceCode: null });
   const [insuranceQuery, setInsuranceQuery] = useState('');
   const [selectedInsurance, setSelectedInsurance] = useState();
+  const [selectedRows, setSelectedRows] = useState([]);
   const [searchQuery, setSearchQuery] = useState('');
   const debounceValue = useDebounce(searchQuery);
 
@@ -80,20 +83,27 @@ const ServiceCodesView = () => {
   };
 
   const fetchServiceCodes = () => {
-    if (selectedPlan && selectedPlan.id)
-      dispatch({
-        type: SERVICE_CODE_ACTIONS.GET_SERVICE_CODES,
-        payload: {
-          queryParams: {
-            planId: selectedPlan.id,
-            query: searchQuery || '',
-            perPage: 1000,
-          },
+  if (selectedPlan && selectedPlan.id) {
+    dispatch({
+      type: SERVICE_CODE_ACTIONS.GET_SERVICE_CODES,
+      payload: {
+        queryParams: {
+          planId: selectedPlan.id,
+          query: searchQuery || '',
+          perPage: 1000,
         },
-      });
+      },
+    });
+  }
+};
+
+  const handleSelectRow = (id) => {
+    setSelectedRows((prev) =>
+      prev.includes(id) ? prev.filter((rowId) => rowId !== id) : [...prev, id]
+    );
   };
 
-  const handleImport = () => {
+   const handleImport = () => {
     dispatch({
       type: SERVICE_CODE_ACTIONS.IMPORT_SERVICE_CODES,
       payload: {
@@ -129,18 +139,48 @@ const ServiceCodesView = () => {
     fetchInsurances();
   }, []);
 
-  const handleDelete = () => {
-    dispatch({
-      type: SERVICE_CODE_ACTIONS.DELETE_SERVICE_CODE,
-      payload: {
-        queryParams: { id: deleteDialog.id },
-        onSuccess: () => {
-          setDeleteDialog({ open: false, id: null });
-          fetchServiceCodes();
-        },
-      },
+ 
+
+
+  const handleSelectAll = (event) => {
+    if (event.target.checked) {
+      setSelectedRows(serviceCodes.map((client) => client.id));
+    } else {
+      setSelectedRows([]);
+    }
+  };
+
+
+const handleBulkDelete = () => {
+    console.log("handleBulkDelete called with ids:", selectedRows);
+    if (selectedRows.length === 0) return;
+
+    setDeleteDialog({
+      open: true,
+      id: selectedRows,
+      isBulk: true
     });
   };
+
+  const handleDelete = () => {
+  const { id, isBulk } = deleteDialog;
+  dispatch({
+    type: isBulk ? SERVICE_CODE_ACTIONS.DELETE_MANY_CODES : SERVICE_CODE_ACTIONS.DELETE_SERVICE_CODE,
+    payload: {
+      queryParams: isBulk ? { ids: id } : { id },
+      onSuccess: () => {
+        setDeleteDialog({ open: false, id: null, isBulk: false });
+        setSelectedRows?.([]);
+        fetchServiceCodes();
+      },
+      onFailure: (error) => {
+        console.error("Delete failed:", error);
+        setDeleteDialog({ open: false, id: null, isBulk: false });
+      },
+    },
+  });
+};
+
 
   return (
     <Box sx={{ padding: 2 }}>
@@ -148,6 +188,16 @@ const ServiceCodesView = () => {
         <Stack direction="row" justifyContent="space-between" alignItems="center">
           <Typography variant="h4">Service Codes</Typography>
           <Box gap={1} display="flex">
+          <Button
+              variant="contained"
+              disabled={selectedRows.length === 0}
+              onClick={handleBulkDelete}
+              startIcon={<DeleteIcon />}
+              className="normal-case"
+            >
+              Delete {selectedRows.length > 0 ? `(${selectedRows.length})` : ''}
+            </Button>
+            
             <Button
               variant="contained"
               disabled={!(selectedPlan?.id && selectedInsurance?.id)}
@@ -159,6 +209,17 @@ const ServiceCodesView = () => {
             </Button>
             <Button
               variant="contained"
+              color="primary"
+              onClick={() => window.open('https://docs.google.com/spreadsheets/d/1aLtWspIEdWzDm3isMVU4tD-p4UrhoHWdbuajUirSXNc/edit?gid=0#gid=0')}
+              sx={{
+                minWidth: '40px',
+                width: '40px',
+              }}
+            >
+              <RestorePageTwoToneIcon />
+            </Button>
+            <Button
+              variant="contained"
               disabled={!(selectedPlan && selectedPlan.id)}
               onClick={() => setCreateModalOpen(true)}
               startIcon={<AddIcon />}
@@ -166,6 +227,7 @@ const ServiceCodesView = () => {
             >
               Add Code
             </Button>
+            
           </Box>
         </Stack>
 
@@ -274,6 +336,15 @@ const ServiceCodesView = () => {
           <Table>
             <TableHead>
               <TableRow>
+                <TableCell padding="checkbox">
+                  <Checkbox
+                    checked={serviceCodes.length > 0 && selectedRows.length === serviceCodes.length}
+                    indeterminate={
+                      selectedRows.length > 0 && selectedRows.length < serviceCodes.length
+                    }
+                    onChange={handleSelectAll}
+                  />
+                </TableCell>
                 <TableCell>Code</TableCell>
                 <TableCell>Tooth Covered</TableCell>
                 <TableCell>Coverage Frequency</TableCell>
@@ -287,12 +358,18 @@ const ServiceCodesView = () => {
             <TableBody>
               {serviceCodes?.map((code) => (
                 <TableRow sx={{ textTransform: 'capitalize' }} key={code.id}>
+                  <TableCell padding="checkbox">
+                    <Checkbox
+                      checked={selectedRows.includes(code.id)}
+                      onChange={() => handleSelectRow(code.id)}
+                    />
+                  </TableCell>
                   <TableCell>{code.serviceCode}</TableCell>
-                  <TableCell>{code?.toothCovered || 'NA'}</TableCell>
-                  <TableCell>{code?.coverageFrequency || 'NA'}</TableCell>
-                  <TableCell>{code.age}</TableCell>
-                  <TableCell>{code.preAuthNeeded}</TableCell>
-                  <TableCell>{code.downgradeApplicable}</TableCell>
+                  <TableCell>{code?.toothCovered || '-'}</TableCell>
+                  <TableCell>{code?.coverageFrequency || '-'}</TableCell>
+                  <TableCell>{code.age || '-'}</TableCell>
+                  <TableCell>{code.preAuthNeeded || '-'}</TableCell>
+                  <TableCell>{code.downgradeApplicable || '-'}</TableCell>
                   <TableCell>
                     <Chip
                       label={code?.status === 1 ? 'Active' : 'Inactive'}
@@ -389,13 +466,14 @@ const ServiceCodesView = () => {
         onClose={() => setCreateModalOpen(false)}
       />
 
-      <ImportServiceCodes
-        open={importModalOpen}
-        onClose={() => setImportModalOpen(false)}
-        planId={selectedPlan?.id}
-        insuranceId={selectedInsurance?.id}
-        fetchServiceCodes={fetchServiceCodes}
-      />
+<ImportServiceCodes
+  open={importModalOpen}
+  onClose={() => {
+    setImportModalOpen(false);
+  }}
+  planId={selectedPlan?.id}
+  fetchServiceCodes={fetchServiceCodes}
+/>
     </Box>
   );
 };
