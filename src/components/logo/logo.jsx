@@ -14,8 +14,8 @@ const Logo = forwardRef(({ disabledLink = false, sx, ...other }, ref) => {
   const logo = (
     <Box
       component="img"
-      src="../../../favicon/Untitled-1-02.png"
-      sx={{ width: 70, height: 70, cursor: 'pointer', ...sx }}
+      src="../../../favicon/android-chrome-192x192.png"
+      sx={{ width: 50, height: 50, cursor: 'pointer', ...sx }}
     />
   );
 

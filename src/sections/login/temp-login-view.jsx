@@ -60,157 +60,157 @@ export default function TemproryLoginView() {
     window.open(`${import.meta.env.VITE_APP_BASE_URL}${AUTH_API_ROUTES.GOOGLE_LOGIN}`, '_self');
   };
 
-  useEffect(() => {
-    const container = document.getElementById('snow-container');
-    const snowBuildUpCanvas = document.getElementById('snow-build-up');
-    const ctx = snowBuildUpCanvas.getContext('2d');
-    const snowflakes = [];
+  // useEffect(() => {
+  //   const container = document.getElementById('snow-container');
+  //   const snowBuildUpCanvas = document.getElementById('snow-build-up');
+  //   const ctx = snowBuildUpCanvas.getContext('2d');
+  //   const snowflakes = [];
 
-    snowBuildUpCanvas.width = container.offsetWidth;
-    snowBuildUpCanvas.height = container.offsetHeight;
+  //   snowBuildUpCanvas.width = container.offsetWidth;
+  //   snowBuildUpCanvas.height = container.offsetHeight;
 
-    const snowLevels = new Array(snowBuildUpCanvas.width).fill(0);
-    const maxSnowDepth = 80;
+  //   const snowLevels = new Array(snowBuildUpCanvas.width).fill(0);
+  //   const maxSnowDepth = 80;
 
-    const snowflakeCharacters = ['❄', '*', '❉', '❃', '❅'];
+  //   const snowflakeCharacters = ['❄', '*', '❉', '❃', '❅'];
 
-    let snowflakeCounter = 0;
-    let snowflakeCreationRate;
-    let isMelting = false;
+  //   let snowflakeCounter = 0;
+  //   let snowflakeCreationRate;
+  //   let isMelting = false;
 
-    if (window.innerWidth > 768) {
-      snowflakeCreationRate = 7;
-    } else {
-      snowflakeCreationRate = 8;
-    }
+  //   if (window.innerWidth > 768) {
+  //     snowflakeCreationRate = 7;
+  //   } else {
+  //     snowflakeCreationRate = 8;
+  //   }
 
-    let lastFrameTime = performance.now();
+  //   let lastFrameTime = performance.now();
 
-    function createSnowflake() {
-      const snowflake = {
-        x: Math.random() * snowBuildUpCanvas.width,
-        y: -10,
-        size: Math.random() * 20 + 10,
-        speed: Math.random() * 1 + 1.5,
-        opacity: 1,
-        character: snowflakeCharacters[Math.floor(Math.random() * snowflakeCharacters.length)],
-      };
-      snowflakes.push(snowflake);
-    }
+  //   function createSnowflake() {
+  //     const snowflake = {
+  //       x: Math.random() * snowBuildUpCanvas.width,
+  //       y: -10,
+  //       size: Math.random() * 20 + 10,
+  //       speed: Math.random() * 1 + 1.5,
+  //       opacity: 1,
+  //       character: snowflakeCharacters[Math.floor(Math.random() * snowflakeCharacters.length)],
+  //     };
+  //     snowflakes.push(snowflake);
+  //   }
 
-    function smoothAccumulation() {
-      for (let i = 1; i < snowLevels.length - 1; i++) {
-        snowLevels[i] = (snowLevels[i - 1] + snowLevels[i] + snowLevels[i + 1]) / 3;
-      }
-    }
+  //   function smoothAccumulation() {
+  //     for (let i = 1; i < snowLevels.length - 1; i++) {
+  //       snowLevels[i] = (snowLevels[i - 1] + snowLevels[i] + snowLevels[i + 1]) / 3;
+  //     }
+  //   }
 
-    function drawSnowflakes(deltaTime) {
-      ctx.clearRect(0, 0, snowBuildUpCanvas.width, snowBuildUpCanvas.height);
+  //   function drawSnowflakes(deltaTime) {
+  //     ctx.clearRect(0, 0, snowBuildUpCanvas.width, snowBuildUpCanvas.height);
 
-      ctx.fillStyle = 'white';
-      for (let x = 0; x < snowLevels.length; x++) {
-        ctx.fillRect(x, snowBuildUpCanvas.height - snowLevels[x], 1, snowLevels[x]);
-      }
+  //     ctx.fillStyle = 'white';
+  //     for (let x = 0; x < snowLevels.length; x++) {
+  //       ctx.fillRect(x, snowBuildUpCanvas.height - snowLevels[x], 1, snowLevels[x]);
+  //     }
 
-      ctx.fillStyle = 'white';
-      snowflakes.forEach((snowflake, index) => {
-        ctx.globalAlpha = snowflake.opacity;
-        ctx.font = `${snowflake.size}px sans-serif`;
-        ctx.fillText(snowflake.character, snowflake.x, snowflake.y);
-        ctx.globalAlpha = 1;
+  //     ctx.fillStyle = 'white';
+  //     snowflakes.forEach((snowflake, index) => {
+  //       ctx.globalAlpha = snowflake.opacity;
+  //       ctx.font = `${snowflake.size}px sans-serif`;
+  //       ctx.fillText(snowflake.character, snowflake.x, snowflake.y);
+  //       ctx.globalAlpha = 1;
 
-        if (!isMelting) {
-          snowflake.y += snowflake.speed * deltaTime * 60;
-        } else {
-          snowflake.speed *= 0.98;
-          snowflake.opacity *= 0.98;
-        }
+  //       if (!isMelting) {
+  //         snowflake.y += snowflake.speed * deltaTime * 60;
+  //       } else {
+  //         snowflake.speed *= 0.98;
+  //         snowflake.opacity *= 0.98;
+  //       }
 
-        if (
-          snowflake.y + snowflake.size / 2 >=
-          snowBuildUpCanvas.height - snowLevels[Math.floor(snowflake.x)]
-        ) {
-          if (!isMelting) {
-            const snowflakeX = Math.floor(snowflake.x);
-            const snowflakeSize = snowflake.size / 2;
+  //       if (
+  //         snowflake.y + snowflake.size / 2 >=
+  //         snowBuildUpCanvas.height - snowLevels[Math.floor(snowflake.x)]
+  //       ) {
+  //         if (!isMelting) {
+  //           const snowflakeX = Math.floor(snowflake.x);
+  //           const snowflakeSize = snowflake.size / 2;
 
-            const accumulationWidth = Math.ceil(snowflakeSize * 2);
-            for (let i = -accumulationWidth; i <= accumulationWidth; i++) {
-              const xIndex = Math.min(Math.max(snowflakeX + i, 0), snowLevels.length - 1);
-              const distance = Math.abs(i);
-              const falloff = Math.exp(-distance / 5);
+  //           const accumulationWidth = Math.ceil(snowflakeSize * 2);
+  //           for (let i = -accumulationWidth; i <= accumulationWidth; i++) {
+  //             const xIndex = Math.min(Math.max(snowflakeX + i, 0), snowLevels.length - 1);
+  //             const distance = Math.abs(i);
+  //             const falloff = Math.exp(-distance / 5);
 
-              if (snowLevels[xIndex] < maxSnowDepth) {
-                snowLevels[xIndex] += (snowflake.size / 4) * falloff;
-              }
-            }
+  //             if (snowLevels[xIndex] < maxSnowDepth) {
+  //               snowLevels[xIndex] += (snowflake.size / 4) * falloff;
+  //             }
+  //           }
 
-            snowflakes.splice(index, 1);
-          }
-        }
-      });
+  //           snowflakes.splice(index, 1);
+  //         }
+  //       }
+  //     });
 
-      smoothAccumulation();
-    }
+  //     smoothAccumulation();
+  //   }
 
-    function meltSnow() {
-      let allMelted = true;
-      for (let i = 0; i < snowLevels.length; i++) {
-        if (snowLevels[i] > 0) {
-          const meltRate = Math.random() * 0.3 + 0.1;
-          snowLevels[i] -= meltRate;
-          if (snowLevels[i] < 0) snowLevels[i] = 0;
-          allMelted = false;
-        }
-      }
+  //   function meltSnow() {
+  //     let allMelted = true;
+  //     for (let i = 0; i < snowLevels.length; i++) {
+  //       if (snowLevels[i] > 0) {
+  //         const meltRate = Math.random() * 0.3 + 0.1;
+  //         snowLevels[i] -= meltRate;
+  //         if (snowLevels[i] < 0) snowLevels[i] = 0;
+  //         allMelted = false;
+  //       }
+  //     }
 
-      for (let i = 0; i < snowLevels.length; i++) {
-        if (i > 0 && i < snowLevels.length - 1) {
-          const leftNeighbor = snowLevels[i - 1];
-          const rightNeighbor = snowLevels[i + 1];
-          const average = (leftNeighbor + rightNeighbor) / 2;
-          const adjustment = (average - snowLevels[i]) * 0.2;
-          snowLevels[i] += adjustment;
-        }
-      }
+  //     for (let i = 0; i < snowLevels.length; i++) {
+  //       if (i > 0 && i < snowLevels.length - 1) {
+  //         const leftNeighbor = snowLevels[i - 1];
+  //         const rightNeighbor = snowLevels[i + 1];
+  //         const average = (leftNeighbor + rightNeighbor) / 2;
+  //         const adjustment = (average - snowLevels[i]) * 0.2;
+  //         snowLevels[i] += adjustment;
+  //       }
+  //     }
 
-      return allMelted;
-    }
+  //     return allMelted;
+  //   }
 
-    function checkFullSnow() {
-      return snowLevels.every((level) => level >= maxSnowDepth);
-    }
+  //   function checkFullSnow() {
+  //     return snowLevels.every((level) => level >= maxSnowDepth);
+  //   }
 
-    function animate() {
-      const currentTime = performance.now();
-      const deltaTime = Math.min((currentTime - lastFrameTime) / 1000, 0.016);
-      lastFrameTime = currentTime;
+  //   function animate() {
+  //     const currentTime = performance.now();
+  //     const deltaTime = Math.min((currentTime - lastFrameTime) / 1000, 0.016);
+  //     lastFrameTime = currentTime;
 
-      if (!isMelting) {
-        if (checkFullSnow()) {
-          isMelting = true;
-        } else if (snowflakeCounter % snowflakeCreationRate === 0) {
-          createSnowflake();
-        }
-        snowflakeCounter++;
-      } else {
-        if (meltSnow()) {
-          snowflakes.length = 0;
-          snowLevels.fill(0);
-          isMelting = false;
-        }
-      }
+  //     if (!isMelting) {
+  //       if (checkFullSnow()) {
+  //         isMelting = true;
+  //       } else if (snowflakeCounter % snowflakeCreationRate === 0) {
+  //         createSnowflake();
+  //       }
+  //       snowflakeCounter++;
+  //     } else {
+  //       if (meltSnow()) {
+  //         snowflakes.length = 0;
+  //         snowLevels.fill(0);
+  //         isMelting = false;
+  //       }
+  //     }
 
-      drawSnowflakes(deltaTime);
-      requestAnimationFrame(animate);
-    }
+  //     drawSnowflakes(deltaTime);
+  //     requestAnimationFrame(animate);
+  //   }
 
-    animate();
-  }, []);
+  //   animate();
+  // }, []);
 
   return (
     <Container maxWidth={false} disableGutters>
-      <div
+      {/* <div
         id="snow-container"
         style={{
           position: 'absolute',
@@ -233,7 +233,7 @@ export default function TemproryLoginView() {
             zIndex: 1,
           }}
         ></canvas>
-      </div>
+      </div> */}
 
       <Box
         sx={{
@@ -259,7 +259,7 @@ export default function TemproryLoginView() {
               }}
             >
               <Stack spacing={3} alignItems="center">
-                <Logo sx={{ width: 90, height: 90 }} />
+                <Logo sx={{ width: 50, height: 50 }} />
 
                 <Stack spacing={1} alignItems="center">
                   <Typography variant="h4" fontWeight="bold">
