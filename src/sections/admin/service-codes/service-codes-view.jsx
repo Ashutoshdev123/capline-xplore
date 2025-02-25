@@ -83,19 +83,19 @@ const ServiceCodesView = () => {
   };
 
   const fetchServiceCodes = () => {
-  if (selectedPlan && selectedPlan.id) {
-    dispatch({
-      type: SERVICE_CODE_ACTIONS.GET_SERVICE_CODES,
-      payload: {
-        queryParams: {
-          planId: selectedPlan.id,
-          query: searchQuery || '',
-          perPage: 1000,
+    if (selectedPlan && selectedPlan.id) {
+      dispatch({
+        type: SERVICE_CODE_ACTIONS.GET_SERVICE_CODES,
+        payload: {
+          queryParams: {
+            planId: selectedPlan.id,
+            query: searchQuery || '',
+            perPage: 1000,
+          },
         },
-      },
-    });
-  }
-};
+      });
+    }
+  };
 
   const handleSelectRow = (id) => {
     setSelectedRows((prev) =>
@@ -103,7 +103,7 @@ const ServiceCodesView = () => {
     );
   };
 
-   const handleImport = () => {
+  const handleImport = () => {
     dispatch({
       type: SERVICE_CODE_ACTIONS.IMPORT_SERVICE_CODES,
       payload: {
@@ -139,9 +139,6 @@ const ServiceCodesView = () => {
     fetchInsurances();
   }, []);
 
- 
-
-
   const handleSelectAll = (event) => {
     if (event.target.checked) {
       setSelectedRows(serviceCodes.map((client) => client.id));
@@ -150,37 +147,37 @@ const ServiceCodesView = () => {
     }
   };
 
-
-const handleBulkDelete = () => {
-    console.log("handleBulkDelete called with ids:", selectedRows);
+  const handleBulkDelete = () => {
+    console.log('handleBulkDelete called with ids:', selectedRows);
     if (selectedRows.length === 0) return;
 
     setDeleteDialog({
       open: true,
       id: selectedRows,
-      isBulk: true
+      isBulk: true,
     });
   };
 
   const handleDelete = () => {
-  const { id, isBulk } = deleteDialog;
-  dispatch({
-    type: isBulk ? SERVICE_CODE_ACTIONS.DELETE_MANY_CODES : SERVICE_CODE_ACTIONS.DELETE_SERVICE_CODE,
-    payload: {
-      queryParams: isBulk ? { ids: id } : { id },
-      onSuccess: () => {
-        setDeleteDialog({ open: false, id: null, isBulk: false });
-        setSelectedRows?.([]);
-        fetchServiceCodes();
+    const { id, isBulk } = deleteDialog;
+    dispatch({
+      type: isBulk
+        ? SERVICE_CODE_ACTIONS.DELETE_MANY_CODES
+        : SERVICE_CODE_ACTIONS.DELETE_SERVICE_CODE,
+      payload: {
+        queryParams: isBulk ? { ids: id } : { id },
+        onSuccess: () => {
+          setDeleteDialog({ open: false, id: null, isBulk: false });
+          setSelectedRows?.([]);
+          fetchServiceCodes();
+        },
+        onFailure: (error) => {
+          console.error('Delete failed:', error);
+          setDeleteDialog({ open: false, id: null, isBulk: false });
+        },
       },
-      onFailure: (error) => {
-        console.error("Delete failed:", error);
-        setDeleteDialog({ open: false, id: null, isBulk: false });
-      },
-    },
-  });
-};
-
+    });
+  };
 
   return (
     <Box sx={{ padding: 2 }}>
@@ -188,7 +185,7 @@ const handleBulkDelete = () => {
         <Stack direction="row" justifyContent="space-between" alignItems="center">
           <Typography variant="h4">Service Codes</Typography>
           <Box gap={1} display="flex">
-          <Button
+            <Button
               variant="contained"
               disabled={selectedRows.length === 0}
               onClick={handleBulkDelete}
@@ -197,7 +194,7 @@ const handleBulkDelete = () => {
             >
               Delete {selectedRows.length > 0 ? `(${selectedRows.length})` : ''}
             </Button>
-            
+
             <Button
               variant="contained"
               disabled={!(selectedPlan?.id && selectedInsurance?.id)}
@@ -210,7 +207,11 @@ const handleBulkDelete = () => {
             <Button
               variant="contained"
               color="primary"
-              onClick={() => window.open('https://docs.google.com/spreadsheets/d/1aLtWspIEdWzDm3isMVU4tD-p4UrhoHWdbuajUirSXNc/edit?gid=0#gid=0')}
+              onClick={() =>
+                window.open(
+                  'https://docs.google.com/spreadsheets/d/1aLtWspIEdWzDm3isMVU4tD-p4UrhoHWdbuajUirSXNc/edit?gid=0#gid=0'
+                )
+              }
               sx={{
                 minWidth: '40px',
                 width: '40px',
@@ -227,7 +228,6 @@ const handleBulkDelete = () => {
             >
               Add Code
             </Button>
-            
           </Box>
         </Stack>
 
@@ -332,8 +332,14 @@ const handleBulkDelete = () => {
           />
         </Stack>
 
-        <TableContainer component={Paper}>
-          <Table>
+        <TableContainer
+          component={Paper}
+          sx={{
+            maxHeight: 600,
+            overflow: 'auto',
+          }}
+        >
+          <Table stickyHeader>
             <TableHead>
               <TableRow>
                 <TableCell padding="checkbox">
@@ -466,14 +472,14 @@ const handleBulkDelete = () => {
         onClose={() => setCreateModalOpen(false)}
       />
 
-<ImportServiceCodes
-  open={importModalOpen}
-  onClose={() => {
-    setImportModalOpen(false);
-  }}
-  planId={selectedPlan?.id}
-  fetchServiceCodes={fetchServiceCodes}
-/>
+      <ImportServiceCodes
+        open={importModalOpen}
+        onClose={() => {
+          setImportModalOpen(false);
+        }}
+        planId={selectedPlan?.id}
+        fetchServiceCodes={fetchServiceCodes}
+      />
     </Box>
   );
 };
