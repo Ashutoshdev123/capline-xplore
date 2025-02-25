@@ -5,6 +5,7 @@
 /* eslint-disable react/self-closing-comp */
 /* eslint-disable react/no-unescaped-entities */
 import * as Yup from 'yup';
+import styled from '@emotion/styled';
 import { useDispatch } from 'react-redux';
 import { useState, useEffect } from 'react';
 // import { Link as RouterLink } from 'react-router-dom';
@@ -12,7 +13,7 @@ import { Form, useFormik, FormikProvider } from 'formik';
 
 import { LoadingButton } from '@mui/lab';
 import { useTheme } from '@mui/material/styles';
-import { Box, Card, Stack, alpha, Alert, Container, Typography } from '@mui/material';
+import { Box, Card, Stack, alpha, Alert, keyframes, Container, Typography } from '@mui/material';
 
 import { bgGradient } from 'src/theme/css';
 import { AUTH_API_ROUTES } from 'src/services/auth/constants';
@@ -29,6 +30,22 @@ const LoginSchema = Yup.object().shape({
     .min(4, 'Password must be at least 4 characters')
     .required('Password is required'),
 });
+
+const glow = keyframes`
+0% {
+  box-shadow: 0 0 5px rgba(88, 199, 250, 0.5), 0 0 10px rgba(88, 199, 250, 0.5), 0 0 15px rgba(88, 199, 250, 0.5);
+}
+50% {
+  box-shadow: 0 0 20px rgba(88, 199, 250, 1), 0 0 30px rgba(88, 199, 250, 1), 0 0 40px rgba(88, 199, 250, 1);
+}
+100% {
+  box-shadow: 0 0 5px rgba(88, 199, 250, 0.5), 0 0 10px rgba(88, 199, 250, 0.5), 0 0 15px rgba(88, 199, 250, 0.5);
+}
+`;
+
+const GlowingCard = styled(Card)(() => ({
+  animation: `${glow} 5s infinite`,
+}));
 
 export default function TemproryLoginView() {
   const theme = useTheme();
@@ -246,11 +263,8 @@ export default function TemproryLoginView() {
       >
         <Container maxWidth="sm">
           <Stack spacing={4} justifyContent="center" alignItems="center" minHeight="100vh" py={4}>
-            <Card
-              elevation={24}
+            <GlowingCard
               sx={{
-                p: 4,
-                paddingBottom: 8,
                 width: '100%',
                 borderRadius: 2,
                 background: theme.palette.background.paper,
@@ -258,52 +272,65 @@ export default function TemproryLoginView() {
                 boxShadow: theme.customShadows?.card || 'none',
               }}
             >
-              <Stack spacing={3} alignItems="center">
-                <Logo sx={{ width: 50, height: 50 }} />
+              <Card
+                elevation={24}
+                sx={{
+                  p: 4,
+                  paddingBottom: 8,
+                  width: '100%',
+                  borderRadius: 2,
+                  background: theme.palette.background.paper,
+                  backdropFilter: 'blur(8px)',
+                  boxShadow: theme.customShadows?.card || 'none',
+                }}
+              >
+                <Stack spacing={3} alignItems="center">
+                  <Logo sx={{ width: 50, height: 50 }} />
 
-                <Stack spacing={1} alignItems="center">
-                  <Typography variant="h4" fontWeight="bold">
-                    Welcome Back
-                  </Typography>
-                  <Typography variant="body2" color="text.secondary" fontSize={22}>
-                    Capline Xplore
+                  <Stack spacing={1} alignItems="center">
+                    <Typography variant="h4" fontWeight="bold">
+                      Welcome Back
+                    </Typography>
+                    <Typography variant="body2" color="text.secondary" fontSize={22}>
+                      Capline Xplore
+                    </Typography>
+                  </Stack>
+
+                  <Alert severity="info" sx={{ width: '100%' }}>
+                    Due to technical maintenance, email/password login is temporarily disabled.
+                    Please use Google Sign-In to access your account.
+                  </Alert>
+
+                  <LoadingButton
+                    fullWidth
+                    size="large"
+                    variant="outlined"
+                    onClick={handleGoogleLogin}
+                    //   sx={{
+                    //     background: '#093282',
+                    //     '&:hover': {
+                    //       background: '#0C44AE',
+                    //       boxShadow: '0 8px 16px 0 rgba(12, 68, 174, 0.24)',
+                    //     },
+                    //   }}
+                    startIcon={
+                      <Iconify sx={{ width: 28, height: 28 }} icon="flat-color-icons:google" />
+                    }
+                  >
+                    Continue with Google
+                  </LoadingButton>
+
+                  <Typography
+                    variant="body2"
+                    color="text.secondary"
+                    textAlign="center"
+                    sx={{ mt: 2 }}
+                  >
+                    We apologize for any inconvenience. Regular login will be restored soon.
                   </Typography>
                 </Stack>
-
-                <Alert severity="info" sx={{ width: '100%' }}>
-                  Due to technical maintenance, email/password login is temporarily disabled. Please
-                  use Google Sign-In to access your account.
-                </Alert>
-
-                <LoadingButton
-                  fullWidth
-                  size="large"
-                  variant="outlined"
-                  onClick={handleGoogleLogin}
-                  //   sx={{
-                  //     background: '#093282',
-                  //     '&:hover': {
-                  //       background: '#0C44AE',
-                  //       boxShadow: '0 8px 16px 0 rgba(12, 68, 174, 0.24)',
-                  //     },
-                  //   }}
-                  startIcon={
-                    <Iconify sx={{ width: 28, height: 28 }} icon="flat-color-icons:google" />
-                  }
-                >
-                  Continue with Google
-                </LoadingButton>
-
-                <Typography
-                  variant="body2"
-                  color="text.secondary"
-                  textAlign="center"
-                  sx={{ mt: 2 }}
-                >
-                  We apologize for any inconvenience. Regular login will be restored soon.
-                </Typography>
-              </Stack>
-            </Card>
+              </Card>
+            </GlowingCard>
           </Stack>
         </Container>
       </Box>

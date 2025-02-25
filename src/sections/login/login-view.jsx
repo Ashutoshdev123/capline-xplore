@@ -4,6 +4,7 @@
 /* eslint-disable react/no-unescaped-entities */
 import * as Yup from 'yup';
 import { useState } from 'react';
+import styled from '@emotion/styled';
 import { useDispatch } from 'react-redux';
 import { Link as RouterLink } from 'react-router-dom';
 import { Form, useFormik, FormikProvider } from 'formik';
@@ -17,6 +18,7 @@ import {
   Stack,
   alpha,
   Divider,
+  keyframes,
   TextField,
   Container,
   Typography,
@@ -70,6 +72,22 @@ export default function LoginView() {
   const handleGoogleLogin = () => {
     window.open(`${import.meta.env.VITE_APP_BASE_URL}${AUTH_API_ROUTES.GOOGLE_LOGIN}`, '_self');
   };
+
+  const glow = keyframes`
+  0% {
+    box-shadow: 0 0 5px rgba(88, 199, 250, 0.5), 0 0 10px rgba(88, 199, 250, 0.5), 0 0 15px rgba(88, 199, 250, 0.5);
+  }
+  50% {
+    box-shadow: 0 0 20px rgba(88, 199, 250, 1), 0 0 30px rgba(88, 199, 250, 1), 0 0 40px rgba(88, 199, 250, 1);
+  }
+  100% {
+    box-shadow: 0 0 5px rgba(88, 199, 250, 0.5), 0 0 10px rgba(88, 199, 250, 0.5), 0 0 15px rgba(88, 199, 250, 0.5);
+  }
+`;
+
+  const GlowingCard = styled(Card)(() => ({
+    animation: `${glow} 5s infinite`,
+  }));
 
   // useEffect(() => {
   //   const container = document.getElementById('snow-container');
@@ -257,11 +275,8 @@ export default function LoginView() {
       >
         <Container maxWidth="sm">
           <Stack spacing={4} justifyContent="center" alignItems="center" minHeight="100vh" py={4}>
-            <Card
-              elevation={24}
+            <GlowingCard
               sx={{
-                p: 4,
-                paddingBottom: 8,
                 width: '100%',
                 borderRadius: 2,
                 background: theme.palette.background.paper,
@@ -269,139 +284,155 @@ export default function LoginView() {
                 boxShadow: theme.customShadows?.card || 'none',
               }}
             >
-              <Stack spacing={1} alignItems="center">
-                <Logo sx={{ width: 50, height: 50 }} />
-
+              <Card
+                elevation={24}
+                sx={{
+                  p: 4,
+                  paddingBottom: 8,
+                  width: '100%',
+                  borderRadius: 2,
+                  background: theme.palette.background.paper,
+                  backdropFilter: 'blur(8px)',
+                  boxShadow: theme.customShadows?.card || 'none',
+                }}
+              >
                 <Stack spacing={1} alignItems="center">
-                  <Typography variant="h4" fontWeight="bold">
-                    Welcome Back
-                  </Typography>
-                  <Typography variant="body2" color="text.secondary" fontSize={22}>
-                    Capline Xplore
-                  </Typography>
-                </Stack>
+                  <Logo sx={{ width: 50, height: 50 }} />
 
-                <FormikProvider value={formik}>
-                  <Form
-                    autoComplete="off"
-                    noValidate
-                    onSubmit={handleSubmit}
-                    style={{ width: '100%' }}
-                  >
-                    <Stack spacing={3}>
-                      <TextField
-                        fullWidth
-                        autoComplete="username"
-                        type="email"
-                        label="Email address"
-                        {...getFieldProps('email')}
-                        error={Boolean(touched.email && errors.email)}
-                        helperText={touched.email && errors.email}
-                        InputProps={{
-                          startAdornment: (
-                            <InputAdornment position="start">
-                              <Iconify icon="eva:email-outline" width={24} />
-                            </InputAdornment>
-                          ),
-                        }}
-                      />
+                  <Stack spacing={1} alignItems="center">
+                    <Typography variant="h4" fontWeight="bold">
+                      Welcome Back
+                    </Typography>
+                    <Typography variant="body2" color="text.secondary" fontSize={22}>
+                      Capline Xplore
+                    </Typography>
+                  </Stack>
 
-                      <TextField
-                        fullWidth
-                        autoComplete="current-password"
-                        type={showPassword ? 'text' : 'password'}
-                        label="Password"
-                        {...getFieldProps('password')}
-                        InputProps={{
-                          startAdornment: (
-                            <InputAdornment position="start">
-                              <Iconify icon="eva:lock-outline" width={24} />
-                            </InputAdornment>
-                          ),
-                          endAdornment: (
-                            <InputAdornment position="end">
-                              <IconButton onClick={() => setShowPassword(!showPassword)} edge="end">
-                                <Iconify
-                                  icon={showPassword ? 'eva:eye-fill' : 'eva:eye-off-fill'}
-                                />
-                              </IconButton>
-                            </InputAdornment>
-                          ),
-                        }}
-                        error={Boolean(touched.password && errors.password)}
-                        helperText={touched.password && errors.password}
-                      />
+                  <FormikProvider value={formik}>
+                    <Form
+                      autoComplete="off"
+                      noValidate
+                      onSubmit={handleSubmit}
+                      style={{ width: '100%' }}
+                    >
+                      <Stack spacing={3}>
+                        <TextField
+                          fullWidth
+                          autoComplete="username"
+                          type="email"
+                          label="Email address"
+                          {...getFieldProps('email')}
+                          error={Boolean(touched.email && errors.email)}
+                          helperText={touched.email && errors.email}
+                          InputProps={{
+                            startAdornment: (
+                              <InputAdornment position="start">
+                                <Iconify icon="eva:email-outline" width={24} />
+                              </InputAdornment>
+                            ),
+                          }}
+                        />
 
-                      <Box sx={{ width: '100%', textAlign: 'right' }}>
-                        <Link
-                          component={RouterLink}
-                          to="/forgot-password"
-                          variant="subtitle2"
-                          underline="hover"
+                        <TextField
+                          fullWidth
+                          autoComplete="current-password"
+                          type={showPassword ? 'text' : 'password'}
+                          label="Password"
+                          {...getFieldProps('password')}
+                          InputProps={{
+                            startAdornment: (
+                              <InputAdornment position="start">
+                                <Iconify icon="eva:lock-outline" width={24} />
+                              </InputAdornment>
+                            ),
+                            endAdornment: (
+                              <InputAdornment position="end">
+                                <IconButton
+                                  onClick={() => setShowPassword(!showPassword)}
+                                  edge="end"
+                                >
+                                  <Iconify
+                                    icon={showPassword ? 'eva:eye-fill' : 'eva:eye-off-fill'}
+                                  />
+                                </IconButton>
+                              </InputAdornment>
+                            ),
+                          }}
+                          error={Boolean(touched.password && errors.password)}
+                          helperText={touched.password && errors.password}
+                        />
+
+                        <Box sx={{ width: '100%', textAlign: 'right' }}>
+                          <Link
+                            component={RouterLink}
+                            to="/forgot-password"
+                            variant="subtitle2"
+                            underline="hover"
+                            sx={{
+                              color: 'primary.main',
+                              transition: 'color 0.2s',
+                              '&:hover': {
+                                color: 'primary.dark',
+                              },
+                            }}
+                          >
+                            Forgot password?
+                          </Link>
+                        </Box>
+
+                        <LoadingButton
+                          fullWidth
+                          size="large"
+                          type="submit"
+                          variant="contained"
+                          loading={isSubmitting}
+                          color="inherit"
+                        >
+                          Sign In
+                        </LoadingButton>
+
+                        <Stack
+                          direction="row"
+                          alignItems="center"
+                          justifyContent="center"
+                          spacing={2}
+                        >
+                          <Divider
+                            color="inherit"
+                            sx={{ background: '#BCCCDC', width: '40%' }}
+                            flex={1}
+                          />
+                          <Typography variant="body2" color="text.secondary">
+                            OR
+                          </Typography>
+                          <Divider
+                            color="inherit"
+                            sx={{ background: '#BCCCDC', width: '40%' }}
+                            flex={1}
+                          />
+                        </Stack>
+
+                        <LoadingButton
+                          fullWidth
+                          size="large"
+                          variant="outlined"
+                          onClick={handleGoogleLogin}
+                          startIcon={<Iconify icon="flat-color-icons:google" />}
                           sx={{
-                            color: 'primary.main',
-                            transition: 'color 0.2s',
+                            borderColor: theme.palette.grey[500_32],
                             '&:hover': {
-                              color: 'primary.dark',
+                              bgcolor: theme.palette.grey[500_8],
                             },
                           }}
                         >
-                          Forgot password?
-                        </Link>
-                      </Box>
-
-                      <LoadingButton
-                        fullWidth
-                        size="large"
-                        type="submit"
-                        variant="contained"
-                        loading={isSubmitting}
-                        color="inherit"
-                      >
-                        Sign In
-                      </LoadingButton>
-
-                      <Stack
-                        direction="row"
-                        alignItems="center"
-                        justifyContent="center"
-                        spacing={2}
-                      >
-                        <Divider
-                          color="inherit"
-                          sx={{ background: '#BCCCDC', width: '40%' }}
-                          flex={1}
-                        />
-                        <Typography variant="body2" color="text.secondary">
-                          OR
-                        </Typography>
-                        <Divider
-                          color="inherit"
-                          sx={{ background: '#BCCCDC', width: '40%' }}
-                          flex={1}
-                        />
+                          Continue with Google
+                        </LoadingButton>
                       </Stack>
-
-                      <LoadingButton
-                        fullWidth
-                        size="large"
-                        variant="outlined"
-                        onClick={handleGoogleLogin}
-                        startIcon={<Iconify icon="flat-color-icons:google" />}
-                        sx={{
-                          borderColor: theme.palette.grey[500_32],
-                          '&:hover': {
-                            bgcolor: theme.palette.grey[500_8],
-                          },
-                        }}
-                      >
-                        Continue with Google
-                      </LoadingButton>
-                    </Stack>
-                  </Form>
-                </FormikProvider>
-              </Stack>
-            </Card>
+                    </Form>
+                  </FormikProvider>
+                </Stack>
+              </Card>
+            </GlowingCard>
           </Stack>
         </Container>
       </Box>
