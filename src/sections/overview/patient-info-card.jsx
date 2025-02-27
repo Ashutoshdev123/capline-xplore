@@ -1,14 +1,15 @@
 /* eslint-disable jsx-a11y/click-events-have-key-events */
 /* eslint-disable jsx-a11y/no-static-element-interactions */
 /* eslint-disable import/no-duplicates */
-/* eslint-disable react/prop-types */
-import React, { useState } from 'react';
 import { useDispatch } from 'react-redux';
+/* eslint-disable react/prop-types */
+import React, { useState, useEffect } from 'react';
 
 import SyncIcon from '@mui/icons-material/Sync';
 // MUI Icons
 import PersonIcon from '@mui/icons-material/Person';
 import UpdateIcon from '@mui/icons-material/Update';
+import HistoryIcon from '@mui/icons-material/History';
 import VerifiedIcon from '@mui/icons-material/Verified';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import ContentCopyIcon from '@mui/icons-material/ContentCopy';
@@ -84,7 +85,7 @@ const InfoItem = ({ label, value, emphasized = false, comparison }) => {
                 <Chip
                   size="small"
                   icon={<UpdateIcon sx={{ fontSize: '1rem' }} />}
-                  label="Updated in ES"
+                  label="Updated"
                   color="warning"
                   sx={{ height: 20, '& .MuiChip-label': { px: 1, fontSize: '0.7rem' } }}
                 />
@@ -102,19 +103,6 @@ const InfoItem = ({ label, value, emphasized = false, comparison }) => {
           >
             {value || 'N/A'}
           </Typography>
-          {comparison && !comparison.isEqual && (
-            <Typography
-              variant="body2"
-              sx={{
-                ml: 1,
-                color: 'warning.main',
-                fontStyle: 'italic',
-                fontSize: '0.875rem',
-              }}
-            >
-              (ES: {comparison.esValue || 'N/A'})
-            </Typography>
-          )}
         </Box>
       </Box>
       <Tooltip
@@ -160,29 +148,89 @@ const PatientInfoCard = ({ patientData, appointments = [], treatmentPlan = [] })
   const [expanded, setExpanded] = useState(['personal']);
   const [isValidating, setIsValidating] = useState(false);
   const [esData, setEsData] = useState(null);
+  const [previousEsData, setPreviousEsData] = useState(null);
+  const [lastUpdated, setLastUpdated] = useState(null);
+  
+  useEffect(() => {
+    setEsData(null);
+    setPreviousEsData(null);
+    setLastUpdated(null);
+    
+    const patientId = patientData?.patientID;
+    if (patientId) {
+      const storedData = localStorage.getItem(`es_data_${patientId}`);
+      const storedTimestamp = localStorage.getItem(`es_updated_${patientId}`);
+      
+      if (storedData) {
+        try {
+          setPreviousEsData(JSON.parse(storedData));
+          if (storedTimestamp) {
+            setLastUpdated(new Date(parseInt(storedTimestamp, 10)));
+          }
+        } catch (err) {
+          console.error('Error parsing stored ES data:', err);
+        }
+      }
+    }
+  }, [patientData?.patientID]);
+  
 
   const handleAccordionChange = (panel) => (_, isExpandedValue) => {
     setExpanded((prev) =>
       isExpandedValue ? [...prev, panel] : prev.filter((item) => item !== panel)
     );
   };
-  const compareData = (original, es, field) => {
-    if (!es) return { isEqual: true };
-    return {
-      isEqual: original[field] === es[field],
-      originalValue: original[field],
-      esValue: es[field],
-    };
+
+  const compareData = (current, previous, field) => {
+    if (!previous) return { isEqual: true };
+    
+    const currentValue = current?.[field] ?? null;
+    const previousValue = previous?.[field] ?? null;
+    const isCurrentEmpty = currentValue === null || currentValue === undefined || currentValue === '' || currentValue === '-NO-DATA-';
+    const isPreviousEmpty = previousValue === null || previousValue === undefined || previousValue === '' || previousValue === '-NO-DATA-';
+    
+    if (isCurrentEmpty && isPreviousEmpty) {
+      return { isEqual: true, currentValue, previousValue };
+    }
+    if (isCurrentEmpty !== isPreviousEmpty) {
+      return { isEqual: false, currentValue, previousValue };
+    }
+    return { isEqual: currentValue === previousValue, currentValue, previousValue };
   };
-  console.log('treatmentPlan', treatmentPlan);
+  
+
+  function formatLastUpdated(date) {
+    if (!date) return 'Never';
+    
+    const options = { 
+      year: 'numeric', 
+      month: 'short', 
+      day: 'numeric', 
+      hour: '2-digit', 
+      minute: '2-digit' 
+    };
+    
+    return date.toLocaleDateString('en-US', options);
+  }
+
   const isExpanded = (key) => expanded.includes(key);
 
   const handleEsValidation = () => {
     setIsValidating(true);
     const onSuccess = (response) => {
+      if (esData) {
+        const patientId = patientData?.patientID;
+        if (patientId) {
+          localStorage.setItem(`es_data_${patientId}`, JSON.stringify(esData));
+          const timestamp = Date.now();
+          localStorage.setItem(`es_updated_${patientId}`, timestamp.toString());
+          setPreviousEsData(esData);
+          setLastUpdated(new Date(timestamp));
+        }
+      }      
       setEsData(response);
       setIsValidating(false);
-    };
+    };    
     dispatch({
       type: PATIENT_ACTIONS.GET_PATIENT_DATA,
       payload: {
@@ -276,6 +324,12 @@ const PatientInfoCard = ({ patientData, appointments = [], treatmentPlan = [] })
               <Typography variant="body2" color="text.secondary">
                 Patient ID: {patientData.patientID}
               </Typography>
+              {lastUpdated && (
+                <Typography variant="caption" sx={{ display: 'flex', alignItems: 'center', mt: 0.5 }}>
+                  <HistoryIcon fontSize="inherit" sx={{ mr: 0.5 }} />
+                  Last Sync: {formatLastUpdated(lastUpdated)}
+                </Typography>
+              )}
             </Grid>
             <Grid item>
               <Button
@@ -293,8 +347,8 @@ const PatientInfoCard = ({ patientData, appointments = [], treatmentPlan = [] })
                   },
                 }}
               >
-                {isValidating ? 'Validating...' : 'Validate in ES'}
-              </Button>
+                { previousEsData ? 'Update ES Data' : 'Fetch ES Data'}
+                </Button>
             </Grid>
           </Grid>
         </Box>
@@ -332,7 +386,7 @@ const PatientInfoCard = ({ patientData, appointments = [], treatmentPlan = [] })
                       label={item.label}
                       value={item.key ? patientData[item.key] : item.value}
                       emphasized={item.emphasized}
-                      comparison={esData ? compareData(patientData, esData, item.key) : null}
+                      comparison={esData && previousEsData ? compareData(esData, previousEsData, item.key) : null}
                     />
                   </Grid>
                 ))}
@@ -369,7 +423,7 @@ const PatientInfoCard = ({ patientData, appointments = [], treatmentPlan = [] })
                       label={item.label}
                       value={patientData[item.key]}
                       emphasized={item.emphasized}
-                      comparison={esData ? compareData(patientData, esData, item.key) : null}
+                      comparison={esData && previousEsData ? compareData(esData, previousEsData, item.key) : null}
                     />
                   </Grid>
                 ))}
@@ -405,7 +459,7 @@ const PatientInfoCard = ({ patientData, appointments = [], treatmentPlan = [] })
                       label={item.label}
                       value={patientData[item.key]}
                       emphasized={item.emphasized}
-                      comparison={esData ? compareData(patientData, esData, item.key) : null}
+                      comparison={esData && previousEsData ? compareData(esData, previousEsData, item.key) : null}
                     />
                   </Grid>
                 ))}
