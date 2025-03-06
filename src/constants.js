@@ -65,7 +65,10 @@ export const INSURANCE_PROVIDER = [
 
 export const LOOKUP_ACCESS_EMAILS = [
   ...BETA_ACCESS_EMAILS,
+  'akshaysharma@caplineservices.com',
   'sumitsingh@caplineservices.com',
   'khushboogupta@caplineservices.com',
-  'akshaysharma@caplineservices.com',
+  'tushargoyal@caplineservices.com',
+  'mahimavats@caplineservices.com',
+  'ashwinichaurasia@caplineservices.com',
 ];
