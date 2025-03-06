@@ -52,6 +52,7 @@ export const HMO_ACCESS_EMAILS = [
   ...BETA_ACCESS_EMAILS,
   'khushboogupta@caplineservices.com',
   'tushargoyal@caplineservices.com',
+  'akshaysharma@caplineservices.com',
 ];
 export const INSURANCE_PROVIDER = [
   'Deltacare',
