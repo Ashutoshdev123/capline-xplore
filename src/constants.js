@@ -72,4 +72,5 @@ export const LOOKUP_ACCESS_EMAILS = [
   'tushargoyal@caplineservices.com',
   'mahimavats@caplineservices.com',
   'ashwinichaurasia@caplineservices.com',
+  'astitvajain@caplineservices.com',
 ];
