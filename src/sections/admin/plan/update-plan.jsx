@@ -6,6 +6,7 @@ import { useFormik } from 'formik';
 import { useState, useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 
+import FilePresentIcon from '@mui/icons-material/FilePresent';
 import {
   Box,
   Dialog,
@@ -42,6 +43,7 @@ const UpdatePlan = ({ open, onClose, plan, refetch }) => {
       planType: '',
       groupNumber: '',
       annualMax: '',
+      ormLink: '',
       insurance: null,
       status: 1,
     },
@@ -71,11 +73,20 @@ const UpdatePlan = ({ open, onClose, plan, refetch }) => {
         planType: plan?.planType || '',
         groupNumber: plan.groupNumber || '',
         annual_max: plan.annualMax || '',
+        orm_link: plan.ormLink || '',
         status: plan.status,
         insurance,
       });
     }
   }, [plan]);
+
+  // Function to open ORM link
+  const handleOpenOrmLink = () => {
+    const ormLink = formik.values.orm_link;
+    if (ormLink) {
+      window.open(ormLink, '_blank', 'noopener,noreferrer');
+    }
+  };
 
   return (
     <Dialog
@@ -172,6 +183,41 @@ const UpdatePlan = ({ open, onClose, plan, refetch }) => {
                 },
               }}
             />
+
+            <Box display="flex" alignItems="center" gap={1}>
+              <TextField
+                fullWidth
+                name="orm_link"
+                label="ORM Link"
+                value={formik.values.orm_link}
+                onChange={formik.handleChange}
+                error={formik.touched.orm_link && Boolean(formik.errors.orm_link)}
+                helperText={formik.touched.orm_link && formik.errors.orm_link}
+                InputProps={{
+                  sx: {
+                    padding: '4px 8px',
+                    '& input': {
+                      padding: '8px 12px',
+                    },
+                  },
+                }}
+              />
+              <Button
+                variant="outlined"
+                onClick={handleOpenOrmLink}
+                disabled={!formik.values.orm_link}
+                className="h-16"
+                sx={{
+                  padding: '4px 0px',
+                  minHeight: '46px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              >
+                <FilePresentIcon />
+              </Button>
+            </Box>
 
             <Autocomplete
               getOptionLabel={(option) => option.insuranceName}
