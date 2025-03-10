@@ -95,6 +95,11 @@ const navConfig = [
             path: '/lookup/hmo/pcs',
             icon: <HmoPcsIcon />,
           },
+          {
+            title: 'Service Codes',
+            path: '/lookup/hmo/service-code-hmo',
+            icon: <ServiceCodeIcon />,
+          },
         ],
       },
     ],
