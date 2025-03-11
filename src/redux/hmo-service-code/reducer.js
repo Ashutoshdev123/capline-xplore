@@ -5,9 +5,9 @@ import { HMO_SERVICE_CODE_ACTIONS } from "./action";
 // ----------------------------------------------------------------------
 
 const initialState = {
-  serviceCodes: [],
-  importPreview: [],
-  plan: {},
+  hmoserviceCodes: [],
+  hmoimportPreview: [],
+  pcs: {},
   pagination: {
     currentPage: 1,
     totalPages: 1,

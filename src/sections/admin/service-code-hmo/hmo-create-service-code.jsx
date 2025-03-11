@@ -8,59 +8,59 @@ import {
   Box,
   Dialog,
   Button,
-  Switch,
   TextField,
   Typography,
   DialogTitle,
   DialogContent,
   DialogActions,
   CircularProgress,
-  FormControlLabel,
 } from '@mui/material';
 
-import { SERVICE_CODE_ACTIONS } from 'src/redux/service-codes/action';
+import { HMO_SERVICE_CODE_ACTIONS } from 'src/redux/hmo-service-code/action';
 
-const validationSchema = Yup.object({
-  service_code: Yup.string().required('Service Code is required'),
-  frequency: Yup.string().required('Frequency is required'),
-  tooth_covered: Yup.string(),
-  age_limit: Yup.string(),
-  pre_auth_needed: Yup.string(),
-  downgrade_applicable: Yup.string(),
-  status: Yup.number(),
+const validationSchema = Yup.object().shape({
+  service_code: Yup.string().required('Service code is required'),
+  pcs_name: Yup.string().required('PCS name is required'),
+  patient_portion: Yup.string().required('Patient portion is required'),
+  insurance_portion: Yup.string().required('Insurance portion is required'),
+  amount: Yup.string().required('Amount is required'),
 });
 
-const HmoCreateServiceCode = ({ open, onClose, refetch, planId }) => {
+
+const HmoCreateServiceCode = ({ open, onClose, refetch, pcsId }) => {
   const [loading, setLoading] = useState(false);
   const dispatch = useDispatch();
 
   const formik = useFormik({
+
     initialValues: {
       service_code: '',
-      frequency: '',
-      tooth_covered: '',
-      age_limit: '-',
-      pre_auth_needed: 'No',
-      downgrade_applicable: 'No',
-      status: 1,
+      pcs_name: '',
+      patient_portion: '',
+      insurance_portion: '',
+      amount: '',
     },
+    
     validationSchema,
     onSubmit: (values) => {
       setLoading(true);
       dispatch({
-        type: SERVICE_CODE_ACTIONS.CREATE_SERVICE_CODE,
+        type: HMO_SERVICE_CODE_ACTIONS.HMO_PCS_CREATE_CODE,
         payload: {
-          body: { ...values, plan_id: planId },
+          body: { ...values, pcs_id: pcsId },
           onSuccess: () => {
             setLoading(false);
             onClose();
             refetch();
           },
+          
           onFailure: () => setLoading(false),
         },
       });
     },
   });
+  console.log('###',formik)
+
 
   return (
     <Dialog
@@ -101,12 +101,12 @@ const HmoCreateServiceCode = ({ open, onClose, refetch, planId }) => {
 
             <TextField
               fullWidth
-              name="frequency"
-              label="Frequency"
-              value={formik.values.frequency}
+              name="pcs_name"
+              label="Pcs Name"
+              value={formik.values.pcs_name}
               onChange={formik.handleChange}
-              error={formik.touched.frequency && Boolean(formik.errors.frequency)}
-              helperText={formik.touched.frequency && formik.errors.frequency}
+              error={formik.touched.pcs_name && Boolean(formik.errors.pcs_name)}
+              helperText={formik.touched.pcs_name && formik.errors.pcs_name}
               InputProps={{
                 sx: {
                   padding: '4px 8px',
@@ -119,12 +119,12 @@ const HmoCreateServiceCode = ({ open, onClose, refetch, planId }) => {
 
             <TextField
               fullWidth
-              name="tooth_covered"
-              label="Tooth Covered"
-              value={formik.values.tooth_covered}
+              name="patient_portion"
+              label="Patient Portion"
+              value={formik.values.patient_portion}
               onChange={formik.handleChange}
-              error={formik.touched.tooth_covered && Boolean(formik.errors.tooth_covered)}
-              helperText={formik.touched.tooth_covered && formik.errors.tooth_covered}
+              error={formik.touched.patient_portion && Boolean(formik.errors.patient_portion)}
+              helperText={formik.touched.patient_portion && formik.errors.patient_portion}
               InputProps={{
                 sx: {
                   padding: '4px 8px',
@@ -137,12 +137,12 @@ const HmoCreateServiceCode = ({ open, onClose, refetch, planId }) => {
 
             <TextField
               fullWidth
-              name="age_limit"
-              label="Age Limit"
-              value={formik.values.age_limit}
+              name="amount"
+              label="Amount"
+              value={formik.values.amount}
               onChange={formik.handleChange}
-              error={formik.touched.age_limit && Boolean(formik.errors.age_limit)}
-              helperText={formik.touched.age_limit && formik.errors.age_limit}
+              error={formik.touched.amount && Boolean(formik.errors.amount)}
+              helperText={formik.touched.amount && formik.errors.amount}
               InputProps={{
                 sx: {
                   padding: '4px 8px',
@@ -155,12 +155,12 @@ const HmoCreateServiceCode = ({ open, onClose, refetch, planId }) => {
 
             <TextField
               fullWidth
-              name="pre_auth_needed"
-              label="Pre Auth Needed"
-              value={formik.values.pre_auth_needed}
+              name="insurance_portion"
+              label="Insurance Portion"
+              value={formik.values.insurance_portion}
               onChange={formik.handleChange}
-              error={formik.touched.pre_auth_needed && Boolean(formik.errors.pre_auth_needed)}
-              helperText={formik.touched.pre_auth_needed && formik.errors.pre_auth_needed}
+              error={formik.touched.insurance_portion && Boolean(formik.errors.insurance_portion)}
+              helperText={formik.touched.insurance_portion && formik.errors.insurance_portion}
               InputProps={{
                 sx: {
                   padding: '4px 8px',
@@ -169,40 +169,6 @@ const HmoCreateServiceCode = ({ open, onClose, refetch, planId }) => {
                   },
                 },
               }}
-            />
-
-            <TextField
-              fullWidth
-              name="downgrade_applicable"
-              label="Downgrade Applicable"
-              value={formik.values.downgrade_applicable}
-              onChange={formik.handleChange}
-              error={
-                formik.touched.downgrade_applicable && Boolean(formik.errors.downgrade_applicable)
-              }
-              helperText={formik.touched.downgrade_applicable && formik.errors.downgrade_applicable}
-              InputProps={{
-                sx: {
-                  padding: '4px 8px',
-                  '& input': {
-                    padding: '8px 12px',
-                  },
-                },
-              }}
-            />
-
-            <FormControlLabel
-              control={
-                <Switch
-                  checked={formik.values.status === 1}
-                  onChange={(e) => formik.setFieldValue('status', e.target.checked ? 1 : 0)}
-                />
-              }
-              label={
-                <Typography variant="body2" color="text.secondary">
-                  {formik.values.status === 1 ? 'Active' : 'Inactive'}
-                </Typography>
-              }
             />
           </Box>
         </DialogContent>
@@ -232,7 +198,7 @@ const HmoCreateServiceCode = ({ open, onClose, refetch, planId }) => {
 };
 
 HmoCreateServiceCode.propTypes = {
-  planId: PropTypes.string,
+  pcsId: PropTypes.string,
   open: PropTypes.bool.isRequired,
   onClose: PropTypes.func.isRequired,
   refetch: PropTypes.func.isRequired,

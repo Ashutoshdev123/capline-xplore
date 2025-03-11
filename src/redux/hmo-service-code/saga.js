@@ -1,3 +1,4 @@
+import { toast } from 'react-toastify';
 import { all, put, takeEvery } from 'redux-saga/effects';
 
 import { HmoServiceCodesAPIService } from 'src/services/hmo-service-code/service-codes.service'; 
@@ -8,7 +9,21 @@ import { HMO_SERVICE_CODE_ACTIONS } from './action';
 
 const HmoserviceCodeService = new HmoServiceCodesAPIService();
 
-export function* GET_SERVICE_CODES({ payload }) {
+export function* HMO_PCS_CREATE_CODE({ payload }) {
+  const response = yield doApiCall(
+    HmoserviceCodeService.CreateServiceCode,
+    payload,
+    HMO_SERVICE_CODE_ACTIONS.SET_STATE
+  );
+  if (response.success) {
+    toast.success('Service Code Created successfully');
+    payload.onSuccess();
+  } else {
+    payload.onFailure();
+  }
+}
+
+export function* HMO_PCS_GET_CODE({ payload }) {
   const response = yield doApiCall(
     HmoserviceCodeService.getServiceCodes,
     payload,
@@ -16,13 +31,13 @@ export function* GET_SERVICE_CODES({ payload }) {
   );
   if (response.success) {
     const {
-      data: { serviceCodes, ...plan },
+      data: { data, ...pcs },
     } = response;
     yield put({
       type: HMO_SERVICE_CODE_ACTIONS.SET_STATE,
       payload: {
-        serviceCodes,
-        plan,
+        serviceCodes: data, // Make sure this maps to what your component expects
+        pcs,
       },
     });
   }
@@ -32,7 +47,8 @@ export function* GET_SERVICE_CODES({ payload }) {
 
 export function* hmoServiceCodeSaga() {
   yield all([
-    takeEvery(HMO_SERVICE_CODE_ACTIONS.GET_SERVICE_CODES, GET_SERVICE_CODES),
-    
+    takeEvery(HMO_SERVICE_CODE_ACTIONS.HMO_PCS_CREATE_CODE, HMO_PCS_CREATE_CODE),
+    takeEvery(HMO_SERVICE_CODE_ACTIONS.HMO_PCS_GET_CODE, HMO_PCS_GET_CODE), // Add this line
+
   ]);
 }

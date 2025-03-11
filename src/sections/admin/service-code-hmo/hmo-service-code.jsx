@@ -1,8 +1,8 @@
 /* eslint-disable react-hooks/exhaustive-deps */
-/* eslint-disable arrow-body-style */
-import { useDispatch } from 'react-redux';
 // /* eslint-disable react-hooks/exhaustive-deps */
 import { useState, useEffect } from 'react';
+/* eslint-disable arrow-body-style */
+import { useDispatch, useSelector } from 'react-redux';
 
 import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
@@ -12,6 +12,7 @@ import AddIcon from '@mui/icons-material/AddCircleOutline';
 import RestorePageTwoToneIcon from '@mui/icons-material/RestorePageTwoTone';
 import {
   Box,
+  Chip,
   Paper,
   Table,
   Stack,
@@ -34,28 +35,85 @@ import {
   DialogContentText,
 } from '@mui/material';
 
+import { HMO_PCS_ACTIONS } from 'src/redux/hmo-pcs/action';
 import { HMO_INSURANCE_ACTIONS } from 'src/redux/hmo-insurance/action';
+import { HMO_SERVICE_CODE_ACTIONS } from 'src/redux/hmo-service-code/action';
 
+import HmoCreateServiceCode from './hmo-create-service-code';
 
 const ServiceCodesHmo = () => {
   const dispatch = useDispatch();
 
   const [selectedInsurance, setSelectedInsurance] = useState();
   const [insuranceQuery, setInsuranceQuery] = useState('');
+  const [planQuery, setPlanQuery] = useState('');
+  const [selectedPcs, setSelectedPcs] = useState();
+  const [selectedRows, setSelectedRows] = useState([]);
+  const [createModalOpen, setCreateModalOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
 
+  const { hmoInsurances } = useSelector((state) => state.hmoServiceCodeReducer);
+  const { hmoPcsList } = useSelector((state) => state.hmoPcsReducer);
+  const { serviceCodes = [] } = useSelector((state) => state.hmoServiceCodeReducer);
 
   const fetchHmoInsurances = () => {
-      dispatch({
-        type: HMO_INSURANCE_ACTIONS.GET_ALL_HMO_INSURANCES,
-        payload: {},
-      });
-    };
-  
+    dispatch({
+      type: HMO_INSURANCE_ACTIONS.GET_ALL_HMO_INSURANCES,
+      payload: {},
+    });
+  };
 
   useEffect(() => {
     fetchHmoInsurances();
-    }, []);
+  }, []);
 
+  const fetchHmoPcs = () => {
+    dispatch({
+      type: HMO_PCS_ACTIONS.GET_ALL_HMO_PCS,
+      payload: {},
+    });
+  };
+
+  const fetchHmoServiceCodes = () => {
+    if (selectedPcs && selectedPcs.id) {
+      dispatch({
+        type: HMO_SERVICE_CODE_ACTIONS.HMO_PCS_GET_CODE,
+        payload: {
+          queryParams: {
+            planId: selectedPcs.id,
+            query: searchQuery || '',
+            perPage: 1000,
+          },
+        },
+      });
+    }
+  };
+  useEffect(() => {
+    if (selectedPcs && selectedPcs.id) {
+      fetchHmoServiceCodes();
+    }
+  }, [selectedPcs]);
+
+  useEffect(() => {
+    fetchHmoPcs();
+  }, []);
+
+  useEffect(() => {
+    if (!selectedInsurance) {
+      setSelectedPcs(null);
+    }
+    fetchHmoPcs();
+  }, [selectedInsurance]);
+
+  const handleSelectAll = (event) => {
+    if (!serviceCodes || !serviceCodes.length) return;
+    
+    if (event.target.checked) {
+      setSelectedRows(serviceCodes.map((client) => client.id));
+    } else {
+      setSelectedRows([]);
+    }
+  };
   return (
     <Box sx={{ padding: 2 }}>
       <Stack spacing={3}>
@@ -64,8 +122,8 @@ const ServiceCodesHmo = () => {
           <Box gap={1} display="flex">
             <Button
               variant="contained"
-            //   disabled={selectedRows.length === 0}
-            //   onClick={handleBulkDelete}
+              //   disabled={selectedRows.length === 0}
+              //   onClick={handleBulkDelete}
               startIcon={<DeleteIcon />}
               className="normal-case"
             >
@@ -74,8 +132,8 @@ const ServiceCodesHmo = () => {
 
             <Button
               variant="contained"
-            //   disabled={!(selectedPlan?.id && selectedInsurance?.id)}
-            //   onClick={handleImport}
+              //   disabled={!(selectedPlan?.id && selectedInsurance?.id)}
+              //   onClick={handleImport}
               startIcon={<ImportIcon />}
               className="normal-case"
             >
@@ -98,7 +156,8 @@ const ServiceCodesHmo = () => {
             </Button>
             <Button
               variant="contained"
-            //   disabled={!(selectedPlan && selectedPlan.id)}
+              disabled={!(selectedPcs && selectedPcs.id)}
+              onClick={() => setCreateModalOpen(true)}
               startIcon={<AddIcon />}
               className="normal-case"
             >
@@ -111,7 +170,7 @@ const ServiceCodesHmo = () => {
           <Autocomplete
             sx={{ width: '300px' }}
             getOptionLabel={(option) => option.insuranceName}
-            // options={insurances}
+            options={hmoInsurances}
             ListboxProps={{
               sx: {
                 maxHeight: '300px',
@@ -150,10 +209,10 @@ const ServiceCodesHmo = () => {
             isOptionEqualToValue={(option, value) => option.insuranceName === value.insuranceName}
           />
           <Autocomplete
-            // disabled={!(selectedInsurance && selectedInsurance.id)}
+            disabled={!(selectedInsurance && selectedInsurance.id)}
             sx={{ width: '300px' }}
-            getOptionLabel={(option) => option.employerName}
-            // options={plans}
+            getOptionLabel={(option) => option.pcsName}
+            options={hmoPcsList} // Change from hmoPcs to hmoPcsList to match reducer
             ListboxProps={{
               sx: {
                 maxHeight: '300px',
@@ -171,33 +230,33 @@ const ServiceCodesHmo = () => {
             renderOption={(props, option) => (
               <li {...props}>
                 <Box>
-                  <Box>{option.employerName}</Box>
+                  <Box>{option.pcsName}</Box>
                 </Box>
               </li>
             )}
             renderInput={(params) => (
               <TextField
                 {...params}
-                label="Select Employer"
-                // value={planQuery}
-                // onChange={(e) => setPlanQuery(e.target.value)}
+                label="Select PCS" // Changed from "Select Employer" for clarity
+                value={planQuery}
+                onChange={(e) => setPlanQuery(e.target.value)}
                 variant="outlined"
                 size="small"
               />
             )}
-            // value={selectedPlan}
+            value={selectedPcs}
             onChange={(event, newValue) => {
-            //   setSelectedPlan(newValue);
+              setSelectedPcs(newValue);
             }}
-            isOptionEqualToValue={(option, value) => option.employerName === value.employerName}
+            isOptionEqualToValue={(option, value) => option.pcsName === value.pcsName} // Changed from employerName to pcsName
           />
 
           <TextField
             size="small"
             placeholder="Search..."
             className="flex-1"
-            // value={searchQuery}
-            // onChange={(e) => setSearchQuery(e.target.value)}
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
             InputProps={{
               startAdornment: (
                 <InputAdornment position="start">
@@ -219,37 +278,35 @@ const ServiceCodesHmo = () => {
             <TableHead>
               <TableRow>
                 <TableCell padding="checkbox">
-                  <Checkbox
-                    // checked={serviceCodes.length > 0 && selectedRows.length === serviceCodes.length}
-                    // indeterminate={
-                    //   selectedRows.length > 0 && selectedRows.length < serviceCodes.length
-                    // }
-                    // onChange={handleSelectAll}
-                  />
+                <Checkbox
+    checked={serviceCodes && serviceCodes.length > 0 && selectedRows.length === serviceCodes.length}
+    indeterminate={
+      serviceCodes && serviceCodes.length > 0 && 
+      selectedRows.length > 0 && 
+      selectedRows.length < serviceCodes.length
+    }
+    onChange={handleSelectAll}
+  />
                 </TableCell>
                 <TableCell>Code</TableCell>
-                <TableCell>Tooth Covered</TableCell>
-                <TableCell>Coverage Frequency</TableCell>
-                <TableCell>Age</TableCell>
-                <TableCell>Pre Auth Needed</TableCell>
-                <TableCell>Downgrade Applicable</TableCell>
-                <TableCell>Status</TableCell>
+                <TableCell>Pcs Name</TableCell>
+                <TableCell>Patient Portion</TableCell>
+                <TableCell>Amount</TableCell>
+                <TableCell>Insurance Portion</TableCell>
                 <TableCell align="right">Actions</TableCell>
               </TableRow>
             </TableHead>
             <TableBody>
-              {/* {serviceCodes?.map((code) => ( */}
-                <TableRow sx={{ textTransform: 'capitalize' }} >
+              {serviceCodes?.map((code) => (
+                <TableRow key={code.id} sx={{ textTransform: 'capitalize' }}>
                   <TableCell padding="checkbox">
-                    <Checkbox
-                    />
+                    <Checkbox />
                   </TableCell>
-                  {/* <TableCell>{code.serviceCode}</TableCell>
-                  <TableCell>{code?.toothCovered || '-'}</TableCell>
-                  <TableCell>{code?.coverageFrequency || '-'}</TableCell>
-                  <TableCell>{code.age || '-'}</TableCell>
-                  <TableCell>{code.preAuthNeeded || '-'}</TableCell>
-                  <TableCell>{code.downgradeApplicable || '-'}</TableCell>
+                  <TableCell>{code.serviceCode}</TableCell>
+                  <TableCell>{code?.pcsName || '-'}</TableCell>
+                  <TableCell>{code?.patientPortion || '-'}</TableCell>
+                  <TableCell>{code.insurancePortion || '-'}</TableCell>
+                  <TableCell>{code.amount || '-'}</TableCell>
                   <TableCell>
                     <Chip
                       label={code?.status === 1 ? 'Active' : 'Inactive'}
@@ -262,13 +319,10 @@ const ServiceCodesHmo = () => {
                         borderRadius: '5px',
                       }}
                     />
-                  </TableCell> */}
+                  </TableCell>
                   <TableCell align="right">
                     <Stack direction="row" spacing={1} justifyContent="flex-end">
-                      <IconButton
-                        size="small"
-                        color="primary"
-                      >
+                      <IconButton size="small" color="primary">
                         <EditIcon fontSize="small" />
                       </IconButton>
                       <IconButton
@@ -281,8 +335,8 @@ const ServiceCodesHmo = () => {
                     </Stack>
                   </TableCell>
                 </TableRow>
-              {/* ))} */}
-              {/* {serviceCodes.length === 0 && ( */}
+              ))}
+              {serviceCodes.length === 0 && (
                 <TableRow>
                   <TableCell />
                   <TableCell />
@@ -292,7 +346,7 @@ const ServiceCodesHmo = () => {
                     </Typography>
                   </TableCell>
                 </TableRow>
-              {/* )} */}
+              )}
             </TableBody>
           </Table>
         </TableContainer>
@@ -315,16 +369,19 @@ const ServiceCodesHmo = () => {
           </DialogContentText>
         </DialogContent>
         <DialogActions className="p-4">
-          <Button  variant="outlined">
-            Cancel
-          </Button>
+          <Button variant="outlined">Cancel</Button>
           <Button color="error" variant="contained">
             Delete
           </Button>
         </DialogActions>
       </Dialog>
-
-
+      <HmoCreateServiceCode
+        serviceCode={createModalOpen.serviceCode}
+        open={createModalOpen}
+        pcsId={selectedPcs?.id}  // Changed to match prop name in component
+        refetch={() => fetchHmoServiceCodes()}
+        onClose={() => setCreateModalOpen(false)}
+      />
     </Box>
   );
 };
