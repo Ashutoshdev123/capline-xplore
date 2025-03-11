@@ -20,16 +20,16 @@ import {
   TableContainer,
 } from '@mui/material';
 
-import { SERVICE_CODE_ACTIONS } from 'src/redux/service-codes/action';
+import { HMO_SERVICE_CODE_ACTIONS } from 'src/redux/hmo-service-code/action';
 
-const HmoImportServiceCodes = ({ open, onClose, planId, fetchServiceCodes }) => {
+const HmoImportServiceCodes = ({ open, onClose, pcsId, fetchServiceCodes }) => {
   const dispatch = useDispatch();
   const [loading, setLoading] = useState(false);
   const [internalOpen, setInternalOpen] = useState(open);
-  const { importPreview } = useSelector((state) => state.serviceCodeReducer);
+  const { hmoimportPreview } = useSelector((state) => state.hmoServiceCodeReducer);
   const serviceCodeMap = new Map();
 
-  const filteredPreview = importPreview
+  const filteredPreview = hmoimportPreview
     ?.filter((code) => code['Service codes'])
     ?.filter((code) => {
       const serviceCode = code['Service codes'];
@@ -38,11 +38,10 @@ const HmoImportServiceCodes = ({ open, onClose, planId, fetchServiceCodes }) => 
         const existingRecord = serviceCodeMap.get(serviceCode);
 
         const isDifferent =
-          existingRecord.Frequency !== code.Frequency ||
-          existingRecord['Tooth Covered'] !== code['Tooth Covered'] ||
-          existingRecord.Age !== code.Age ||
-          existingRecord['Pre Auth Needed'] !== code['Pre Auth Needed'] ||
-          existingRecord.Downgrade !== code.Downgrade;
+          existingRecord['Pcs Name'] !== code['Pcs Name'] ||
+          existingRecord['Patient Portion'] !== code['Patient Portion'] ||
+          existingRecord['Insurance Portion'] !== code['Insurance Portion'] ||
+          existingRecord.Amount !== code.Amount;
 
         return isDifferent;
       }
@@ -65,10 +64,10 @@ const HmoImportServiceCodes = ({ open, onClose, planId, fetchServiceCodes }) => 
     handleInternalClose();
 
     dispatch({
-      type: SERVICE_CODE_ACTIONS.SERVICE_CODES_BULK_UPLOAD,
+      type: HMO_SERVICE_CODE_ACTIONS.HMO_SERVICE_CODE_BULK_UPLOAD,
       payload: {
         body: {
-          planId,
+          pcsId,
           serviceCodes: filteredPreview,
         },
         onSuccess: () => {
@@ -111,23 +110,21 @@ const HmoImportServiceCodes = ({ open, onClose, planId, fetchServiceCodes }) => 
               <TableHead>
                 <TableRow>
                   <TableCell>Service Code</TableCell>
-                  <TableCell>Frequency</TableCell>
-                  <TableCell>Tooth Covered</TableCell>
-                  <TableCell>Age</TableCell>
-                  <TableCell>Pre Auth Needed</TableCell>
-                  <TableCell>Downgrade</TableCell>
-                  <TableCell>Import Type</TableCell>
+                <TableCell>Pcs Name</TableCell>
+                <TableCell>Patient Portion</TableCell>
+                <TableCell>Insurance Portion</TableCell>
+                <TableCell>Amount</TableCell>
+                <TableCell>Import Type</TableCell>
                 </TableRow>
               </TableHead>
               <TableBody>
                 {filteredPreview?.map((code, index) => (
                   <TableRow key={index}>
                     <TableCell>{code['Service codes']}</TableCell>
-                    <TableCell>{code.Frequency || '-'}</TableCell>
-                    <TableCell>{code['Tooth Covered'] || '-'}</TableCell>
-                    <TableCell>{code.Age || '-'}</TableCell>
-                    <TableCell>{code['Pre Auth Needed'] || '-'}</TableCell>
-                    <TableCell>{code.Downgrade || '-'}</TableCell>
+                    <TableCell>{code['Pcs Name'] || '-'}</TableCell>
+                    <TableCell>{code['Patient Portion'] || '-'}</TableCell>
+                    <TableCell>{code['Insurance Portion'] || '-'}</TableCell>
+                    <TableCell>{code.Amount || '-'}</TableCell>
                     <TableCell align="center">
                       <Chip
                         label={code.importType}
@@ -173,7 +170,7 @@ const HmoImportServiceCodes = ({ open, onClose, planId, fetchServiceCodes }) => 
 HmoImportServiceCodes.propTypes = {
   open: PropTypes.bool.isRequired,
   onClose: PropTypes.func.isRequired,
-  planId: PropTypes.string.isRequired,
+  pcsId: PropTypes.string.isRequired,
   fetchServiceCodes: PropTypes.func.isRequired,
 };
 

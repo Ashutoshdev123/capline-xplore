@@ -12,7 +12,6 @@ import AddIcon from '@mui/icons-material/AddCircleOutline';
 import RestorePageTwoToneIcon from '@mui/icons-material/RestorePageTwoTone';
 import {
   Box,
-  Chip,
   Paper,
   Table,
   Stack,
@@ -35,26 +34,34 @@ import {
   DialogContentText,
 } from '@mui/material';
 
+import { useDebounce } from 'src/hooks/use-debounce';
+
 import { HMO_PCS_ACTIONS } from 'src/redux/hmo-pcs/action';
 import { HMO_INSURANCE_ACTIONS } from 'src/redux/hmo-insurance/action';
 import { HMO_SERVICE_CODE_ACTIONS } from 'src/redux/hmo-service-code/action';
 
+import HmoImportServiceCodes from './hmo-import-preview';
 import HmoCreateServiceCode from './hmo-create-service-code';
+import HmoUpdateServiceCode from './hmo-update-service-code';
 
 const ServiceCodesHmo = () => {
   const dispatch = useDispatch();
 
+  const [deleteDialog, setDeleteDialog] = useState({ open: false, id: null });
   const [selectedInsurance, setSelectedInsurance] = useState();
   const [insuranceQuery, setInsuranceQuery] = useState('');
+  const [importModalOpen, setImportModalOpen] = useState(false);
   const [planQuery, setPlanQuery] = useState('');
   const [selectedPcs, setSelectedPcs] = useState();
   const [selectedRows, setSelectedRows] = useState([]);
   const [createModalOpen, setCreateModalOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const debounceValue = useDebounce(searchQuery);
+  const [updateModalConfig, setUpdateModalConfig] = useState({ open: false, serviceCode: null });
 
   const { hmoInsurances } = useSelector((state) => state.hmoServiceCodeReducer);
   const { hmoPcsList } = useSelector((state) => state.hmoPcsReducer);
-  const { serviceCodes = [] } = useSelector((state) => state.hmoServiceCodeReducer);
+  const { hmoserviceCodes = [] } = useSelector((state) => state.hmoServiceCodeReducer);
 
   const fetchHmoInsurances = () => {
     dispatch({
@@ -63,10 +70,6 @@ const ServiceCodesHmo = () => {
     });
   };
 
-  useEffect(() => {
-    fetchHmoInsurances();
-  }, []);
-
   const fetchHmoPcs = () => {
     dispatch({
       type: HMO_PCS_ACTIONS.GET_ALL_HMO_PCS,
@@ -74,13 +77,82 @@ const ServiceCodesHmo = () => {
     });
   };
 
+  const handleImport = () => {
+    dispatch({
+      type: HMO_SERVICE_CODE_ACTIONS.IMPORT_HMO_SERVICE_CODES,
+      payload: {
+        body: {
+          insuranceId: selectedInsurance.id,
+          pcsId: selectedPcs.id,
+        },
+        onSuccess: () => {
+          setImportModalOpen(true);
+        },
+        onFailure: () => {},
+      },
+    });
+  };
+
+  const handleBulkDelete = () => {
+    console.log('handleBulkDelete called with ids:', selectedRows);
+    if (selectedRows.length === 0) return;
+
+    setDeleteDialog({
+      open: true,
+      id: selectedRows,
+      isBulk: true,
+    });
+  };
+
+  const handleSelectAll = (event) => {
+    if (event.target.checked) {
+      setSelectedRows(hmoserviceCodes.map((client) => client.id));
+    } else {
+      setSelectedRows([]);
+    }
+  };
+
+  const handleDelete = () => {
+    const { id, isBulk } = deleteDialog;
+    if (!id) {
+      setDeleteDialog({ open: false, id: null, isBulk: false });
+      return;
+    }
+
+    dispatch({
+      type: isBulk
+        ? HMO_SERVICE_CODE_ACTIONS.HMO_PCS_DELETE_MANY_CODE
+        : HMO_SERVICE_CODE_ACTIONS.HMO_PCS_DELETE_CODE,
+      payload: {
+        queryParams: isBulk ? { ids: id } : { id },
+        onSuccess: () => {
+          setDeleteDialog({ open: false, id: null, isBulk: false });
+          setSelectedRows?.([]);
+          fetchHmoServiceCodes();
+        },
+        onFailure: (error) => {
+          setDeleteDialog({ open: false, id: null, isBulk: false });
+        },
+      },
+    });
+  };
+
+  const flushServiceCodes = () => {
+    dispatch({ type: HMO_SERVICE_CODE_ACTIONS.HMO_FLUSH_SERVICE_CODES, payload: {} });
+  };
+
+  useEffect(() => {
+    fetchHmoServiceCodes();
+    return flushServiceCodes;
+  }, [selectedPcs, debounceValue]);
+
   const fetchHmoServiceCodes = () => {
     if (selectedPcs && selectedPcs.id) {
       dispatch({
         type: HMO_SERVICE_CODE_ACTIONS.HMO_PCS_GET_CODE,
         payload: {
           queryParams: {
-            planId: selectedPcs.id,
+            pcsId: selectedPcs.id,
             query: searchQuery || '',
             perPage: 1000,
           },
@@ -88,11 +160,27 @@ const ServiceCodesHmo = () => {
       });
     }
   };
+  const handleSelectRow = (id) => {
+    setSelectedRows((prev) =>
+      prev.includes(id) ? prev.filter((rowId) => rowId !== id) : [...prev, id]
+    );
+  };
+
+  useEffect(() => {
+    fetchHmoInsurances();
+  }, []);
+
   useEffect(() => {
     if (selectedPcs && selectedPcs.id) {
       fetchHmoServiceCodes();
     }
   }, [selectedPcs]);
+
+  useEffect(() => {
+    if (selectedPcs && selectedPcs.id) {
+      fetchHmoServiceCodes();
+    }
+  }, [selectedPcs, searchQuery]);
 
   useEffect(() => {
     fetchHmoPcs();
@@ -105,15 +193,6 @@ const ServiceCodesHmo = () => {
     fetchHmoPcs();
   }, [selectedInsurance]);
 
-  const handleSelectAll = (event) => {
-    if (!serviceCodes || !serviceCodes.length) return;
-    
-    if (event.target.checked) {
-      setSelectedRows(serviceCodes.map((client) => client.id));
-    } else {
-      setSelectedRows([]);
-    }
-  };
   return (
     <Box sx={{ padding: 2 }}>
       <Stack spacing={3}>
@@ -122,18 +201,18 @@ const ServiceCodesHmo = () => {
           <Box gap={1} display="flex">
             <Button
               variant="contained"
-              //   disabled={selectedRows.length === 0}
-              //   onClick={handleBulkDelete}
+              disabled={selectedRows.length === 0}
+              onClick={handleBulkDelete}
               startIcon={<DeleteIcon />}
               className="normal-case"
             >
-              {/* Delete {selectedRows.length > 0 ? `(${selectedRows.length})` : ''} */}
+              Delete {selectedRows.length > 0 ? `(${selectedRows.length})` : ''}
             </Button>
 
             <Button
               variant="contained"
-              //   disabled={!(selectedPlan?.id && selectedInsurance?.id)}
-              //   onClick={handleImport}
+              disabled={!(selectedPcs?.id && selectedInsurance?.id)}
+              onClick={handleImport}
               startIcon={<ImportIcon />}
               className="normal-case"
             >
@@ -144,7 +223,7 @@ const ServiceCodesHmo = () => {
               color="primary"
               onClick={() =>
                 window.open(
-                  'https://docs.google.com/spreadsheets/d/1aLtWspIEdWzDm3isMVU4tD-p4UrhoHWdbuajUirSXNc/edit?gid=0#gid=0'
+                  'https://docs.google.com/spreadsheets/d/1_c2rtrirod1cp5RhFCiV1E6po7GDWuX31eanUfC0K_E/edit?gid=0#gid=0'
                 )
               }
               sx={{
@@ -212,7 +291,7 @@ const ServiceCodesHmo = () => {
             disabled={!(selectedInsurance && selectedInsurance.id)}
             sx={{ width: '300px' }}
             getOptionLabel={(option) => option.pcsName}
-            options={hmoPcsList} // Change from hmoPcs to hmoPcsList to match reducer
+            options={hmoPcsList}
             ListboxProps={{
               sx: {
                 maxHeight: '300px',
@@ -278,56 +357,64 @@ const ServiceCodesHmo = () => {
             <TableHead>
               <TableRow>
                 <TableCell padding="checkbox">
-                <Checkbox
-    checked={serviceCodes && serviceCodes.length > 0 && selectedRows.length === serviceCodes.length}
-    indeterminate={
-      serviceCodes && serviceCodes.length > 0 && 
-      selectedRows.length > 0 && 
-      selectedRows.length < serviceCodes.length
-    }
-    onChange={handleSelectAll}
-  />
+                  <Checkbox
+                    checked={
+                      hmoserviceCodes &&
+                      hmoserviceCodes.length > 0 &&
+                      selectedRows.length === hmoserviceCodes.length
+                    }
+                    indeterminate={
+                      hmoserviceCodes &&
+                      hmoserviceCodes.length > 0 &&
+                      selectedRows.length > 0 &&
+                      selectedRows.length < hmoserviceCodes.length
+                    }
+                    onChange={handleSelectAll}
+                  />
                 </TableCell>
                 <TableCell>Code</TableCell>
                 <TableCell>Pcs Name</TableCell>
                 <TableCell>Patient Portion</TableCell>
-                <TableCell>Amount</TableCell>
                 <TableCell>Insurance Portion</TableCell>
+                <TableCell>Amount</TableCell>
                 <TableCell align="right">Actions</TableCell>
               </TableRow>
             </TableHead>
             <TableBody>
-              {serviceCodes?.map((code) => (
+              {hmoserviceCodes?.map((code) => (
                 <TableRow key={code.id} sx={{ textTransform: 'capitalize' }}>
                   <TableCell padding="checkbox">
-                    <Checkbox />
+                    <Checkbox
+                      checked={selectedRows.includes(code.id)}
+                      onChange={() => handleSelectRow(code.id)}
+                    />
                   </TableCell>
                   <TableCell>{code.serviceCode}</TableCell>
                   <TableCell>{code?.pcsName || '-'}</TableCell>
                   <TableCell>{code?.patientPortion || '-'}</TableCell>
                   <TableCell>{code.insurancePortion || '-'}</TableCell>
                   <TableCell>{code.amount || '-'}</TableCell>
-                  <TableCell>
-                    <Chip
-                      label={code?.status === 1 ? 'Active' : 'Inactive'}
-                      size="small"
-                      variant="outlined"
-                      sx={{
-                        backgroundColor: code?.status === 1 ? '#dbffd9' : '#ffdddd',
-                        borderColor: code?.status === 1 ? 'green' : 'red',
-                        color: code?.status === 1 ? 'green' : 'red',
-                        borderRadius: '5px',
-                      }}
-                    />
-                  </TableCell>
+
                   <TableCell align="right">
                     <Stack direction="row" spacing={1} justifyContent="flex-end">
-                      <IconButton size="small" color="primary">
+                      <IconButton
+                        size="small"
+                        onClick={() => {
+                          setUpdateModalConfig({
+                            open: true,
+                            serviceCode: {
+                              ...code,
+                              pcsId: selectedPcs?.id,
+                            },
+                          });
+                        }}
+                        color="primary"
+                      >
                         <EditIcon fontSize="small" />
                       </IconButton>
                       <IconButton
                         size="small"
-                        // onClick={() => setDeleteDialog({ open: true, id: code.id })}
+                        onClick={() => setDeleteDialog({ open: true, id: code.id })}
                         color="error"
                       >
                         <DeleteIcon fontSize="small" />
@@ -336,7 +423,7 @@ const ServiceCodesHmo = () => {
                   </TableCell>
                 </TableRow>
               ))}
-              {serviceCodes.length === 0 && (
+              {hmoserviceCodes.length === 0 && (
                 <TableRow>
                   <TableCell />
                   <TableCell />
@@ -353,8 +440,8 @@ const ServiceCodesHmo = () => {
       </Stack>
 
       <Dialog
-        // open={deleteDialog.open}
-        // onClose={() => setDeleteDialog({ open: false, id: null })}
+        open={deleteDialog.open}
+        onClose={() => setDeleteDialog({ open: false, id: null })}
         PaperProps={{ className: 'rounded-lg' }}
       >
         <DialogTitle className="bg-red-50">
@@ -369,18 +456,40 @@ const ServiceCodesHmo = () => {
           </DialogContentText>
         </DialogContent>
         <DialogActions className="p-4">
-          <Button variant="outlined">Cancel</Button>
-          <Button color="error" variant="contained">
+          <Button variant="outlined" onClick={() => setDeleteDialog({ open: false, id: null })}>
+            Cancel
+          </Button>
+          <Button onClick={handleDelete} color="error" variant="contained">
             Delete
           </Button>
         </DialogActions>
       </Dialog>
+
+      <HmoUpdateServiceCode
+        serviceCode={updateModalConfig.serviceCode}
+        open={updateModalConfig.open}
+        refetch={() => {
+          fetchHmoServiceCodes();
+          setUpdateModalConfig({ open: false, serviceCode: null });
+        }}
+        onClose={() => setUpdateModalConfig((prev) => ({ ...prev, open: false }))}
+      />
+
       <HmoCreateServiceCode
         serviceCode={createModalOpen.serviceCode}
         open={createModalOpen}
-        pcsId={selectedPcs?.id}  // Changed to match prop name in component
+        pcsId={selectedPcs?.id}
         refetch={() => fetchHmoServiceCodes()}
         onClose={() => setCreateModalOpen(false)}
+      />
+      <HmoImportServiceCodes
+        open={importModalOpen}
+        onClose={() => {
+          setImportModalOpen(false);
+          setCreateModalOpen(false);
+        }}
+        pcsId={selectedPcs?.id}
+        fetchServiceCodes={fetchHmoServiceCodes}
       />
     </Box>
   );
