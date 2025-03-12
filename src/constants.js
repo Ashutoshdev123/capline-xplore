@@ -82,6 +82,15 @@ export const HMO_ACCESS_EMAILS = [
   'suchetarawat@caplineservices.com',
   'sumitsingh@caplineservices.com',
 ];
+
+export const SAT_ACCESS_EMAIL = [
+  ...BETA_ACCESS_EMAILS,
+  'khushboogupta@caplineservices.com',
+  'sumitsingh@caplineservices.com',
+  'parthgujral@caplineservices.com',
+  'deepakmishra@caplineservices.com',
+  'spatney@smilepoint.us',
+];
 export const INSURANCE_PROVIDER = [
   'Deltacare',
   'Cigna',

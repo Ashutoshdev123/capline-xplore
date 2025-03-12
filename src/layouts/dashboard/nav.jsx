@@ -19,6 +19,7 @@ import { RouterLink } from 'src/routes/components';
 import { useResponsive } from 'src/hooks/use-responsive';
 
 import {
+  SAT_ACCESS_EMAIL,
   HMO_ACCESS_EMAILS,
   BETA_ACCESS_EMAILS,
   LOOKUP_ACCESS_EMAILS,
@@ -48,6 +49,7 @@ export default function Nav({ openNav, onCloseNav }) {
   const doesHaveCredentialingAccess = CREDENTIALING_CLIENTS_EMAILS.includes(userDetails?.email);
   const doesHaveHmoAccess = HMO_ACCESS_EMAILS.includes(userDetails?.email);
   const doesHaveLookupAccess = LOOKUP_ACCESS_EMAILS.includes(userDetails?.email);
+  const doesHaveSATAccess = SAT_ACCESS_EMAIL.includes(userDetails?.email);
 
   const routes = navConfig.filter((route) => {
     if ((route.path === '/credentialing' || route.path === '/ev') && !doesHaveCredentialingAccess)
@@ -55,6 +57,7 @@ export default function Nav({ openNav, onCloseNav }) {
     if (route.path.startsWith('/admin') && !doesHaveBetaAccess) return false;
     if (route.path.startsWith('/hmo') && !doesHaveHmoAccess) return false;
     if (route.path.startsWith('/lookup') && !doesHaveLookupAccess) return false;
+    if (route.path.startsWith('/schedule') && !doesHaveSATAccess) return false;
 
     return true;
   });
