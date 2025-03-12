@@ -1,18 +1,11 @@
-/* eslint-disable unused-imports/no-unused-imports */
-/* eslint-disable no-unused-vars */
-/* eslint-disable no-lonely-if */
 /* eslint-disable no-plusplus */
-/* eslint-disable react/self-closing-comp */
-/* eslint-disable react/no-unescaped-entities */
-import * as Yup from 'yup';
+/* eslint-disable no-unused-vars */
+
 import styled from '@emotion/styled';
 import { useDispatch } from 'react-redux';
-import { useState, useEffect } from 'react';
-// import { Link as RouterLink } from 'react-router-dom';
-import { Form, useFormik, FormikProvider } from 'formik';
+import { useState, useEffect, useCallback } from 'react';
 
 import { LoadingButton } from '@mui/lab';
-import { useTheme } from '@mui/material/styles';
 import { Box, Card, Stack, alpha, Alert, keyframes, Container, Typography } from '@mui/material';
 
 import { bgGradient } from 'src/theme/css';
@@ -21,255 +14,144 @@ import { AUTH_API_ROUTES } from 'src/services/auth/constants';
 import Logo from 'src/components/logo';
 import Iconify from 'src/components/iconify';
 
-import { AUTH_ACTIONS } from '../../redux/auth/actions';
+// Holi colors
+const holiColors = [
+  '#FF5F5F', // Red
+  '#FF9E5F', // Orange
+  '#FFDE59', // Yellow
+  '#88FF59', // Green
+  '#59FFF5', // Cyan
+  '#5F9EFF', // Blue
+  '#D459FF', // Purple
+  '#FF59B7', // Pink
+];
 
-// Validation schema defined outside component to prevent recreation
-const LoginSchema = Yup.object().shape({
-  email: Yup.string().email('Please enter a valid email address').required('Email is required'),
-  password: Yup.string()
-    .min(4, 'Password must be at least 4 characters')
-    .required('Password is required'),
-});
+// Particle types
+const particleTypes = [
+  { shape: 'square', size: [5, 15] },
+  { shape: 'circle', size: [20, 40] },
+];
 
-const glow = keyframes`
-0% {
-  box-shadow: 0 0 5px rgba(88, 199, 250, 0.5), 0 0 10px rgba(88, 199, 250, 0.5), 0 0 15px rgba(88, 199, 250, 0.5);
-}
-50% {
-  box-shadow: 0 0 20px rgba(88, 199, 250, 1), 0 0 30px rgba(88, 199, 250, 1), 0 0 40px rgba(88, 199, 250, 1);
-}
-100% {
-  box-shadow: 0 0 5px rgba(88, 199, 250, 0.5), 0 0 10px rgba(88, 199, 250, 0.5), 0 0 15px rgba(88, 199, 250, 0.5);
-}
+const glowAnimation = keyframes`
+  0% {
+    box-shadow: 0 0 25px rgba(255, 89, 183, 0.6);
+  }
+  50% {
+    box-shadow: 0 0 60px rgba(255, 89, 183, 0.9);
+  }
+  100% {
+    box-shadow: 0 0 25px rgba(255, 89, 183, 0.6);
+  }
 `;
 
 const GlowingCard = styled(Card)(() => ({
-  animation: `${glow} 5s infinite`,
+  animation: `${glowAnimation} 5s infinite`,
 }));
 
-export default function TemproryLoginView() {
-  const theme = useTheme();
+// Particle component with animation
+const floatAnimation = keyframes`
+  0% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+  25% {
+    transform: translate(10px, -10px) rotate(5deg);
+  }
+  50% {
+    transform: translate(-5px, -20px) rotate(-5deg);
+  }
+  75% {
+    transform: translate(-10px, -10px) rotate(5deg);
+  }
+  100% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+`;
+
+const Particle = styled(Box)(({ color, size, shape }) => ({
+  position: 'absolute',
+  width: size,
+  height: size,
+  backgroundColor: color,
+  borderRadius: shape === 'circle' ? '50%' : '2px',
+  opacity: shape === 'circle' ? 0.6 : 0.8,
+  animation: `${floatAnimation} ${3 + Math.random() * 4}s infinite ease-in-out`,
+  filter: 'blur(1px)',
+}));
+
+export default function TemporaryLoginView() {
   const dispatch = useDispatch();
+  const [particles, setParticles] = useState([]);
 
-  const formik = useFormik({
-    initialValues: {
-      email: '',
-      password: '',
-    },
-    validationSchema: LoginSchema,
-    onSubmit: (values, { setSubmitting }) => {
-      dispatch({
-        type: AUTH_ACTIONS.LOGIN,
-        payload: {
-          body: {
-            username: values.email,
-            password: values.password,
-          },
-        },
+  // Generate particles
+  const generateParticles = useCallback(() => {
+    const newParticles = [];
+    const numParticles = 50;
+
+    for (let i = 0; i < numParticles; i++) {
+      const particleType = particleTypes[Math.random() > 0.8 ? 1 : 0];
+      const size =
+        Math.random() * (particleType.size[1] - particleType.size[0]) + particleType.size[0];
+
+      newParticles.push({
+        id: i,
+        x: Math.random() * 100,
+        y: Math.random() * 100,
+        size,
+        color: holiColors[Math.floor(Math.random() * holiColors.length)],
+        shape: particleType.shape,
+        delay: Math.random() * 5,
       });
-      setSubmitting(false);
-    },
-  });
+    }
 
-  const { errors, touched, isSubmitting, handleSubmit, getFieldProps } = formik;
+    setParticles(newParticles);
+  }, []);
+
+  useEffect(() => {
+    generateParticles();
+  }, [generateParticles]);
 
   const handleGoogleLogin = () => {
     window.open(`${import.meta.env.VITE_APP_BASE_URL}${AUTH_API_ROUTES.GOOGLE_LOGIN}`, '_self');
   };
 
-  // useEffect(() => {
-  //   const container = document.getElementById('snow-container');
-  //   const snowBuildUpCanvas = document.getElementById('snow-build-up');
-  //   const ctx = snowBuildUpCanvas.getContext('2d');
-  //   const snowflakes = [];
-
-  //   snowBuildUpCanvas.width = container.offsetWidth;
-  //   snowBuildUpCanvas.height = container.offsetHeight;
-
-  //   const snowLevels = new Array(snowBuildUpCanvas.width).fill(0);
-  //   const maxSnowDepth = 80;
-
-  //   const snowflakeCharacters = ['❄', '*', '❉', '❃', '❅'];
-
-  //   let snowflakeCounter = 0;
-  //   let snowflakeCreationRate;
-  //   let isMelting = false;
-
-  //   if (window.innerWidth > 768) {
-  //     snowflakeCreationRate = 7;
-  //   } else {
-  //     snowflakeCreationRate = 8;
-  //   }
-
-  //   let lastFrameTime = performance.now();
-
-  //   function createSnowflake() {
-  //     const snowflake = {
-  //       x: Math.random() * snowBuildUpCanvas.width,
-  //       y: -10,
-  //       size: Math.random() * 20 + 10,
-  //       speed: Math.random() * 1 + 1.5,
-  //       opacity: 1,
-  //       character: snowflakeCharacters[Math.floor(Math.random() * snowflakeCharacters.length)],
-  //     };
-  //     snowflakes.push(snowflake);
-  //   }
-
-  //   function smoothAccumulation() {
-  //     for (let i = 1; i < snowLevels.length - 1; i++) {
-  //       snowLevels[i] = (snowLevels[i - 1] + snowLevels[i] + snowLevels[i + 1]) / 3;
-  //     }
-  //   }
-
-  //   function drawSnowflakes(deltaTime) {
-  //     ctx.clearRect(0, 0, snowBuildUpCanvas.width, snowBuildUpCanvas.height);
-
-  //     ctx.fillStyle = 'white';
-  //     for (let x = 0; x < snowLevels.length; x++) {
-  //       ctx.fillRect(x, snowBuildUpCanvas.height - snowLevels[x], 1, snowLevels[x]);
-  //     }
-
-  //     ctx.fillStyle = 'white';
-  //     snowflakes.forEach((snowflake, index) => {
-  //       ctx.globalAlpha = snowflake.opacity;
-  //       ctx.font = `${snowflake.size}px sans-serif`;
-  //       ctx.fillText(snowflake.character, snowflake.x, snowflake.y);
-  //       ctx.globalAlpha = 1;
-
-  //       if (!isMelting) {
-  //         snowflake.y += snowflake.speed * deltaTime * 60;
-  //       } else {
-  //         snowflake.speed *= 0.98;
-  //         snowflake.opacity *= 0.98;
-  //       }
-
-  //       if (
-  //         snowflake.y + snowflake.size / 2 >=
-  //         snowBuildUpCanvas.height - snowLevels[Math.floor(snowflake.x)]
-  //       ) {
-  //         if (!isMelting) {
-  //           const snowflakeX = Math.floor(snowflake.x);
-  //           const snowflakeSize = snowflake.size / 2;
-
-  //           const accumulationWidth = Math.ceil(snowflakeSize * 2);
-  //           for (let i = -accumulationWidth; i <= accumulationWidth; i++) {
-  //             const xIndex = Math.min(Math.max(snowflakeX + i, 0), snowLevels.length - 1);
-  //             const distance = Math.abs(i);
-  //             const falloff = Math.exp(-distance / 5);
-
-  //             if (snowLevels[xIndex] < maxSnowDepth) {
-  //               snowLevels[xIndex] += (snowflake.size / 4) * falloff;
-  //             }
-  //           }
-
-  //           snowflakes.splice(index, 1);
-  //         }
-  //       }
-  //     });
-
-  //     smoothAccumulation();
-  //   }
-
-  //   function meltSnow() {
-  //     let allMelted = true;
-  //     for (let i = 0; i < snowLevels.length; i++) {
-  //       if (snowLevels[i] > 0) {
-  //         const meltRate = Math.random() * 0.3 + 0.1;
-  //         snowLevels[i] -= meltRate;
-  //         if (snowLevels[i] < 0) snowLevels[i] = 0;
-  //         allMelted = false;
-  //       }
-  //     }
-
-  //     for (let i = 0; i < snowLevels.length; i++) {
-  //       if (i > 0 && i < snowLevels.length - 1) {
-  //         const leftNeighbor = snowLevels[i - 1];
-  //         const rightNeighbor = snowLevels[i + 1];
-  //         const average = (leftNeighbor + rightNeighbor) / 2;
-  //         const adjustment = (average - snowLevels[i]) * 0.2;
-  //         snowLevels[i] += adjustment;
-  //       }
-  //     }
-
-  //     return allMelted;
-  //   }
-
-  //   function checkFullSnow() {
-  //     return snowLevels.every((level) => level >= maxSnowDepth);
-  //   }
-
-  //   function animate() {
-  //     const currentTime = performance.now();
-  //     const deltaTime = Math.min((currentTime - lastFrameTime) / 1000, 0.016);
-  //     lastFrameTime = currentTime;
-
-  //     if (!isMelting) {
-  //       if (checkFullSnow()) {
-  //         isMelting = true;
-  //       } else if (snowflakeCounter % snowflakeCreationRate === 0) {
-  //         createSnowflake();
-  //       }
-  //       snowflakeCounter++;
-  //     } else {
-  //       if (meltSnow()) {
-  //         snowflakes.length = 0;
-  //         snowLevels.fill(0);
-  //         isMelting = false;
-  //       }
-  //     }
-
-  //     drawSnowflakes(deltaTime);
-  //     requestAnimationFrame(animate);
-  //   }
-
-  //   animate();
-  // }, []);
-
   return (
     <Container maxWidth={false} disableGutters>
-      {/* <div
-        id="snow-container"
-        style={{
-          position: 'absolute',
-          top: 0,
-          left: 0,
-          width: '100%',
-          height: '100%',
-          pointerEvents: 'none',
-          overflow: 'hidden',
-          zIndex: 1,
-        }}
-      >
-        <canvas
-          id="snow-build-up"
-          style={{
-            position: 'absolute',
-            bottom: 0,
-            width: '100%',
-            height: '100%',
-            zIndex: 1,
-          }}
-        ></canvas>
-      </div> */}
-
       <Box
         sx={{
           ...bgGradient({
             color: alpha('#000', 0.6),
             imgUrl: '/assets/background/background_1.jpg',
           }),
-          height: 1,
+          height: '100vh',
+          position: 'relative',
+          overflow: 'hidden',
         }}
       >
+        {/* Particles */}
+        {particles.map((particle) => (
+          <Particle
+            key={particle.id}
+            color={particle.color}
+            size={particle.size}
+            shape={particle.shape}
+            sx={{
+              left: `${particle.x}%`,
+              top: `${particle.y}%`,
+              animationDelay: `${particle.delay}s`,
+            }}
+          />
+        ))}
+
         <Container maxWidth="sm">
           <Stack spacing={4} justifyContent="center" alignItems="center" minHeight="100vh" py={4}>
             <GlowingCard
               sx={{
                 width: '100%',
                 borderRadius: 2,
-                background: theme.palette.background.paper,
+                background: 'rgba(255, 255, 255, 0.95)',
                 backdropFilter: 'blur(8px)',
-                boxShadow: theme.customShadows?.card || 'none',
+                position: 'relative',
+                zIndex: 2,
               }}
             >
               <Card
@@ -279,24 +161,39 @@ export default function TemproryLoginView() {
                   paddingBottom: 8,
                   width: '100%',
                   borderRadius: 2,
-                  background: theme.palette.background.paper,
+                  background: 'rgba(255, 255, 255, 0.9)',
                   backdropFilter: 'blur(8px)',
-                  boxShadow: theme.customShadows?.card || 'none',
                 }}
               >
                 <Stack spacing={3} alignItems="center">
                   <Logo sx={{ width: 50, height: 50 }} />
 
                   <Stack spacing={1} alignItems="center">
-                    <Typography variant="h4" fontWeight="bold">
-                      Welcome Back
+                    <Typography
+                      variant="h4"
+                      fontWeight="bold"
+                      sx={{
+                        background: 'linear-gradient(90deg, #FF59B7, #88FF59)',
+                        backgroundClip: 'text',
+                        WebkitBackgroundClip: 'text',
+                        WebkitTextFillColor: 'transparent',
+                        textAlign: 'center',
+                      }}
+                    >
+                      Welcome Back!
                     </Typography>
                     <Typography variant="body2" color="text.secondary" fontSize={22}>
                       Capline Xplore
                     </Typography>
                   </Stack>
 
-                  <Alert severity="info" sx={{ width: '100%' }}>
+                  <Alert
+                    severity="info"
+                    sx={{
+                      width: '100%',
+                      backgroundColor: 'rgba(229, 246, 253, 0.8)',
+                    }}
+                  >
                     Due to technical maintenance, email/password login is temporarily disabled.
                     Please use Google Sign-In to access your account.
                   </Alert>
@@ -304,18 +201,17 @@ export default function TemproryLoginView() {
                   <LoadingButton
                     fullWidth
                     size="large"
-                    variant="outlined"
+                    variant="contained"
                     onClick={handleGoogleLogin}
-                    //   sx={{
-                    //     background: '#093282',
-                    //     '&:hover': {
-                    //       background: '#0C44AE',
-                    //       boxShadow: '0 8px 16px 0 rgba(12, 68, 174, 0.24)',
-                    //     },
-                    //   }}
-                    startIcon={
-                      <Iconify sx={{ width: 28, height: 28 }} icon="flat-color-icons:google" />
-                    }
+                    sx={{
+                      mt: 2,
+                      background: 'linear-gradient(45deg, #FF59B7 30%, #FF5F5F 90%)',
+                      color: 'white',
+                      '&:hover': {
+                        background: 'linear-gradient(45deg, #FF5F5F 30%, #FF59B7 90%)',
+                      },
+                    }}
+                    startIcon={<Iconify icon="flat-color-icons:google" width={24} />}
                   >
                     Continue with Google
                   </LoadingButton>
