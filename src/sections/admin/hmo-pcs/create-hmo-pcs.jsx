@@ -6,6 +6,7 @@ import { useState, useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 
 import {
+  Link,
   Stack,
   Button,
   Dialog,
@@ -70,6 +71,8 @@ const CreateHmoPcs = ({ open, onClose, refetch }) => {
     },
   });
 
+  const sheetUrl = 'https://docs.google.com/spreadsheets/d/1_c2rtrirod1cp5RhFCiV1E6po7GDWuX31eanUfC0K_E/edit?gid=825640733#gid=825640733';
+
   return (
     <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
       <form onSubmit={formik.handleSubmit}>
@@ -93,7 +96,10 @@ const CreateHmoPcs = ({ open, onClose, refetch }) => {
               value={formik.values.pcsId}
               onChange={formik.handleChange}
               error={formik.touched.pcsId && Boolean(formik.errors.pcsId)}
-              helperText={formik.touched.pcsId && formik.errors.pcsId}
+              helperText={
+                (formik.touched.pcsId && formik.errors.pcsId) || 
+                <span>Please refer to this <Link href={sheetUrl} target="_blank" rel="noopener"  sx={{ textDecoration: 'none' }}>sheet</Link> for PCS ID</span>
+              }
             />
             <TextField
               fullWidth
