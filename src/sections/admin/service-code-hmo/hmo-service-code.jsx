@@ -316,7 +316,7 @@ const ServiceCodesHmo = () => {
             renderInput={(params) => (
               <TextField
                 {...params}
-                label="Select PCS" // Changed from "Select Employer" for clarity
+                label="Select PCS"
                 value={planQuery}
                 onChange={(e) => setPlanQuery(e.target.value)}
                 variant="outlined"
@@ -327,7 +327,7 @@ const ServiceCodesHmo = () => {
             onChange={(event, newValue) => {
               setSelectedPcs(newValue);
             }}
-            isOptionEqualToValue={(option, value) => option.pcsName === value.pcsName} // Changed from employerName to pcsName
+            isOptionEqualToValue={(option, value) => option.pcsName === value.pcsName} 
           />
 
           <TextField
@@ -373,7 +373,6 @@ const ServiceCodesHmo = () => {
                   />
                 </TableCell>
                 <TableCell>Code</TableCell>
-                <TableCell>Pcs Name</TableCell>
                 <TableCell>Patient Portion</TableCell>
                 <TableCell>Insurance Portion</TableCell>
                 <TableCell>Amount</TableCell>
@@ -390,7 +389,6 @@ const ServiceCodesHmo = () => {
                     />
                   </TableCell>
                   <TableCell>{code.serviceCode}</TableCell>
-                  <TableCell>{code?.pcsName || '-'}</TableCell>
                   <TableCell>{code?.patientPortion || '-'}</TableCell>
                   <TableCell>{code.insurancePortion || '-'}</TableCell>
                   <TableCell>{code.amount || '-'}</TableCell>
@@ -475,13 +473,14 @@ const ServiceCodesHmo = () => {
         onClose={() => setUpdateModalConfig((prev) => ({ ...prev, open: false }))}
       />
 
-      <HmoCreateServiceCode
-        serviceCode={createModalOpen.serviceCode}
-        open={createModalOpen}
-        pcsId={selectedPcs?.id}
-        refetch={() => fetchHmoServiceCodes()}
-        onClose={() => setCreateModalOpen(false)}
-      />
+<HmoCreateServiceCode
+  serviceCode={createModalOpen.serviceCode}
+  open={createModalOpen}
+  pcsId={selectedPcs?.id}
+  pcsName={selectedPcs?.pcsName} 
+  refetch={() => fetchHmoServiceCodes()}
+  onClose={() => setCreateModalOpen(false)}
+/>
       <HmoImportServiceCodes
         open={importModalOpen}
         onClose={() => {

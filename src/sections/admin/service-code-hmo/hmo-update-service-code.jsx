@@ -136,7 +136,9 @@ const HmoUpdateServiceCode = ({ open, onClose, serviceCode, refetch }) => {
                     padding: '8px 12px',
                   },
                 },
+                readOnly: true, 
               }}
+              disabled 
             />
             <TextField
               fullWidth

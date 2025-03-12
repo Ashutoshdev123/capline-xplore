@@ -27,7 +27,7 @@ const validationSchema = Yup.object().shape({
 });
 
 
-const HmoCreateServiceCode = ({ open, onClose, refetch, pcsId }) => {
+const HmoCreateServiceCode = ({ open, onClose, refetch, pcsId,pcsName }) => {
   const [loading, setLoading] = useState(false);
   const dispatch = useDispatch();
 
@@ -35,7 +35,7 @@ const HmoCreateServiceCode = ({ open, onClose, refetch, pcsId }) => {
 
     initialValues: {
       service_code: '',
-      pcs_name: '',
+      pcs_name: pcsName || '',
       patient_portion: '',
       insurance_portion: '',
       amount: '',
@@ -107,6 +107,7 @@ const HmoCreateServiceCode = ({ open, onClose, refetch, pcsId }) => {
               onChange={formik.handleChange}
               error={formik.touched.pcs_name && Boolean(formik.errors.pcs_name)}
               helperText={formik.touched.pcs_name && formik.errors.pcs_name}
+              disabled={Boolean(pcsName)} 
               InputProps={{
                 sx: {
                   padding: '4px 8px',
@@ -199,6 +200,7 @@ const HmoCreateServiceCode = ({ open, onClose, refetch, pcsId }) => {
 
 HmoCreateServiceCode.propTypes = {
   pcsId: PropTypes.string,
+  pcsName: PropTypes.string, 
   open: PropTypes.bool.isRequired,
   onClose: PropTypes.func.isRequired,
   refetch: PropTypes.func.isRequired,

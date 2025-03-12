@@ -110,7 +110,6 @@ const HmoImportServiceCodes = ({ open, onClose, pcsId, fetchServiceCodes }) => {
               <TableHead>
                 <TableRow>
                   <TableCell>Service Code</TableCell>
-                <TableCell>Pcs Name</TableCell>
                 <TableCell>Patient Portion</TableCell>
                 <TableCell>Insurance Portion</TableCell>
                 <TableCell>Amount</TableCell>
@@ -121,7 +120,6 @@ const HmoImportServiceCodes = ({ open, onClose, pcsId, fetchServiceCodes }) => {
                 {filteredPreview?.map((code, index) => (
                   <TableRow key={index}>
                     <TableCell>{code['Service codes']}</TableCell>
-                    <TableCell>{code['Pcs Name'] || '-'}</TableCell>
                     <TableCell>{code['Patient Portion'] || '-'}</TableCell>
                     <TableCell>{code['Insurance Portion'] || '-'}</TableCell>
                     <TableCell>{code.Amount || '-'}</TableCell>
