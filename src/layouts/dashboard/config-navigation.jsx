@@ -13,6 +13,7 @@ import CredentialingIcon from '@mui/icons-material/Contacts';
 import HmoPcsIcon from '@mui/icons-material/DisplaySettings';
 import HmoInsuranceIcon from '@mui/icons-material/ReceiptLong';
 import RuleOutlinedIcon from '@mui/icons-material/RuleOutlined';
+import EditCalendarIcon from '@mui/icons-material/EditCalendar';
 import LocalHospitalIcon from '@mui/icons-material/LocalHospital';
 import ServiceCodeIcon from '@mui/icons-material/SettingsSuggest';
 import DatasetTwoToneIcon from '@mui/icons-material/DatasetTwoTone';
@@ -179,6 +180,11 @@ const navConfig = [
         icon: <RuleOutlinedIcon />,
       },
     ],
+  },
+  {
+    title: 'Schedule Appointment',
+    path: '/schedule-appointment',
+    icon: <EditCalendarIcon />,
   },
 ];
 

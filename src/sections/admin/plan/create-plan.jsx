@@ -158,6 +158,24 @@ const CreatePlan = ({ open, onClose, refetch }) => {
               }}
             />
 
+            <TextField
+              fullWidth
+              name="orm_link"
+              label="ORM Link"
+              value={formik.values.orm_link}
+              onChange={formik.handleChange}
+              error={formik.touched.orm_link && Boolean(formik.errors.orm_link)}
+              helperText={formik.touched.orm_link && formik.errors.orm_link}
+              InputProps={{
+                sx: {
+                  padding: '4px 8px',
+                  '& input': {
+                    padding: '8px 12px',
+                  },
+                },
+              }}
+            />
+
             <Autocomplete
               getOptionLabel={(option) => option.insuranceName}
               options={insurances}
