@@ -87,6 +87,20 @@ export function* UPDATE_PAGINATION({ payload }) {
   });
 }
 
+export function* GET_PCS_BY_INSURANCE_ID({ payload }) {
+  const response = yield doApiCall(hmoPcsService.getPcsInsuranceId, payload, HMO_PCS_ACTIONS.SET_STATE);
+  if (response.success) {
+    const { data } = response;
+    const hmoPcsList = data.pcs || [];
+    yield put({
+      type: HMO_PCS_ACTIONS.SET_STATE,
+      payload: {
+        hmoPcsList,
+      },
+    });
+  }
+}
+
 export function* hmoPcsSaga() {
   yield all([
     takeEvery(HMO_PCS_ACTIONS.GET_ALL_HMO_PCS, GET_ALL_HMO_PCS),
@@ -95,5 +109,6 @@ export function* hmoPcsSaga() {
     takeEvery(HMO_PCS_ACTIONS.UPDATE_HMO_PCS, UPDATE_HMO_PCS),
     takeEvery(HMO_PCS_ACTIONS.DELETE_HMO_PCS, DELETE_HMO_PCS),
     takeEvery(HMO_PCS_ACTIONS.UPDATE_PAGINATION, UPDATE_PAGINATION),
+    takeEvery(HMO_PCS_ACTIONS.GET_PCS_BY_INSURANCE_ID, GET_PCS_BY_INSURANCE_ID),
   ]);
 }

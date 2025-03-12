@@ -1,8 +1,9 @@
+/* eslint-disable react-hooks/exhaustive-deps */
 import * as Yup from 'yup';
-import { useState } from 'react';
 import PropTypes from 'prop-types';
 import { useFormik } from 'formik';
 import { useDispatch } from 'react-redux';
+import { useRef, useState, useEffect } from 'react';
 
 import {
   Box,
@@ -20,52 +21,75 @@ import { HMO_SERVICE_CODE_ACTIONS } from 'src/redux/hmo-service-code/action';
 
 const validationSchema = Yup.object().shape({
   service_code: Yup.string().required('Service code is required'),
-  pcs_name: Yup.string().required('PCS name is required'),
   patient_portion: Yup.string().required('Patient portion is required'),
   insurance_portion: Yup.string().required('Insurance portion is required'),
   amount: Yup.string().required('Amount is required'),
 });
 
+const emptyValues = {
+  service_code: '',
+  patient_portion: '',
+  insurance_portion: '',
+  amount: '',
+};
 
-const HmoCreateServiceCode = ({ open, onClose, refetch, pcsId,pcsName }) => {
+const HmoCreateServiceCode = ({ open, onClose, refetch, pcsId, pcsName }) => {
   const [loading, setLoading] = useState(false);
   const dispatch = useDispatch();
-
+  const formInitialized = useRef(false);
+  
   const formik = useFormik({
-
-    initialValues: {
-      service_code: '',
-      pcs_name: pcsName || '',
-      patient_portion: '',
-      insurance_portion: '',
-      amount: '',
-    },
-    
+    initialValues: emptyValues,
     validationSchema,
     onSubmit: (values) => {
       setLoading(true);
       dispatch({
         type: HMO_SERVICE_CODE_ACTIONS.HMO_PCS_CREATE_CODE,
         payload: {
-          body: { ...values, pcs_id: pcsId },
+          body: { 
+            ...values, 
+            pcs_id: pcsId,
+            pcs_name: pcsName 
+          },
           onSuccess: () => {
             setLoading(false);
+            formik.resetForm({ values: emptyValues });
             onClose();
             refetch();
           },
-          
-          onFailure: () => setLoading(false),
+          onFailure: (error) => {
+            console.error("Error creating service code:", error);
+            setLoading(false);
+          },
         },
       });
     },
+    enableReinitialize: true, 
   });
-  console.log('###',formik)
 
+  useEffect(() => {
+    if (formInitialized.current) {
+      if (open) {
+        formik.resetForm({ values: emptyValues });
+      } else {
+        setTimeout(() => {
+          formik.resetForm({ values: emptyValues });
+        }, 100); 
+      }
+    } else {
+      formInitialized.current = true;
+    }
+  }, [open]);
+
+  const handleClose = () => {
+    formik.resetForm({ values: emptyValues });
+    onClose();
+  };
 
   return (
     <Dialog
       open={open}
-      onClose={onClose}
+      onClose={handleClose}
       maxWidth="sm"
       fullWidth
       PaperProps={{ style: { borderRadius: 8 } }}
@@ -89,25 +113,6 @@ const HmoCreateServiceCode = ({ open, onClose, refetch, pcsId,pcsName }) => {
               onChange={formik.handleChange}
               error={formik.touched.service_code && Boolean(formik.errors.service_code)}
               helperText={formik.touched.service_code && formik.errors.service_code}
-              InputProps={{
-                sx: {
-                  padding: '4px 8px',
-                  '& input': {
-                    padding: '8px 12px',
-                  },
-                },
-              }}
-            />
-
-            <TextField
-              fullWidth
-              name="pcs_name"
-              label="Pcs Name"
-              value={formik.values.pcs_name}
-              onChange={formik.handleChange}
-              error={formik.touched.pcs_name && Boolean(formik.errors.pcs_name)}
-              helperText={formik.touched.pcs_name && formik.errors.pcs_name}
-              disabled={Boolean(pcsName)} 
               InputProps={{
                 sx: {
                   padding: '4px 8px',
@@ -175,7 +180,11 @@ const HmoCreateServiceCode = ({ open, onClose, refetch, pcsId,pcsName }) => {
         </DialogContent>
 
         <DialogActions style={{ padding: 24 }}>
-          <Button onClick={onClose} variant="outlined" style={{ textTransform: 'none' }}>
+          <Button 
+            onClick={handleClose} 
+            variant="outlined" 
+            style={{ textTransform: 'none' }}
+          >
             Cancel
           </Button>
           <Button

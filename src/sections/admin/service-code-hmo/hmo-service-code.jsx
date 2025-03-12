@@ -70,11 +70,16 @@ const ServiceCodesHmo = () => {
     });
   };
 
-  const fetchHmoPcs = () => {
-    dispatch({
-      type: HMO_PCS_ACTIONS.GET_ALL_HMO_PCS,
-      payload: {},
-    });
+  const fetchPcs = () => {
+    if (selectedInsurance && selectedInsurance.id)
+      dispatch({
+        type: HMO_PCS_ACTIONS.GET_PCS_BY_INSURANCE_ID,
+        payload: {
+          queryParams: {
+            id: selectedInsurance.id,
+          },
+        },
+      });
   };
 
   const handleImport = () => {
@@ -183,14 +188,10 @@ const ServiceCodesHmo = () => {
   }, [selectedPcs, searchQuery]);
 
   useEffect(() => {
-    fetchHmoPcs();
-  }, []);
-
-  useEffect(() => {
     if (!selectedInsurance) {
       setSelectedPcs(null);
     }
-    fetchHmoPcs();
+    fetchPcs();
   }, [selectedInsurance]);
 
   return (
@@ -327,7 +328,7 @@ const ServiceCodesHmo = () => {
             onChange={(event, newValue) => {
               setSelectedPcs(newValue);
             }}
-            isOptionEqualToValue={(option, value) => option.pcsName === value.pcsName} 
+            isOptionEqualToValue={(option, value) => option.pcsName === value.pcsName}
           />
 
           <TextField
@@ -473,14 +474,14 @@ const ServiceCodesHmo = () => {
         onClose={() => setUpdateModalConfig((prev) => ({ ...prev, open: false }))}
       />
 
-<HmoCreateServiceCode
-  serviceCode={createModalOpen.serviceCode}
-  open={createModalOpen}
-  pcsId={selectedPcs?.id}
-  pcsName={selectedPcs?.pcsName} 
-  refetch={() => fetchHmoServiceCodes()}
-  onClose={() => setCreateModalOpen(false)}
-/>
+      <HmoCreateServiceCode
+        serviceCode={createModalOpen.serviceCode}
+        open={createModalOpen}
+        pcsId={selectedPcs?.id}
+        pcsName={selectedPcs?.pcsName}
+        refetch={() => fetchHmoServiceCodes()}
+        onClose={() => setCreateModalOpen(false)}
+      />
       <HmoImportServiceCodes
         open={importModalOpen}
         onClose={() => {
