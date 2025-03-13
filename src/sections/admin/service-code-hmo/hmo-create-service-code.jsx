@@ -20,16 +20,16 @@ import {
 import { HMO_SERVICE_CODE_ACTIONS } from 'src/redux/hmo-service-code/action';
 
 const validationSchema = Yup.object().shape({
-  service_code: Yup.string().required('Service code is required'),
-  patient_portion: Yup.string().required('Patient portion is required'),
-  insurance_portion: Yup.string().required('Insurance portion is required'),
+  serviceCode: Yup.string().required('Service code is required'),
+  patientPortion: Yup.string().required('Patient portion is required'),
+  insurancePortion: Yup.string().required('Insurance portion is required'),
   amount: Yup.string().required('Amount is required'),
 });
 
 const emptyValues = {
-  service_code: '',
-  patient_portion: '',
-  insurance_portion: '',
+  serviceCode: '',
+  patientPortion: '',
+  insurancePortion: '',
   amount: '',
 };
 
@@ -48,8 +48,8 @@ const HmoCreateServiceCode = ({ open, onClose, refetch, pcsId, pcsName }) => {
         payload: {
           body: { 
             ...values, 
-            pcs_id: pcsId,
-            pcs_name: pcsName 
+            pcsId,
+            pcsName 
           },
           onSuccess: () => {
             setLoading(false);
@@ -107,12 +107,12 @@ const HmoCreateServiceCode = ({ open, onClose, refetch, pcsId, pcsName }) => {
           <Box sx={{ mt: 2 }} display="grid" gap={3}>
             <TextField
               fullWidth
-              name="service_code"
+              name="serviceCode"
               label="Service Code"
-              value={formik.values.service_code}
+              value={formik.values.serviceCode}
               onChange={formik.handleChange}
-              error={formik.touched.service_code && Boolean(formik.errors.service_code)}
-              helperText={formik.touched.service_code && formik.errors.service_code}
+              error={formik.touched.serviceCode && Boolean(formik.errors.serviceCode)}
+              helperText={formik.touched.serviceCode && formik.errors.serviceCode}
               InputProps={{
                 sx: {
                   padding: '4px 8px',
@@ -125,12 +125,12 @@ const HmoCreateServiceCode = ({ open, onClose, refetch, pcsId, pcsName }) => {
 
             <TextField
               fullWidth
-              name="patient_portion"
+              name="patientPortion"
               label="Patient Portion"
-              value={formik.values.patient_portion}
+              value={formik.values.patientPortion}
               onChange={formik.handleChange}
-              error={formik.touched.patient_portion && Boolean(formik.errors.patient_portion)}
-              helperText={formik.touched.patient_portion && formik.errors.patient_portion}
+              error={formik.touched.patientPortion && Boolean(formik.errors.patientPortion)}
+              helperText={formik.touched.patientPortion && formik.errors.patientPortion}
               InputProps={{
                 sx: {
                   padding: '4px 8px',
@@ -161,12 +161,12 @@ const HmoCreateServiceCode = ({ open, onClose, refetch, pcsId, pcsName }) => {
 
             <TextField
               fullWidth
-              name="insurance_portion"
+              name="insurancePortion"
               label="Insurance Portion"
-              value={formik.values.insurance_portion}
+              value={formik.values.insurancePortion}
               onChange={formik.handleChange}
-              error={formik.touched.insurance_portion && Boolean(formik.errors.insurance_portion)}
-              helperText={formik.touched.insurance_portion && formik.errors.insurance_portion}
+              error={formik.touched.insurancePortion && Boolean(formik.errors.insurancePortion)}
+              helperText={formik.touched.insurancePortion && formik.errors.insurancePortion}
               InputProps={{
                 sx: {
                   padding: '4px 8px',
