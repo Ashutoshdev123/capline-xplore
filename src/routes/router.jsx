@@ -40,6 +40,7 @@ export const ChatApp = lazy(() => import('src/pages/chat'));
 export const HmoForm = lazy(() => import('src/pages/hmo-form/hmo-form'));
 export const HmoFormSearchPage = lazy(() => import('src/pages/hmo-form/hmo-form-search'));
 export const HmoFormRuleEngine = lazy(() => import('src/pages/hmo-form/hmo-form-rule-engine'));
+export const ServiceCodesHmo = lazy(() => import('src/pages/admin/hmo-service-codes'));
 export const ScheduleAppointment = lazy(() => import('src/pages/schedule-appointment'));
 
 export const Page404 = lazy(() => import('src/pages/page-not-found'));
@@ -119,7 +120,10 @@ const protectedRoutes = [
     path: '/lookup/hmo/pcs',
     element: <HmoPcs />,
   },
-
+  {
+    path: '/lookup/hmo/service-code-hmo',
+    element: <ServiceCodesHmo />,
+  },
   { path: 'hmo/hmo-form', element: <HmoForm /> },
   { path: 'hmo/hmo-search', element: <HmoFormSearchPage /> },
   { path: 'hmo/rule-engine', element: <HmoFormRuleEngine /> },

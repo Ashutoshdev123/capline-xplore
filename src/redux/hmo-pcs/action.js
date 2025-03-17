@@ -6,4 +6,5 @@ export const HMO_PCS_ACTIONS = {
   UPDATE_HMO_PCS: 'hmoPcs/update',
   DELETE_HMO_PCS: 'hmoPcs/delete',
   UPDATE_PAGINATION: 'hmoPcs/updatePagination',
+  GET_PCS_BY_INSURANCE_ID:'hmoPcs/pcsById',
 };

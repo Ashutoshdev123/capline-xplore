@@ -31,4 +31,9 @@ export class PcsAPIService {
       `${HMO_PCS_API_ROUTES.BASE_PATH}?${queryString.stringify(queryParams)}`
     );
   };
+
+   getPcsInsuranceId = async ({ queryParams }) => {
+      return this.client.get(HMO_PCS_API_ROUTES.HMO_PCS_BY_INSURANCE_ID.replace(':id', queryParams.id));
+    };
+    
 }
