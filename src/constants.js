@@ -46,6 +46,7 @@ export const CREDENTIALING_CLIENTS_EMAILS = [
   'dikshaanand@caplineservices.com',
   'abdullahkidwai@caplineservices.com',
   'akshaysharma@caplineservices.com',
+  'spatney@smilepoint.us',
 ];
 
 export const HMO_ACCESS_EMAILS = [
@@ -53,6 +54,42 @@ export const HMO_ACCESS_EMAILS = [
   'khushboogupta@caplineservices.com',
   'tushargoyal@caplineservices.com',
   'akshaysharma@caplineservices.com',
+  'spatney@smilepoint.us',
+  'kumarpandey@caplineservices.com',
+  'yashaswigupta@caplineservices.com',
+  'shubhamgangotri@caplineservices.com',
+  'ashwinichaurasia@caplineservices.com',
+  'khushabooyadav@caplineservices.com',
+  'astitvajain@caplineservices.com',
+  'kajalsrivastava@caplineservices.com',
+  'gunjangoyal@caplineservices.com',
+  'milanlatta@caplineservices.com',
+  'abhishekparihar@caplineservices.com',
+  'syedali@caplineservices.com',
+  'mahimavats@caplineservices.com',
+  'rahulsharma@caplineservices.com',
+  'danishsiddique@caplineservices.com',
+  'mayankdua@caplineservices.com',
+  'anuragchauhan@caplineservices.com',
+  'naman@caplineservices.com',
+  'manojuniyal@caplineservices.com',
+  'kanchannegi@caplineservices.com',
+  'shalumishra@caplineservices.com',
+  'sillareddy@caplineservices.com',
+  'soumyaagarwal@caplineservices.com',
+  'ikrarkhan@caplineservices.com',
+  'akshaymishra@caplineservices.com',
+  'suchetarawat@caplineservices.com',
+  'sumitsingh@caplineservices.com',
+];
+
+export const SAT_ACCESS_EMAIL = [
+  ...BETA_ACCESS_EMAILS,
+  'khushboogupta@caplineservices.com',
+  'sumitsingh@caplineservices.com',
+  'parthgujral@caplineservices.com',
+  'deepakmishra@caplineservices.com',
+  'spatney@smilepoint.us',
 ];
 export const INSURANCE_PROVIDER = [
   'Deltacare',
@@ -72,4 +109,6 @@ export const LOOKUP_ACCESS_EMAILS = [
   'tushargoyal@caplineservices.com',
   'mahimavats@caplineservices.com',
   'ashwinichaurasia@caplineservices.com',
+  'astitvajain@caplineservices.com',
+  'spatney@smilepoint.us',
 ];

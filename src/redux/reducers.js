@@ -18,6 +18,7 @@ import { serviceCodeReducer } from './service-codes/reducer';
 import { hmoInsuranceReducer } from './hmo-insurance/reducer';
 import { credentialingReducer } from './credentialing/reducer';
 import { hmoServiceCodeReducer } from './hmo-service-code/reducer';
+import { scheduleAppointmentReducer } from './schedule-appointment/reducer';
 
 export default (history) =>
   combineReducers({
@@ -39,4 +40,5 @@ export default (history) =>
     hmoInsuranceReducer,
     aliasReducer,
     hmoServiceCodeReducer,
+    scheduleAppointmentReducer,
   });

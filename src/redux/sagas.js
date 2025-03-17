@@ -18,6 +18,7 @@ import { serviceCodeSaga } from './service-codes/saga';
 import { hmoInsuranceSaga } from './hmo-insurance/saga';
 import { credentialingSaga } from './credentialing/saga';
 import { hmoServiceCodeSaga } from './hmo-service-code/saga';
+import { scheduleAppointmentSaga } from './schedule-appointment/saga';
 
 export default function* rootSaga() {
   yield all([
@@ -39,5 +40,6 @@ export default function* rootSaga() {
     aliasSaga(),
     hmoServiceCodeSaga(),
 
+    scheduleAppointmentSaga(),
   ]);
 }

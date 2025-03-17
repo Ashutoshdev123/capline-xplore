@@ -16,6 +16,7 @@ import AnalyticsView from 'src/pages/analytics/analytics';
 import RbacPermissions from 'src/pages/admin/rbac-permissions';
 import ModifyMapping from 'src/pages/admin/permissions-mapping';
 import {
+  SAT_ACCESS_EMAIL,
   HMO_ACCESS_EMAILS,
   BETA_ACCESS_EMAILS,
   LOOKUP_ACCESS_EMAILS,
@@ -40,6 +41,7 @@ export const HmoForm = lazy(() => import('src/pages/hmo-form/hmo-form'));
 export const HmoFormSearchPage = lazy(() => import('src/pages/hmo-form/hmo-form-search'));
 export const HmoFormRuleEngine = lazy(() => import('src/pages/hmo-form/hmo-form-rule-engine'));
 export const ServiceCodesHmo = lazy(() => import('src/pages/admin/hmo-service-codes'));
+export const ScheduleAppointment = lazy(() => import('src/pages/schedule-appointment'));
 
 export const Page404 = lazy(() => import('src/pages/page-not-found'));
 
@@ -125,6 +127,7 @@ const protectedRoutes = [
   { path: 'hmo/hmo-form', element: <HmoForm /> },
   { path: 'hmo/hmo-search', element: <HmoFormSearchPage /> },
   { path: 'hmo/rule-engine', element: <HmoFormRuleEngine /> },
+  { path: '/schedule-appointment', element: <ScheduleAppointment /> },
 ];
 
 export default function Router() {
@@ -146,12 +149,17 @@ export default function Router() {
     ? LOOKUP_ACCESS_EMAILS.includes(userDetails?.email)
     : true;
 
+  const doesHaveSATAccess = userDetails?.email
+    ? SAT_ACCESS_EMAIL.includes(userDetails?.email)
+    : true;
+
   const filteredRoutes = protectedRoutes.filter((route) => {
     if ((route.path === '/credentialing' || route.path === '/ev') && !doesHaveCredentialingAccess)
       return false;
     if (route.path.startsWith('/admin') && !doesHaveBetaAccess) return false;
     if (route.path.startsWith('hmo') && !doesHaveHmoAccess) return false;
     if (route.path.startsWith('/lookup') && !doesHavelookupAccess) return false;
+    if (route.path.startsWith('/schedule') && !doesHaveSATAccess) return false;
     return true;
   });
 
