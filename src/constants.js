@@ -39,6 +39,7 @@ export const BETA_ACCESS_EMAILS = [
   'ashutoshkumar@caplineservices.com',
   'rohitkumar@caplineservices.com',
   'mukundthakur@caplineservices.com',
+  'akshaysharma@caplineservices.com',
 ];
 
 export const CREDENTIALING_CLIENTS_EMAILS = [
@@ -47,6 +48,11 @@ export const CREDENTIALING_CLIENTS_EMAILS = [
   'abdullahkidwai@caplineservices.com',
   'akshaysharma@caplineservices.com',
   'spatney@smilepoint.us',
+  'anchal.arora@caplineservices.com',
+  'puneetbageshwar@caplineservices.com',
+  'rohanbansiyar@caplineservices.com',
+  'abdullahkidwai@caplineservices.com',
+  'bhavyadhawan@caplineservices.com',
 ];
 
 export const HMO_ACCESS_EMAILS = [
@@ -111,4 +117,12 @@ export const LOOKUP_ACCESS_EMAILS = [
   'ashwinichaurasia@caplineservices.com',
   'astitvajain@caplineservices.com',
   'spatney@smilepoint.us',
+];
+
+export const EV_ACCESS_EMAILS = [
+  ...BETA_ACCESS_EMAILS,
+  'ayushagrawal@caplineservices.com',
+  'robinraina@caplineservices.com',
+  'rachitarora@caplineservices.com',
+  'naveenjangwan@caplineservices.com',
 ];
