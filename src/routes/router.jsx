@@ -17,6 +17,7 @@ import RbacPermissions from 'src/pages/admin/rbac-permissions';
 import ModifyMapping from 'src/pages/admin/permissions-mapping';
 import {
   SAT_ACCESS_EMAIL,
+  EV_ACCESS_EMAILS,
   HMO_ACCESS_EMAILS,
   BETA_ACCESS_EMAILS,
   LOOKUP_ACCESS_EMAILS,
@@ -153,13 +154,17 @@ export default function Router() {
     ? SAT_ACCESS_EMAIL.includes(userDetails?.email)
     : true;
 
+  const doesHaveEvAccess = userDetails?.email
+    ? EV_ACCESS_EMAILS.includes(userDetails?.email)
+    : true;
+
   const filteredRoutes = protectedRoutes.filter((route) => {
-    if ((route.path === '/credentialing' || route.path === '/ev') && !doesHaveCredentialingAccess)
-      return false;
+    if (route.path === '/credentialing' && !doesHaveCredentialingAccess) return false;
     if (route.path.startsWith('/admin') && !doesHaveBetaAccess) return false;
     if (route.path.startsWith('hmo') && !doesHaveHmoAccess) return false;
     if (route.path.startsWith('/lookup') && !doesHavelookupAccess) return false;
     if (route.path.startsWith('/schedule') && !doesHaveSATAccess) return false;
+    if (route.path.startsWith('/ev') && !doesHaveEvAccess) return false;
     return true;
   });
 
