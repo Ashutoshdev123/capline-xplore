@@ -361,6 +361,16 @@ const HMOForm = () => {
     [dispatch, hasMultipleProviders]
   );
 
+  useEffect(() => {
+    if (formDataFromSearch && formDataFromSearch.insuranceName) {
+      dispatch({
+        type: HMO_FORM_ACTIONS.GET_PCS_BY_INSURANCE_ID,
+        payload: { queryParams: { id: formDataFromSearch.insuranceName } },
+      });
+    }
+  }, [formDataFromSearch, dispatch]);
+  
+
   return (
     <Container maxWidth="xl">
       <Divider />
