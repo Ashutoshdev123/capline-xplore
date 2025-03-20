@@ -117,6 +117,8 @@ export const LOOKUP_ACCESS_EMAILS = [
   'ashwinichaurasia@caplineservices.com',
   'astitvajain@caplineservices.com',
   'spatney@smilepoint.us',
+  'yogeshkumar@caplineservices.com',
+  'ojassvi@caplineservices.com',
 ];
 
 export const EV_ACCESS_EMAILS = [
