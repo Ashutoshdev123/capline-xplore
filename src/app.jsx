@@ -14,7 +14,7 @@ import { useDispatch } from 'react-redux';
 import { useEffect } from 'react';
 import { AUTH_ACTIONS } from './redux/auth/actions';
 
-// ----------------------------------------------------------------------
+// ----------------------------------------------------------------------//
 
 export default function App() {
   useScrollToTop();
