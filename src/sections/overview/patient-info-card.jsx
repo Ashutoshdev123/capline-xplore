@@ -28,16 +28,20 @@ import {
   Table,
   Avatar,
   Button,
+  Select,
   Divider,
   Tooltip,
   TableRow,
+  MenuItem,
   Accordion,
   TableBody,
   TableCell,
   TableHead,
   Typography,
   IconButton,
+  InputLabel,
   CardContent,
+  FormControl,
   TableContainer,
   AccordionSummary,
   AccordionDetails,
@@ -150,17 +154,17 @@ const PatientInfoCard = ({ patientData, appointments = [], treatmentPlan = [] })
   const [esData, setEsData] = useState(null);
   const [previousEsData, setPreviousEsData] = useState(null);
   const [lastUpdated, setLastUpdated] = useState(null);
-  
+
   useEffect(() => {
     setEsData(null);
     setPreviousEsData(null);
     setLastUpdated(null);
-    
+
     const patientId = patientData?.patientID;
     if (patientId) {
       const storedData = localStorage.getItem(`es_data_${patientId}`);
       const storedTimestamp = localStorage.getItem(`es_updated_${patientId}`);
-      
+
       if (storedData) {
         try {
           setPreviousEsData(JSON.parse(storedData));
@@ -173,7 +177,6 @@ const PatientInfoCard = ({ patientData, appointments = [], treatmentPlan = [] })
       }
     }
   }, [patientData?.patientID]);
-  
 
   const handleAccordionChange = (panel) => (_, isExpandedValue) => {
     setExpanded((prev) =>
@@ -183,12 +186,20 @@ const PatientInfoCard = ({ patientData, appointments = [], treatmentPlan = [] })
 
   const compareData = (current, previous, field) => {
     if (!previous) return { isEqual: true };
-    
+
     const currentValue = current?.[field] ?? null;
     const previousValue = previous?.[field] ?? null;
-    const isCurrentEmpty = currentValue === null || currentValue === undefined || currentValue === '' || currentValue === '-NO-DATA-';
-    const isPreviousEmpty = previousValue === null || previousValue === undefined || previousValue === '' || previousValue === '-NO-DATA-';
-    
+    const isCurrentEmpty =
+      currentValue === null ||
+      currentValue === undefined ||
+      currentValue === '' ||
+      currentValue === '-NO-DATA-';
+    const isPreviousEmpty =
+      previousValue === null ||
+      previousValue === undefined ||
+      previousValue === '' ||
+      previousValue === '-NO-DATA-';
+
     if (isCurrentEmpty && isPreviousEmpty) {
       return { isEqual: true, currentValue, previousValue };
     }
@@ -197,19 +208,18 @@ const PatientInfoCard = ({ patientData, appointments = [], treatmentPlan = [] })
     }
     return { isEqual: currentValue === previousValue, currentValue, previousValue };
   };
-  
 
   function formatLastUpdated(date) {
     if (!date) return 'Never';
-    
-    const options = { 
-      year: 'numeric', 
-      month: 'short', 
-      day: 'numeric', 
-      hour: '2-digit', 
-      minute: '2-digit' 
+
+    const options = {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
     };
-    
+
     return date.toLocaleDateString('en-US', options);
   }
 
@@ -227,10 +237,10 @@ const PatientInfoCard = ({ patientData, appointments = [], treatmentPlan = [] })
           setPreviousEsData(esData);
           setLastUpdated(new Date(timestamp));
         }
-      }      
+      }
       setEsData(response);
       setIsValidating(false);
-    };    
+    };
     dispatch({
       type: PATIENT_ACTIONS.GET_PATIENT_DATA,
       payload: {
@@ -325,7 +335,10 @@ const PatientInfoCard = ({ patientData, appointments = [], treatmentPlan = [] })
                 Patient ID: {patientData.patientID}
               </Typography>
               {lastUpdated && (
-                <Typography variant="caption" sx={{ display: 'flex', alignItems: 'center', mt: 0.5 }}>
+                <Typography
+                  variant="caption"
+                  sx={{ display: 'flex', alignItems: 'center', mt: 0.5 }}
+                >
                   <HistoryIcon fontSize="inherit" sx={{ mr: 0.5 }} />
                   Last Sync: {formatLastUpdated(lastUpdated)}
                 </Typography>
@@ -347,8 +360,8 @@ const PatientInfoCard = ({ patientData, appointments = [], treatmentPlan = [] })
                   },
                 }}
               >
-                { previousEsData ? 'Update ES Data' : 'Fetch ES Data'}
-                </Button>
+                {previousEsData ? 'Update ES Data' : 'Fetch ES Data'}
+              </Button>
             </Grid>
           </Grid>
         </Box>
@@ -386,7 +399,11 @@ const PatientInfoCard = ({ patientData, appointments = [], treatmentPlan = [] })
                       label={item.label}
                       value={item.key ? patientData[item.key] : item.value}
                       emphasized={item.emphasized}
-                      comparison={esData && previousEsData ? compareData(esData, previousEsData, item.key) : null}
+                      comparison={
+                        esData && previousEsData
+                          ? compareData(esData, previousEsData, item.key)
+                          : null
+                      }
                     />
                   </Grid>
                 ))}
@@ -423,7 +440,11 @@ const PatientInfoCard = ({ patientData, appointments = [], treatmentPlan = [] })
                       label={item.label}
                       value={patientData[item.key]}
                       emphasized={item.emphasized}
-                      comparison={esData && previousEsData ? compareData(esData, previousEsData, item.key) : null}
+                      comparison={
+                        esData && previousEsData
+                          ? compareData(esData, previousEsData, item.key)
+                          : null
+                      }
                     />
                   </Grid>
                 ))}
@@ -459,7 +480,11 @@ const PatientInfoCard = ({ patientData, appointments = [], treatmentPlan = [] })
                       label={item.label}
                       value={patientData[item.key]}
                       emphasized={item.emphasized}
-                      comparison={esData && previousEsData ? compareData(esData, previousEsData, item.key) : null}
+                      comparison={
+                        esData && previousEsData
+                          ? compareData(esData, previousEsData, item.key)
+                          : null
+                      }
                     />
                   </Grid>
                 ))}
@@ -624,8 +649,22 @@ const InsuranceHistoryTable = ({ data }) => {
 
 const TreatmentPlanTable = ({ data }) => {
   const [expandedRows, setExpandedRows] = useState({});
+  const [filteredData, setFilteredData] = useState([]);
+  const [dateFilter, setDateFilter] = useState('all');
+  const [availableDates, setAvailableDates] = useState([]);
+
+  useEffect(() => {
+    if (data && data.length) {
+      setFilteredData(data);
+
+      // Extract unique dates for filter dropdown
+      const uniqueDates = [...new Set(data.map((item) => item.datePlanned))].sort();
+      setAvailableDates(uniqueDates);
+    }
+  }, [data]);
 
   const truncateText = (text, maxLength = 50) => {
+    if (!text) return '-';
     if (text.length <= maxLength) return text;
     return `${text.slice(0, maxLength)}...`;
   };
@@ -638,6 +677,8 @@ const TreatmentPlanTable = ({ data }) => {
   };
 
   const formatDate = (date) => {
+    if (!date) return '-';
+
     const months = [
       'Jan',
       'Feb',
@@ -658,51 +699,106 @@ const TreatmentPlanTable = ({ data }) => {
     return formattedDate;
   };
 
+  const handleDateFilterChange = (event) => {
+    const selectedDate = event.target.value;
+    setDateFilter(selectedDate);
+
+    if (selectedDate === 'all') {
+      setFilteredData(data);
+    } else {
+      setFilteredData(data.filter((row) => row.datePlanned === selectedDate));
+    }
+  };
+
   return (
-    <TableContainer component={Paper} className="mt-4 shadow-sm">
-      <Table className="min-w-full">
-        <TableHead>
-          <TableRow className="bg-gray-50">
-            <TableCell className="font-semibold">Service Code</TableCell>
-            <TableCell className="font-semibold">date of treatment plan</TableCell>
-            <TableCell className="font-semibold">Description</TableCell>
-            <TableCell className="font-semibold">Tooth No.</TableCell>
-            <TableCell className="font-semibold">Status</TableCell>
-            <TableCell className="font-semibold">Fee</TableCell>
-            <TableCell className="font-semibold"> Est Primary</TableCell>
-            <TableCell className="font-semibold"> Est Secondary</TableCell>
-            <TableCell className="font-semibold max-w-md">Appointment Date</TableCell>
-            <TableCell className="font-semibold max-w-md">Out Of Pocket</TableCell>
-          </TableRow>
-        </TableHead>
-        <TableBody>
-          {data.map((row, index) => (
-            <TableRow key={index} className={index % 2 === 0 ? 'bg-white' : 'bg-gray-50'}>
-              <TableCell>{row.serviceCode}</TableCell>
-              <TableCell>{formatDate(row.datePlanned)}</TableCell>
-              <TableCell className="max-w-md">
-                <div style={{ cursor: 'pointer' }} onClick={() => toggleRowExpansion(index)}>
-                  {expandedRows[index] ? (
-                    <div className="whitespace-pre-line">{row?.description}</div>
-                  ) : (
-                    <Tooltip title="Click to show more" arrow>
-                      <div className="whitespace-pre-line">{truncateText(row?.description)}</div>
-                    </Tooltip>
-                  )}
-                </div>
-              </TableCell>
-              <TableCell>{row.tooth || '-'}</TableCell>
-              <TableCell>{row.status}</TableCell>
-              <TableCell>{row.fee}</TableCell>
-              <TableCell>{row.estimatedPrimary}</TableCell>
-              <TableCell>{row.estimatedSecondary}</TableCell>
-              <TableCell>{formatDate(row.treatmentPlan)}</TableCell>
-              <TableCell>{row.outOfPocket}</TableCell>
+    <>
+      <Box sx={{ mb: 2, display: 'flex', alignItems: 'center' }}>
+        <FormControl size="small" sx={{ minWidth: 200, mr: 2 }}>
+          <InputLabel id="date-filter-label">Filter by Treatment Plan Date</InputLabel>
+          <Select
+            labelId="date-filter-label"
+            id="date-filter"
+            value={dateFilter}
+            label="Filter by Treatment Plan Date"
+            onChange={handleDateFilterChange}
+          >
+            <MenuItem value="all">All Dates</MenuItem>
+            {availableDates.map((date) => (
+              <MenuItem key={date} value={date}>
+                {formatDate(date)}
+              </MenuItem>
+            ))}
+          </Select>
+        </FormControl>
+
+        {dateFilter !== 'all' && (
+          <Chip
+            label={`Showing ${filteredData.length} treatments`}
+            variant="outlined"
+            color="primary"
+            onDelete={() => {
+              setDateFilter('all');
+              setFilteredData(data);
+            }}
+          />
+        )}
+      </Box>
+
+      <TableContainer component={Paper} className="mt-4 shadow-sm">
+        <Table className="min-w-full">
+          <TableHead>
+            <TableRow className="bg-gray-50">
+              <TableCell className="font-semibold">Service Code</TableCell>
+              <TableCell className="font-semibold">Date of Treatment Plan</TableCell>
+              <TableCell className="font-semibold">Description</TableCell>
+              <TableCell className="font-semibold">Tooth No.</TableCell>
+              <TableCell className="font-semibold">Status</TableCell>
+              <TableCell className="font-semibold">Fee</TableCell>
+              <TableCell className="font-semibold">Est Primary</TableCell>
+              <TableCell className="font-semibold">Est Secondary</TableCell>
+              <TableCell className="font-semibold max-w-md">Appointment Date</TableCell>
+              <TableCell className="font-semibold max-w-md">Out Of Pocket</TableCell>
             </TableRow>
-          ))}
-        </TableBody>
-      </Table>
-    </TableContainer>
+          </TableHead>
+          <TableBody>
+            {filteredData.map((row, index) => (
+              <TableRow key={index} className={index % 2 === 0 ? 'bg-white' : 'bg-gray-50'}>
+                <TableCell>{row.serviceCode}</TableCell>
+                <TableCell>{formatDate(row.datePlanned)}</TableCell>
+                <TableCell className="max-w-md">
+                  <div style={{ cursor: 'pointer' }} onClick={() => toggleRowExpansion(index)}>
+                    {expandedRows[index] ? (
+                      <div className="whitespace-pre-line">{row?.description}</div>
+                    ) : (
+                      <Tooltip title="Click to show more" arrow>
+                        <div className="whitespace-pre-line">{truncateText(row?.description)}</div>
+                      </Tooltip>
+                    )}
+                  </div>
+                </TableCell>
+                <TableCell>{row.tooth || '-'}</TableCell>
+                <TableCell>{row.status}</TableCell>
+                <TableCell>{row.fee}</TableCell>
+                <TableCell>{row.estimatedPrimary}</TableCell>
+                <TableCell>{row.estimatedSecondary}</TableCell>
+                <TableCell>{formatDate(row.treatmentPlan)}</TableCell>
+                <TableCell>{row.outOfPocket}</TableCell>
+              </TableRow>
+            ))}
+            {filteredData.length === 0 && (
+              <TableRow>
+                <TableCell colSpan={10} align="center" sx={{ py: 3 }}>
+                  <Typography variant="body2" color="text.secondary">
+                    No treatment plans found for the selected date.
+                  </Typography>
+                </TableCell>
+              </TableRow>
+            )}
+          </TableBody>
+        </Table>
+      </TableContainer>
+    </>
   );
 };
+
 export default PatientInfoCard;
