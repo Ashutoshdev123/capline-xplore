@@ -27,6 +27,7 @@ import TeamPermissionsMapping from 'src/pages/admin/team-permissions-mapping';
 import Aliases from 'src/pages/admin/alias';
 import UserAliasMapping from 'src/pages/admin/user-alias-mapping';
 import AliasPermissionsMapping from 'src/pages/admin/alias-permissions-mapping';
+import SupportView from 'src/pages/support/support';
 
 export const HmoPcs = lazy(() => import('src/pages/admin/hmo-pcs'));
 export const HmoInsurance = lazy(() => import('src/pages/admin/hmo-insurance'));
@@ -50,6 +51,7 @@ export const Page404 = lazy(() => import('src/pages/page-not-found'));
 
 const protectedRoutes = [
   { path: '/analytics', element: <AnalyticsView /> },
+  {path:'/support', element: <SupportView />},
   { path: '/patient-search', element: <PatientSearch /> },
   { path: '/capline-gpt', element: <ChatApp /> },
   { path: '/profile', element: <Profile /> },

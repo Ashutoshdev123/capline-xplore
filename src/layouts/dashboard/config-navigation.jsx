@@ -17,6 +17,7 @@ import EditCalendarIcon from '@mui/icons-material/EditCalendar';
 import LocalHospitalIcon from '@mui/icons-material/LocalHospital';
 import ServiceCodeIcon from '@mui/icons-material/SettingsSuggest';
 import DatasetTwoToneIcon from '@mui/icons-material/DatasetTwoTone';
+import LiveHelpTwoToneIcon from '@mui/icons-material/LiveHelpTwoTone';
 import SummarizeTwoToneIcon from '@mui/icons-material/SummarizeTwoTone';
 import AdminPanelSettingsTwoToneIcon from '@mui/icons-material/AdminPanelSettingsTwoTone';
 
@@ -190,6 +191,11 @@ const navConfig = [
     title: 'Schedule Appointment',
     path: '/schedule-appointment',
     icon: <EditCalendarIcon />,
+  },
+  {
+    title: 'Need Help',
+    path: '/support',
+    icon: <LiveHelpTwoToneIcon />,
   },
 ];
 
