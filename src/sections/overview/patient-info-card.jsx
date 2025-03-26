@@ -280,7 +280,7 @@ const PatientInfoCard = ({ patientData, appointments = [], treatmentPlan = [] })
       { label: 'Work Phone', key: 'workPhone' },
       { label: 'Mobile Phone', key: 'cellularPhone' },
       { label: 'Full Address', value: getFullAddress(patientData) },
-      { label: 'Recall Date', value: appointments[0]?.nextRecallDate },
+      { label: 'Next Recall Date', value: appointments[0]?.nextRecallDate },
     ],
     primaryInsurance: [
       { label: 'Subscriber Name', key: 'subscirberName', emphasized: true },
