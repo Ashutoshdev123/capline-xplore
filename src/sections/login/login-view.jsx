@@ -18,9 +18,9 @@ import {
   Stack,
   alpha,
   Divider,
-  keyframes,
   TextField,
   Container,
+  keyframes,
   Typography,
   IconButton,
   InputAdornment,
@@ -41,6 +41,22 @@ const LoginSchema = Yup.object().shape({
     .min(4, 'Password must be at least 4 characters')
     .required('Password is required'),
 });
+
+const glow = keyframes`
+0% {
+  box-shadow: 0 0 5px rgba(88, 199, 250, 0.5), 0 0 10px rgba(88, 199, 250, 0.5), 0 0 15px rgba(88, 199, 250, 0.5);
+}
+50% {
+  box-shadow: 0 0 20px rgba(88, 199, 250, 1), 0 0 30px rgba(88, 199, 250, 1), 0 0 40px rgba(88, 199, 250, 1);
+}
+100% {
+  box-shadow: 0 0 5px rgba(88, 199, 250, 0.5), 0 0 10px rgba(88, 199, 250, 0.5), 0 0 15px rgba(88, 199, 250, 0.5);
+}
+`;
+
+const GlowingCard = styled(Card)(() => ({
+  animation: `${glow} 5s infinite`,
+}));
 
 export default function LoginView() {
   const theme = useTheme();
@@ -72,22 +88,6 @@ export default function LoginView() {
   const handleGoogleLogin = () => {
     window.open(`${import.meta.env.VITE_APP_BASE_URL}${AUTH_API_ROUTES.GOOGLE_LOGIN}`, '_self');
   };
-
-  const glow = keyframes`
-  0% {
-    box-shadow: 0 0 5px rgba(88, 199, 250, 0.5), 0 0 10px rgba(88, 199, 250, 0.5), 0 0 15px rgba(88, 199, 250, 0.5);
-  }
-  50% {
-    box-shadow: 0 0 20px rgba(88, 199, 250, 1), 0 0 30px rgba(88, 199, 250, 1), 0 0 40px rgba(88, 199, 250, 1);
-  }
-  100% {
-    box-shadow: 0 0 5px rgba(88, 199, 250, 0.5), 0 0 10px rgba(88, 199, 250, 0.5), 0 0 15px rgba(88, 199, 250, 0.5);
-  }
-`;
-
-  const GlowingCard = styled(Card)(() => ({
-    animation: `${glow} 5s infinite`,
-  }));
 
   // useEffect(() => {
   //   const container = document.getElementById('snow-container');
@@ -238,7 +238,7 @@ export default function LoginView() {
   // }, []);
 
   return (
-    <Container maxWidth={false} disableGutters>
+    <Container maxWidth={false} disableGutters sx={{ overflow: 'hidden' }}>
       {/* <div
         id="snow-container"
         style={{
@@ -270,11 +270,12 @@ export default function LoginView() {
             color: alpha('#000', 0.6),
             imgUrl: '/assets/background/background_1.jpg',
           }),
-          height: 1,
+          height: '100vh',
+          overflow: 'hidden',
         }}
       >
         <Container maxWidth="sm">
-          <Stack spacing={4} justifyContent="center" alignItems="center" minHeight="100vh" py={4}>
+          <Stack spacing={4} justifyContent="center" alignItems="center" height="100vh">
             <GlowingCard
               sx={{
                 width: '100%',
@@ -288,12 +289,13 @@ export default function LoginView() {
                 elevation={24}
                 sx={{
                   p: 4,
-                  paddingBottom: 8,
+                  paddingBottom: 6,
                   width: '100%',
                   borderRadius: 2,
                   background: theme.palette.background.paper,
                   backdropFilter: 'blur(8px)',
                   boxShadow: theme.customShadows?.card || 'none',
+                  overflow: 'hidden'
                 }}
               >
                 <Stack spacing={1} alignItems="center">
@@ -347,10 +349,7 @@ export default function LoginView() {
                             ),
                             endAdornment: (
                               <InputAdornment position="end">
-                                <IconButton
-                                  onClick={() => setShowPassword(!showPassword)}
-                                  edge="end"
-                                >
+                                <IconButton onClick={() => setShowPassword(!showPassword)} edge="end">
                                   <Iconify
                                     icon={showPassword ? 'eva:eye-fill' : 'eva:eye-off-fill'}
                                   />
