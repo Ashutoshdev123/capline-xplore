@@ -9,4 +9,5 @@ export const SCHEDULE_APPOINTMENT_ACTIONS = {
   GET_AUDIT_TEAM_DETAILS: 'appointment/getAuditTeamDetails',
   UPSERT_AUDIT_TEAM_SECTION: 'appointment/updateAuditTeamDetails',
   UPDATE_PAGINATION: 'appointment/updatePagination',
+  GET_IV_TEAM_PRODUCTION: 'appointment/getIvTeamProduction',
 };

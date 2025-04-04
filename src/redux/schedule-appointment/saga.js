@@ -153,6 +153,47 @@ export function* GET_AUDIT_TEAM_DETAILS({ payload }) {
     });
   }
 }
+export function* GET_IV_TEAM_PRODUCTION({ payload }) {
+  try {
+    // Set loading state
+    yield put({
+      type: SCHEDULE_APPOINTMENT_ACTIONS.SET_STATE,
+      payload: { loading: true },
+    });
+
+    // Make API call
+    const response = yield doApiCall(
+      appointmentService.getIvUserProductionByOfficeAndDate,
+      payload,
+      SCHEDULE_APPOINTMENT_ACTIONS.SET_STATE
+    );
+
+    if (response.success) {
+      const { data } = response;
+      yield put({
+        type: SCHEDULE_APPOINTMENT_ACTIONS.SET_STATE,
+        payload: {
+          ivTeamProduction: data,
+          loading: false,
+        },
+      });
+    } else {
+      // Handle error
+      yield put({
+        type: SCHEDULE_APPOINTMENT_ACTIONS.SET_STATE,
+        payload: { loading: false },
+      });
+    }
+  } catch (error) {
+    // Handle exception
+    yield put({
+      type: SCHEDULE_APPOINTMENT_ACTIONS.SET_STATE,
+      payload: { loading: false },
+    });
+  } finally {
+    payload.cb();
+  }
+}
 
 export function* UPDATE_PAGINATION({ payload }) {
   yield put({
@@ -181,5 +222,6 @@ export function* scheduleAppointmentSaga() {
     takeEvery(SCHEDULE_APPOINTMENT_ACTIONS.GET_AUDIT_TEAM_DETAILS, GET_AUDIT_TEAM_DETAILS),
     takeEvery(SCHEDULE_APPOINTMENT_ACTIONS.UPSERT_AUDIT_TEAM_SECTION, UPSERT_AUDIT_TEAM_SECTION),
     takeEvery(SCHEDULE_APPOINTMENT_ACTIONS.UPDATE_PAGINATION, UPDATE_PAGINATION),
+    takeEvery(SCHEDULE_APPOINTMENT_ACTIONS.GET_IV_TEAM_PRODUCTION, GET_IV_TEAM_PRODUCTION),
   ]);
 }

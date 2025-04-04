@@ -10,6 +10,7 @@ const initialState = {
   ivTeamDetails: null,
   pitTeamDetails: null,
   auditTeamDetails: null,
+  ivTeamProduction: null,
   pagination: {
     currentPage: 1,
     totalPages: 1,

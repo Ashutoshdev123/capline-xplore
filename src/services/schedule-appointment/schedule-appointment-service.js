@@ -58,4 +58,11 @@ export class ScheduleAppointmentAPIService {
       `${SCHEDULE_APPOINTMENT_API_ROUTES.AUDIT_APPOINTMENT_DETAILS}?${queryString.stringify(queryParams)}`
     );
   };
+
+  // Production Count APIs
+  getIvUserProductionByOfficeAndDate = async ({ queryParams }) => {
+    return this.client.get(
+      `${SCHEDULE_APPOINTMENT_API_ROUTES.IV_TEAM_PRODUCTION}?${queryString.stringify(queryParams)}`
+    );
+  };
 }

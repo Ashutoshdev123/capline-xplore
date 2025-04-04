@@ -6,8 +6,10 @@ import TeamsIcon from '@mui/icons-material/Diversity1';
 import InsightsIcon from '@mui/icons-material/Insights';
 import MedicateIcon from '@mui/icons-material/Vaccines';
 import AliasIcon from '@mui/icons-material/Attribution';
+import GridViewIcon from '@mui/icons-material/GridView';
 import DashboardIcon from '@mui/icons-material/Dashboard';
 import InsuranceIcon from '@mui/icons-material/Newspaper';
+import TableViewIcon from '@mui/icons-material/TableView';
 import PermissionsIcon from '@mui/icons-material/Checklist';
 import CredentialingIcon from '@mui/icons-material/Contacts';
 import HmoPcsIcon from '@mui/icons-material/DisplaySettings';
@@ -191,6 +193,18 @@ const navConfig = [
     title: 'Schedule Appointment',
     path: '/schedule-appointment',
     icon: <EditCalendarIcon />,
+    children: [
+      {
+        title: 'Tracker',
+        path: '/schedule-appointment/tracker',
+        icon: <TableViewIcon />,
+      },
+      {
+        title: 'Admin',
+        path: '/schedule-appointment/production',
+        icon: <GridViewIcon />,
+      },
+    ],
   },
   {
     title: 'Need Help',

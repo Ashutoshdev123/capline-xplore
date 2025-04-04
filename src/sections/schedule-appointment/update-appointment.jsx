@@ -222,6 +222,7 @@ const AppointmentDetailModal = ({ open, onClose, appointmentData, refetch }) => 
         esUpdateRequiredByPIT: values.esUpdateRequiredByPIT === 'YES',
         completedDate: new Date(), // Current date
         completedBy: userDetails?.name || userDetails?.email || '',
+        adminDetailsId: userDetails?.id,
         // Add callbacks for success/failure handling
         onSuccess: () => {
           setLoading(false);
@@ -538,6 +539,7 @@ const AppointmentDetailModal = ({ open, onClose, appointmentData, refetch }) => 
         remarks: values.remarks,
         auditDate: new Date(), // Current date
         auditorName: userDetails?.name || userDetails?.email || '',
+        adminDetailsId: userDetails?.id,
       };
 
       await dispatch({
@@ -942,7 +944,7 @@ const AppointmentDetailModal = ({ open, onClose, appointmentData, refetch }) => 
                   <Grid item xs={4}>
                     <TextField
                       fullWidth
-                      type="datetime-local"
+                      type="date"
                       name="dateOfCallMade"
                       label="Date of Call Made"
                       value={pitTeamFormik.values.dateOfCallMade}
@@ -955,7 +957,7 @@ const AppointmentDetailModal = ({ open, onClose, appointmentData, refetch }) => 
                         pitTeamFormik.touched.dateOfCallMade && pitTeamFormik.errors.dateOfCallMade
                       }
                       InputLabelProps={{ shrink: true }}
-                      InputProps={{ readOnly: true }} // Make it read-only but keep the datetime picker style
+                      // InputProps={{ readOnly: true }} // Make it read-only but keep the datetime picker style
                     />
                   </Grid>
                   <Grid item xs={4}>
@@ -973,7 +975,7 @@ const AppointmentDetailModal = ({ open, onClose, appointmentData, refetch }) => 
                         pitTeamFormik.touched.agentNameForCall &&
                         pitTeamFormik.errors.agentNameForCall
                       }
-                      disabled={true} // Disable the field
+                      // disabled={true} // Disable the field
                     />
                   </Grid>
                   <Grid item xs={4}>
@@ -1043,7 +1045,7 @@ const AppointmentDetailModal = ({ open, onClose, appointmentData, refetch }) => 
                   <Grid item xs={4}>
                     <TextField
                       fullWidth
-                      type="datetime-local"
+                      type="date"
                       name="dateOfFollowUpTextSent"
                       label="Date of Follow-up Text Sent"
                       value={pitTeamFormik.values.dateOfFollowUpTextSent}
@@ -1057,7 +1059,7 @@ const AppointmentDetailModal = ({ open, onClose, appointmentData, refetch }) => 
                         pitTeamFormik.errors.dateOfFollowUpTextSent
                       }
                       InputLabelProps={{ shrink: true }}
-                      InputProps={{ readOnly: true }} // Make it read-only
+                      // InputProps={{ readOnly: true }} // Make it read-only
                     />
                   </Grid>
                   <Grid item xs={4}>
@@ -1148,7 +1150,7 @@ const AppointmentDetailModal = ({ open, onClose, appointmentData, refetch }) => 
                   <Grid item xs={6}>
                     <TextField
                       fullWidth
-                      type="datetime-local"
+                      type="date"
                       name="dateWorked"
                       label="Date Worked"
                       value={pitTeamFormik.values.dateWorked}
