@@ -19,6 +19,7 @@ import {
   TableHead,
   TextField,
   IconButton,
+  Autocomplete,
   TableContainer,
   InputAdornment,
   TablePagination,
@@ -38,6 +39,9 @@ const HmoPcsView = () => {
   const [updateModalConfig, setUpdateModalConfig] = useState({ open: false, pcs: null });
   const [isOpenCreateModal, setOpenCreateModal] = useState(false);
   const queryDebounceValue = useDebounce(query, 500);
+  const { hmoInsurances } = useSelector((state) => state.hmoInsuranceReducer);
+  const [insuranceQuery, setInsuranceQuery] = useState('');
+  const [selectedInsurance, setSelectedInsurance] = useState(null);
 
   const fetchAllPcs = () => {
     dispatch({
@@ -47,14 +51,18 @@ const HmoPcsView = () => {
           perPage: pagination?.perPage || 10,
           page: pagination?.currentPage || 1,
           query,
+          insuranceId: selectedInsurance?.uuid || undefined,
         },
       },
     });
   };
+  const filteredPcsList = selectedInsurance
+    ? hmoPcsList.filter((pcs) => pcs.insurance?.name === selectedInsurance.insuranceName)
+    : hmoPcsList;
 
   useEffect(() => {
     fetchAllPcs();
-  }, [pagination.currentPage, pagination.perPage, queryDebounceValue]);
+  }, [pagination.currentPage, pagination.perPage, queryDebounceValue, selectedInsurance]);
 
   const openUpdateModal = (pcs) => {
     setUpdateModalConfig({
@@ -100,20 +108,66 @@ const HmoPcsView = () => {
       <Stack spacing={3}>
         {/* Filters */}
         <Stack direction="row" justifyContent="space-between">
-          <TextField
-            size="small"
-            placeholder="Search PCS..."
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            InputProps={{
-              startAdornment: (
-                <InputAdornment position="start">
-                  <SearchIcon fontSize="small" />
-                </InputAdornment>
-              ),
-            }}
-            sx={{ width: 300 }}
-          />
+          <Stack direction="row" justifyContent="space-between">
+            <Stack direction="row" spacing={2} alignItems="center">
+              <Autocomplete
+                getOptionLabel={(option) => option.insuranceName}
+                options={hmoInsurances}
+                sx={{ width: 300 }}
+                ListboxProps={{
+                  sx: {
+                    maxHeight: '300px',
+                    minWidth: 400,
+                    border: '1px solid #e0e0e0',
+                    borderRadius: '8px',
+                    boxShadow: '10px 10px 5px 0px rgba(0,0,0,0.75)',
+                    '& .MuiAutocomplete-option': {
+                      borderBottom: '1px solid #f0f0f0',
+                      '&:last-child': {
+                        borderBottom: 'none',
+                      },
+                    },
+                  },
+                }}
+                renderOption={(props, option) => (
+                  <li {...props}>
+                    <Box>
+                      <Box>{option.insuranceName}</Box>
+                    </Box>
+                  </li>
+                )}
+                renderInput={(params) => (
+                  <TextField
+                    {...params}
+                    label="Select Insurance"
+                    value={insuranceQuery}
+                    onChange={(e) => setInsuranceQuery(e.target.value)}
+                    variant="outlined"
+                    size="small"
+                  />
+                )}
+                value={selectedInsurance}
+                onChange={(event, newValue) => {
+                  setSelectedInsurance(newValue);
+                }}
+                isOptionEqualToValue={(option, value) => option.uuid === value.uuid}
+              />
+              <TextField
+                size="small"
+                placeholder="Search PCS..."
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                InputProps={{
+                  startAdornment: (
+                    <InputAdornment position="start">
+                      <SearchIcon fontSize="small" />
+                    </InputAdornment>
+                  ),
+                }}
+                sx={{ width: 300 }}
+              />
+            </Stack>
+          </Stack>
 
           <Button
             variant="contained"
@@ -139,7 +193,7 @@ const HmoPcsView = () => {
               </TableRow>
             </TableHead>
             <TableBody>
-              {hmoPcsList.map((pcs) => (
+              {filteredPcsList.map((pcs) => (
                 <TableRow sx={{ textTransform: 'capitalize' }} key={pcs.id}>
                   <TableCell>{pcs?.pcsName}</TableCell>
                   <TableCell>{pcs?.pcsId}</TableCell>

@@ -46,8 +46,16 @@ export function* GET_INSURANCE_BY_ID({ payload }) {
 export function* CREATE_INSURANCE({ payload }) {
   const response = yield doApiCall(evService.createInsurance, payload, INSURANCE_ACTIONS.SET_STATE);
   if (response.success) {
-    toast.success('Insurance Created successfully');
-    payload.onSuccess();
+    if (response.data && response.data.status === 'duplicate') {
+      if (payload.onDuplicate) {
+        yield payload.onDuplicate(response.data);
+      } else {
+        toast.error('Duplicate insurance detected, but no handler defined.');
+      }
+    } else {
+      toast.success('Insurance Created successfully');
+      payload.onSuccess(response.data);
+    }
   } else {
     payload.onFailure();
   }
