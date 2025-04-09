@@ -18,7 +18,6 @@ import {
   TableBody,
   TableCell,
   TableHead,
-  TextField,
   CardHeader,
   Typography,
   CardContent,
@@ -72,7 +71,11 @@ const ScheduleAppointmentProduction = () => {
   const formatDate = (dateString) => {
     if (!dateString) return '';
     const date = new Date(dateString);
-    return date.toLocaleDateString();
+    return date.toLocaleDateString('en-US', {
+      month: '2-digit',
+      day: '2-digit',
+      year: 'numeric'
+    });
   };
 
   // Monitor changes to ivTeamProduction to update loading state
@@ -206,7 +209,7 @@ const ScheduleAppointmentProduction = () => {
                 label="From Date"
                 value={startDate}
                 onChange={(newDate) => setStartDate(newDate)}
-                renderInput={(params) => <TextField {...params} fullWidth />}
+                format="MM/dd/yyyy" 
                 slotProps={{
                   textField: {
                     fullWidth: true,
@@ -224,7 +227,7 @@ const ScheduleAppointmentProduction = () => {
                 label="To Date"
                 value={endDate}
                 onChange={(newDate) => setEndDate(newDate)}
-                renderInput={(params) => <TextField {...params} fullWidth />}
+                format="MM/dd/yyyy" 
                 slotProps={{
                   textField: {
                     fullWidth: true,

@@ -7,11 +7,16 @@
 /* eslint-disable react/prop-types */
 import * as Yup from 'yup';
 import { isNaN } from 'lodash';
+import { format } from 'date-fns';
 import { useFormik } from 'formik';
+import enUS from 'date-fns/locale/en-US';
 import { useState, useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 
+import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
+import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns';
+import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import {
   Box,
   Grid,
@@ -224,9 +229,39 @@ const AppointmentDetailModal = ({ open, onClose, appointmentData, refetch }) => 
         completedBy: userDetails?.name || userDetails?.email || '',
         adminDetailsId: userDetails?.id,
         // Add callbacks for success/failure handling
-        onSuccess: () => {
+        onSuccess: (response) => {
           setLoading(false);
           setExpanded(false);
+
+          // Update local state immediately
+          const updatedIvDetails = {
+            ...ivTeamDetails,
+            id: response?.id || ivTeamDetails?.id,
+            patientFoundOnPortal: values.patientFoundOnPortal === 'YES',
+            statusOfCoverage: values.statusOfCoverage,
+            planType: values.planType,
+            remarksByIVTeam: values.remarksByIVTeam,
+            callBackRequired: values.callBackRequired === 'YES',
+            esUpdateRequiredByPIT: values.esUpdateRequiredByPIT === 'YES',
+          };
+
+          // Update both appointments and appointmentsByOffice arrays
+          dispatch({
+            type: SCHEDULE_APPOINTMENT_ACTIONS.UPDATE_APPOINTMENT_DETAILS,
+            payload: {
+              esAppointmentId: appointmentData.esAppointmentId,
+              details: { ivDetails: updatedIvDetails },
+            },
+          });
+
+          dispatch({
+            type: SCHEDULE_APPOINTMENT_ACTIONS.UPDATE_APPOINTMENT_BY_OFFICE_DETAILS,
+            payload: {
+              esAppointmentId: appointmentData.esAppointmentId,
+              details: { ivDetails: updatedIvDetails },
+            },
+          });
+
           // Refetch data to ensure we have the latest
           dispatch({
             type: SCHEDULE_APPOINTMENT_ACTIONS.GET_IV_TEAM_DETAILS,
@@ -318,8 +353,44 @@ const AppointmentDetailModal = ({ open, onClose, appointmentData, refetch }) => 
         completedDate: new Date(),
         completedBy: userDetails?.name || userDetails?.email || '',
         // Add callbacks
-        onSuccess: () => {
+        onSuccess: (response) => {
           setLoading(false);
+
+          // Update local state immediately
+          const updatedPitDetails = {
+            ...pitTeamDetails,
+            id: response?.id || pitTeamDetails?.id,
+            followUpRemarksByPIT: pitTeamFormik.values.followUpRemarksByPIT,
+            notesToBeEnteredInES: pitTeamFormik.values.notesToBeEnteredInES,
+            textMessage: pitTeamFormik.values.textMessage,
+            dateOfCallMade: pitTeamFormik.values.dateOfCallMade,
+            agentNameForCall: pitTeamFormik.values.agentNameForCall,
+            firstEsUpdateRequiredByPit: pitTeamFormik.values.firstEsUpdateRequiredByPit === 'YES',
+            // Include existing values for other fields
+            followUpText: pitTeamDetails?.followUpText || pitTeamFormik.values.followUpText,
+            dateOfFollowUpTextSent:
+              pitTeamDetails?.dateOfFollowUpTextSent || pitTeamFormik.values.dateOfFollowUpTextSent,
+            agentNameForFollowUp:
+              pitTeamDetails?.agentNameForFollowUp || pitTeamFormik.values.agentNameForFollowUp,
+          };
+
+          // Update both appointments and appointmentsByOffice arrays
+          dispatch({
+            type: SCHEDULE_APPOINTMENT_ACTIONS.UPDATE_APPOINTMENT_DETAILS,
+            payload: {
+              esAppointmentId: appointmentData.esAppointmentId,
+              details: { pitDetails: updatedPitDetails },
+            },
+          });
+
+          dispatch({
+            type: SCHEDULE_APPOINTMENT_ACTIONS.UPDATE_APPOINTMENT_BY_OFFICE_DETAILS,
+            payload: {
+              esAppointmentId: appointmentData.esAppointmentId,
+              details: { pitDetails: updatedPitDetails },
+            },
+          });
+
           // Refetch data to ensure we have the latest
           dispatch({
             type: SCHEDULE_APPOINTMENT_ACTIONS.GET_PIT_TEAM_DETAILS,
@@ -403,18 +474,74 @@ const AppointmentDetailModal = ({ open, onClose, appointmentData, refetch }) => 
         dateWorked: pitTeamDetails?.dateWorked || pitTeamFormik.values.dateWorked,
         completedDate: new Date(),
         completedBy: userDetails?.name || userDetails?.email || '',
+        onSuccess: (response) => {
+          setLoading(false);
+
+          // Update local state immediately
+          const updatedPitDetails = {
+            ...pitTeamDetails,
+            id: response?.id || pitTeamDetails?.id,
+            // Include first section data
+            followUpRemarksByPIT:
+              pitTeamDetails?.followUpRemarksByPIT || pitTeamFormik.values.followUpRemarksByPIT,
+            notesToBeEnteredInES:
+              pitTeamDetails?.notesToBeEnteredInES || pitTeamFormik.values.notesToBeEnteredInES,
+            textMessage: pitTeamDetails?.textMessage || pitTeamFormik.values.textMessage,
+            dateOfCallMade: pitTeamDetails?.dateOfCallMade || pitTeamFormik.values.dateOfCallMade,
+            agentNameForCall:
+              pitTeamDetails?.agentNameForCall || pitTeamFormik.values.agentNameForCall,
+            firstEsUpdateRequiredByPit:
+              pitTeamDetails?.firstEsUpdateRequiredByPit ||
+              pitTeamFormik.values.firstEsUpdateRequiredByPit === 'YES',
+            // Second section data
+            followUpText: pitTeamFormik.values.followUpText,
+            dateOfFollowUpTextSent: pitTeamFormik.values.dateOfFollowUpTextSent,
+            agentNameForFollowUp: pitTeamFormik.values.agentNameForFollowUp,
+            secondEsUpdateRequiredByPit: pitTeamFormik.values.secondEsUpdateRequiredByPit === 'YES',
+            // Include scheduling data
+            schedulingAgentName:
+              pitTeamDetails?.schedulingAgentName || pitTeamFormik.values.schedulingAgentName,
+            dateWorked: pitTeamDetails?.dateWorked || pitTeamFormik.values.dateWorked,
+            completedDate: new Date(),
+            completedBy: userDetails?.name || userDetails?.email || '',
+          };
+
+          // Update both appointments and appointmentsByOffice arrays
+          dispatch({
+            type: SCHEDULE_APPOINTMENT_ACTIONS.UPDATE_APPOINTMENT_DETAILS,
+            payload: {
+              esAppointmentId: appointmentData.esAppointmentId,
+              details: { pitDetails: updatedPitDetails },
+            },
+          });
+
+          dispatch({
+            type: SCHEDULE_APPOINTMENT_ACTIONS.UPDATE_APPOINTMENT_BY_OFFICE_DETAILS,
+            payload: {
+              esAppointmentId: appointmentData.esAppointmentId,
+              details: { pitDetails: updatedPitDetails },
+            },
+          });
+
+          // Optionally refetch to ensure data consistency
+          dispatch({
+            type: SCHEDULE_APPOINTMENT_ACTIONS.GET_PIT_TEAM_DETAILS,
+            payload: {
+              queryParams: { esAppointmentId: appointmentData.esAppointmentId },
+            },
+          });
+        },
+        onFailure: () => {
+          setLoading(false);
+        },
       };
 
       await dispatch({
         type: SCHEDULE_APPOINTMENT_ACTIONS.UPSERT_PIT_TEAM_SECTION,
         payload,
       });
-
-      // Optionally collapse the section or show success message
-      // setExpanded(false);
     } catch (error) {
       console.error('PIT Second Follow-up submission error:', error);
-    } finally {
       setLoading(false);
     }
   };
@@ -475,22 +602,80 @@ const AppointmentDetailModal = ({ open, onClose, appointmentData, refetch }) => 
         dateWorked: pitTeamFormik.values.dateWorked,
         completedDate: new Date(),
         completedBy: userDetails?.name || userDetails?.email || '',
+        onSuccess: (response) => {
+          setLoading(false);
+
+          // Update local state immediately
+          const updatedPitDetails = {
+            ...pitTeamDetails,
+            id: response?.id || pitTeamDetails?.id,
+            // Include first section data
+            followUpRemarksByPIT:
+              pitTeamDetails?.followUpRemarksByPIT || pitTeamFormik.values.followUpRemarksByPIT,
+            notesToBeEnteredInES:
+              pitTeamDetails?.notesToBeEnteredInES || pitTeamFormik.values.notesToBeEnteredInES,
+            textMessage: pitTeamDetails?.textMessage || pitTeamFormik.values.textMessage,
+            dateOfCallMade: pitTeamDetails?.dateOfCallMade || pitTeamFormik.values.dateOfCallMade,
+            agentNameForCall:
+              pitTeamDetails?.agentNameForCall || pitTeamFormik.values.agentNameForCall,
+            firstEsUpdateRequiredByPit:
+              pitTeamDetails?.firstEsUpdateRequiredByPit ||
+              pitTeamFormik.values.firstEsUpdateRequiredByPit === 'YES',
+            // Include second section data
+            followUpText: pitTeamDetails?.followUpText || pitTeamFormik.values.followUpText,
+            dateOfFollowUpTextSent:
+              pitTeamDetails?.dateOfFollowUpTextSent || pitTeamFormik.values.dateOfFollowUpTextSent,
+            agentNameForFollowUp:
+              pitTeamDetails?.agentNameForFollowUp || pitTeamFormik.values.agentNameForFollowUp,
+            secondEsUpdateRequiredByPit:
+              pitTeamDetails?.secondEsUpdateRequiredByPit ||
+              pitTeamFormik.values.secondEsUpdateRequiredByPit === 'YES',
+            // Scheduling section data
+            schedulingAgentName: pitTeamFormik.values.schedulingAgentName,
+            dateWorked: pitTeamFormik.values.dateWorked,
+            completedDate: new Date(),
+            completedBy: userDetails?.name || userDetails?.email || '',
+          };
+
+          // Update both appointments and appointmentsByOffice arrays
+          dispatch({
+            type: SCHEDULE_APPOINTMENT_ACTIONS.UPDATE_APPOINTMENT_DETAILS,
+            payload: {
+              esAppointmentId: appointmentData.esAppointmentId,
+              details: { pitDetails: updatedPitDetails },
+            },
+          });
+
+          dispatch({
+            type: SCHEDULE_APPOINTMENT_ACTIONS.UPDATE_APPOINTMENT_BY_OFFICE_DETAILS,
+            payload: {
+              esAppointmentId: appointmentData.esAppointmentId,
+              details: { pitDetails: updatedPitDetails },
+            },
+          });
+
+          // Optionally refetch to ensure data consistency
+          dispatch({
+            type: SCHEDULE_APPOINTMENT_ACTIONS.GET_PIT_TEAM_DETAILS,
+            payload: {
+              queryParams: { esAppointmentId: appointmentData.esAppointmentId },
+            },
+          });
+        },
+        onFailure: () => {
+          setLoading(false);
+        },
       };
 
       await dispatch({
         type: SCHEDULE_APPOINTMENT_ACTIONS.UPSERT_PIT_TEAM_SECTION,
         payload,
       });
-
-      // Optionally collapse the section or show success message
-      // setExpanded(false);
     } catch (error) {
       console.error('PIT Scheduling submission error:', error);
-    } finally {
       setLoading(false);
     }
   };
-
   // Handle PIT Team submission
   const handlePITTeamSubmit = async (values) => {
     try {
@@ -540,17 +725,47 @@ const AppointmentDetailModal = ({ open, onClose, appointmentData, refetch }) => 
         auditDate: new Date(), // Current date
         auditorName: userDetails?.name || userDetails?.email || '',
         adminDetailsId: userDetails?.id,
+        onSuccess: (response) => {
+          setLoading(false);
+          setExpanded(false);
+
+          // Update local state immediately
+          const updatedAuditDetails = {
+            ...auditTeamDetails,
+            id: response?.id || auditTeamDetails?.id,
+            remarks: values.remarks,
+            auditDate: new Date(),
+            auditorName: userDetails?.name || userDetails?.email || '',
+          };
+
+          // Update both appointments and appointmentsByOffice arrays
+          dispatch({
+            type: SCHEDULE_APPOINTMENT_ACTIONS.UPDATE_APPOINTMENT_DETAILS,
+            payload: {
+              esAppointmentId: appointmentData.esAppointmentId,
+              details: { auditDetails: updatedAuditDetails },
+            },
+          });
+
+          dispatch({
+            type: SCHEDULE_APPOINTMENT_ACTIONS.UPDATE_APPOINTMENT_BY_OFFICE_DETAILS,
+            payload: {
+              esAppointmentId: appointmentData.esAppointmentId,
+              details: { auditDetails: updatedAuditDetails },
+            },
+          });
+        },
+        onFailure: () => {
+          setLoading(false);
+        },
       };
 
       await dispatch({
         type: SCHEDULE_APPOINTMENT_ACTIONS.UPSERT_AUDIT_TEAM_SECTION,
         payload,
       });
-
-      setExpanded(false);
     } catch (error) {
       console.error('Audit Team submission error:', error);
-    } finally {
       setLoading(false);
     }
   };
@@ -942,23 +1157,43 @@ const AppointmentDetailModal = ({ open, onClose, appointmentData, refetch }) => 
                     </FormControl>
                   </Grid>
                   <Grid item xs={4}>
-                    <TextField
-                      fullWidth
-                      type="date"
-                      name="dateOfCallMade"
-                      label="Date of Call Made"
-                      value={pitTeamFormik.values.dateOfCallMade}
-                      onChange={pitTeamFormik.handleChange}
-                      error={
-                        pitTeamFormik.touched.dateOfCallMade &&
-                        Boolean(pitTeamFormik.errors.dateOfCallMade)
-                      }
-                      helperText={
-                        pitTeamFormik.touched.dateOfCallMade && pitTeamFormik.errors.dateOfCallMade
-                      }
-                      InputLabelProps={{ shrink: true }}
-                      // InputProps={{ readOnly: true }} // Make it read-only but keep the datetime picker style
-                    />
+                    <LocalizationProvider dateAdapter={AdapterDateFns} adapterLocale={enUS}>
+                      <DatePicker
+                        label="Date of Call Made"
+                        format="MM/dd/yyyy"
+                        value={
+                          pitTeamFormik.values.dateOfCallMade
+                            ? new Date(pitTeamFormik.values.dateOfCallMade)
+                            : null
+                        }
+                        onChange={(newDate) => {
+                          pitTeamFormik.setFieldValue(
+                            'dateOfCallMade',
+                            newDate ? format(newDate, "yyyy-MM-dd'T'HH:mm") : ''
+                          );
+                        }}
+                        slotProps={{
+                          textField: {
+                            fullWidth: true,
+                            error:
+                              pitTeamFormik.touched.dateOfCallMade &&
+                              Boolean(pitTeamFormik.errors.dateOfCallMade),
+                            helperText:
+                              pitTeamFormik.touched.dateOfCallMade &&
+                              pitTeamFormik.errors.dateOfCallMade,
+                            sx: {
+                              width: '100%',
+                              '& .MuiInputBase-root': {
+                                height: '56px',
+                              },
+                              '& .MuiOutlinedInput-input': {
+                                padding: '13px 14px',
+                              },
+                            },
+                          },
+                        }}
+                      />
+                    </LocalizationProvider>
                   </Grid>
                   <Grid item xs={4}>
                     <TextField
@@ -1043,25 +1278,45 @@ const AppointmentDetailModal = ({ open, onClose, appointmentData, refetch }) => 
                     />
                   </Grid>
                   <Grid item xs={4}>
-                    <TextField
-                      fullWidth
-                      type="date"
-                      name="dateOfFollowUpTextSent"
-                      label="Date of Follow-up Text Sent"
-                      value={pitTeamFormik.values.dateOfFollowUpTextSent}
-                      onChange={pitTeamFormik.handleChange}
-                      error={
-                        pitTeamFormik.touched.dateOfFollowUpTextSent &&
-                        Boolean(pitTeamFormik.errors.dateOfFollowUpTextSent)
-                      }
-                      helperText={
-                        pitTeamFormik.touched.dateOfFollowUpTextSent &&
-                        pitTeamFormik.errors.dateOfFollowUpTextSent
-                      }
-                      InputLabelProps={{ shrink: true }}
-                      // InputProps={{ readOnly: true }} // Make it read-only
-                    />
+                    <LocalizationProvider dateAdapter={AdapterDateFns} adapterLocale={enUS}>
+                      <DatePicker
+                        label="Date of Follow-up Text Sent"
+                        format="MM/dd/yyyy"
+                        value={
+                          pitTeamFormik.values.dateOfFollowUpTextSent
+                            ? new Date(pitTeamFormik.values.dateOfFollowUpTextSent)
+                            : null
+                        }
+                        onChange={(newDate) => {
+                          pitTeamFormik.setFieldValue(
+                            'dateOfFollowUpTextSent',
+                            newDate ? format(newDate, "yyyy-MM-dd'T'HH:mm") : ''
+                          );
+                        }}
+                        slotProps={{
+                          textField: {
+                            fullWidth: true,
+                            error:
+                              pitTeamFormik.touched.dateOfFollowUpTextSent &&
+                              Boolean(pitTeamFormik.errors.dateOfFollowUpTextSent),
+                            helperText:
+                              pitTeamFormik.touched.dateOfFollowUpTextSent &&
+                              pitTeamFormik.errors.dateOfFollowUpTextSent,
+                            sx: {
+                              width: '100%',
+                              '& .MuiInputBase-root': {
+                                height: '56px',
+                              },
+                              '& .MuiOutlinedInput-input': {
+                                padding: '13px 14px',
+                              },
+                            },
+                          },
+                        }}
+                      />
+                    </LocalizationProvider>
                   </Grid>
+
                   <Grid item xs={4}>
                     <TextField
                       fullWidth
@@ -1144,26 +1399,48 @@ const AppointmentDetailModal = ({ open, onClose, appointmentData, refetch }) => 
                         pitTeamFormik.touched.schedulingAgentName &&
                         pitTeamFormik.errors.schedulingAgentName
                       }
-                      disabled={true} // Disable the field
                     />
                   </Grid>
                   <Grid item xs={6}>
-                    <TextField
-                      fullWidth
-                      type="date"
-                      name="dateWorked"
-                      label="Date Worked"
-                      value={pitTeamFormik.values.dateWorked}
-                      onChange={pitTeamFormik.handleChange}
-                      error={
-                        pitTeamFormik.touched.dateWorked && Boolean(pitTeamFormik.errors.dateWorked)
-                      }
-                      helperText={
-                        pitTeamFormik.touched.dateWorked && pitTeamFormik.errors.dateWorked
-                      }
-                      InputLabelProps={{ shrink: true }}
-                      InputProps={{ readOnly: true }} // Make it read-only
-                    />
+                    <LocalizationProvider dateAdapter={AdapterDateFns} adapterLocale={enUS}>
+                      <DatePicker
+                        label="Date Worked"
+                        format="MM/dd/yyyy"
+                        value={
+                          pitTeamFormik.values.dateWorked
+                            ? new Date(pitTeamFormik.values.dateWorked)
+                            : null
+                        }
+                        onChange={(newDate) => {
+                          pitTeamFormik.setFieldValue(
+                            'dateWorked',
+                            newDate ? format(newDate, "yyyy-MM-dd'T'HH:mm") : ''
+                          );
+                        }}
+                        slotProps={{
+                          textField: {
+                            fullWidth: true,
+                            error:
+                              pitTeamFormik.touched.dateWorked &&
+                              Boolean(pitTeamFormik.errors.dateWorked),
+                            helperText:
+                              pitTeamFormik.touched.dateWorked && pitTeamFormik.errors.dateWorked,
+                            InputProps: {
+                              readOnly: true,
+                            },
+                            sx: {
+                              width: '100%',
+                              '& .MuiInputBase-root': {
+                                height: '56px',
+                              },
+                              '& .MuiOutlinedInput-input': {
+                                padding: '13px 14px',
+                              },
+                            },
+                          },
+                        }}
+                      />
+                    </LocalizationProvider>
                   </Grid>
                 </Grid>
                 <Box sx={{ mt: 2, display: 'flex', justifyContent: 'flex-end' }}>

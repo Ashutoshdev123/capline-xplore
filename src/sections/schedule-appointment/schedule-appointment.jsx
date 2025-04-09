@@ -1,13 +1,17 @@
 /* eslint-disable no-nested-ternary */
 /* eslint-disable react-hooks/exhaustive-deps */
 import { format } from 'date-fns';
+import enUS from 'date-fns/locale/en-US';
 import { useDispatch, useSelector } from 'react-redux';
 import React, { useMemo, useState, useEffect } from 'react';
 
 import SearchIcon from '@mui/icons-material/Search';
 import ResetIcon from '@mui/icons-material/RestartAlt';
+import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import FilterListIcon from '@mui/icons-material/FilterList';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
+import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns';
+import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import {
   Box,
   Grid,
@@ -205,7 +209,8 @@ const ScheduleAppointmentView = () => {
     uniqueStatusOfCoverage,
     uniquePlanTypes,
   } = useMemo(() => {
-    const baseData = filter.officeId ? appointmentsByOffice : appointments;
+    const baseData =
+      filter.officeId || filter.appointmentDate ? appointmentsByOffice : appointments;
     const remarksSet = new Set();
     const textMessageSet = new Set();
     const agentNameSet = new Set();
@@ -338,6 +343,7 @@ const ScheduleAppointmentView = () => {
     appointmentsByOffice,
     filter.officeId,
     filter.insuranceName,
+    filter.appointmentDate,
     filter.pitRemarks,
     filter.textMessage,
     filter.agentNameForCall,
@@ -384,18 +390,29 @@ const ScheduleAppointmentView = () => {
           </Box>
 
           <Box sx={{ width: '12rem' }}>
-            <Typography variant="subtitle2" sx={{ mb: 0.5 }}>
-              Appointment Date
-            </Typography>
-            <TextField
-              type="date"
-              size="small"
-              value={filter.appointmentDate}
-              onChange={(e) => setFilter((prev) => ({ ...prev, appointmentDate: e.target.value }))}
-              sx={{ width: '100%' }}
-              InputLabelProps={{ shrink: true }}
-            />
-          </Box>
+  <Typography variant="subtitle2" sx={{ mb: 0.5 }}>
+    Appointment Date
+  </Typography>
+  <LocalizationProvider dateAdapter={AdapterDateFns} adapterLocale={enUS}>
+    <DatePicker
+      format="MM/dd/yyyy"
+      value={filter.appointmentDate ? new Date(filter.appointmentDate) : null}
+      onChange={(newDate) => {
+        setFilter((prev) => ({ 
+          ...prev, 
+          appointmentDate: newDate ? format(newDate, 'yyyy-MM-dd') : ''
+        }));
+      }}
+      slotProps={{
+        textField: {
+          size: "small",
+          fullWidth: true,
+          sx: { width: '100%' }
+        }
+      }}
+    />
+  </LocalizationProvider>
+</Box>
 
           <Box sx={{ width: '20rem' }}>
             <Typography variant="subtitle2" sx={{ mb: 0.5 }}>
