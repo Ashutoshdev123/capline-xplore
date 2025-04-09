@@ -1,13 +1,17 @@
 /* eslint-disable no-nested-ternary */
 /* eslint-disable react-hooks/exhaustive-deps */
 import { format } from 'date-fns';
+import enUS from 'date-fns/locale/en-US';
 import { useDispatch, useSelector } from 'react-redux';
 import React, { useMemo, useState, useEffect } from 'react';
 
 import SearchIcon from '@mui/icons-material/Search';
 import ResetIcon from '@mui/icons-material/RestartAlt';
+import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import FilterListIcon from '@mui/icons-material/FilterList';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
+import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns';
+import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import {
   Box,
   Grid,
@@ -49,6 +53,7 @@ const ScheduleAppointmentView = () => {
     followUpText: '', // Filter for Follow Up Text
     esUpdateRequired: '', // Filter for ES Update Required By PIT
     statusOfCoverage: '', // Filter for Status of Coverage
+    planType: '', // Filter for Plan Type
   });
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedAppointment, setSelectedAppointment] = useState(null);
@@ -77,7 +82,7 @@ const ScheduleAppointmentView = () => {
   };
 
   const fetchAppointmentsByOffice = () => {
-    if (filter.officeId) {
+    if (filter.officeId || filter.appointmentDate) {
       dispatch({
         type: SCHEDULE_APPOINTMENT_ACTIONS.GET_APPOINTMENT_BY_OFFICE_AND_DATE,
         payload: {
@@ -111,18 +116,24 @@ const ScheduleAppointmentView = () => {
   }, []);
 
   useEffect(() => {
-    if (pagination.currentPage && pagination.perPage) {
+    if (
+      filter.officeId ||
+      filter.appointmentDate ||
+      (pagination.currentPage && pagination.perPage)
+    ) {
       dispatch({
-        type: SCHEDULE_APPOINTMENT_ACTIONS.GET_ALL_APPOINTMENT,
+        type: SCHEDULE_APPOINTMENT_ACTIONS.GET_APPOINTMENT_BY_OFFICE_AND_DATE,
         payload: {
           queryParams: {
             page: pagination.currentPage,
             perPage: pagination.perPage,
+            officeId: filter?.officeId,
+            appointmentDate: filter?.appointmentDate,
           },
         },
       });
     }
-  }, [pagination.currentPage]);
+  }, [pagination.currentPage, filter?.officeId, filter?.appointmentDate]);
 
   useEffect(() => {
     fetchAppointmentsByOffice();
@@ -131,11 +142,13 @@ const ScheduleAppointmentView = () => {
   const handleChangeRowsPerPage = (event) => {
     const newPerPage = parseInt(event.target.value, 10);
     dispatch({
-      type: SCHEDULE_APPOINTMENT_ACTIONS.GET_ALL_APPOINTMENT,
+      type: SCHEDULE_APPOINTMENT_ACTIONS.GET_APPOINTMENT_BY_OFFICE_AND_DATE,
       payload: {
         queryParams: {
           page: 1,
           perPage: newPerPage,
+          officeId: filter?.officeId,
+          appointmentDate: filter?.appointmentDate,
         },
       },
     });
@@ -164,6 +177,7 @@ const ScheduleAppointmentView = () => {
       followUpText: '',
       esUpdateRequired: '',
       statusOfCoverage: '',
+      planType: '',
     });
     setQuery('');
     setExpandedFilters(false);
@@ -171,7 +185,8 @@ const ScheduleAppointmentView = () => {
 
   // Extract unique insurance names from appointment data
   const uniqueInsuranceNames = useMemo(() => {
-    const baseData = filter.officeId ? appointmentsByOffice : appointments;
+    const baseData =
+      filter.officeId || filter.appointmentDate ? appointmentsByOffice : appointments;
     const insuranceSet = new Set();
 
     if (baseData && baseData.length > 0) {
@@ -183,7 +198,7 @@ const ScheduleAppointmentView = () => {
     }
 
     return Array.from(insuranceSet).sort();
-  }, [appointments, appointmentsByOffice, filter.officeId]);
+  }, [appointments, appointmentsByOffice, filter.officeId, filter.appointmentDate]);
 
   // Extract unique values for filtering from pitDetails and ivDetails
   const {
@@ -192,13 +207,16 @@ const ScheduleAppointmentView = () => {
     uniqueAgentNames,
     uniqueFollowUpTexts,
     uniqueStatusOfCoverage,
+    uniquePlanTypes,
   } = useMemo(() => {
-    const baseData = filter.officeId ? appointmentsByOffice : appointments;
+    const baseData =
+      filter.officeId || filter.appointmentDate ? appointmentsByOffice : appointments;
     const remarksSet = new Set();
     const textMessageSet = new Set();
     const agentNameSet = new Set();
     const followUpTextSet = new Set();
     const statusOfCoverageSet = new Set();
+    const planTypeSet = new Set();
 
     if (baseData && baseData.length > 0) {
       baseData.forEach((appointment) => {
@@ -226,6 +244,11 @@ const ScheduleAppointmentView = () => {
         if (appointment.ivDetails?.statusOfCoverage) {
           statusOfCoverageSet.add(appointment.ivDetails.statusOfCoverage);
         }
+
+        // Extract Plan Type from ivDetails
+        if (appointment.ivDetails?.planType) {
+          planTypeSet.add(appointment.ivDetails.planType);
+        }
       });
     }
 
@@ -235,12 +258,13 @@ const ScheduleAppointmentView = () => {
       uniqueAgentNames: Array.from(agentNameSet).sort(),
       uniqueFollowUpTexts: Array.from(followUpTextSet).sort(),
       uniqueStatusOfCoverage: Array.from(statusOfCoverageSet).sort(),
+      uniquePlanTypes: Array.from(planTypeSet).sort(),
     };
   }, [appointments, appointmentsByOffice, filter.officeId]);
 
   // Filter data based on selected filters
   const filteredData = useMemo(() => {
-    let result = filter.officeId ? appointmentsByOffice : appointments;
+    let result = filter.officeId || filter.appointmentDate ? appointmentsByOffice : appointments;
 
     // Apply insurance name filter
     if (filter.insuranceName && result && result.length > 0) {
@@ -294,6 +318,11 @@ const ScheduleAppointmentView = () => {
       );
     }
 
+    // Apply Plan Type filter
+    if (filter.planType && result && result.length > 0) {
+      result = result.filter((appointment) => appointment.ivDetails?.planType === filter.planType);
+    }
+
     // Apply search query filter
     if (query && result && result.length > 0) {
       const lowerCaseQuery = query.toLowerCase().trim();
@@ -314,12 +343,14 @@ const ScheduleAppointmentView = () => {
     appointmentsByOffice,
     filter.officeId,
     filter.insuranceName,
+    filter.appointmentDate,
     filter.pitRemarks,
     filter.textMessage,
     filter.agentNameForCall,
     filter.followUpText,
     filter.esUpdateRequired,
     filter.statusOfCoverage,
+    filter.planType,
     debouncedQuery,
   ]);
 
@@ -359,18 +390,29 @@ const ScheduleAppointmentView = () => {
           </Box>
 
           <Box sx={{ width: '12rem' }}>
-            <Typography variant="subtitle2" sx={{ mb: 0.5 }}>
-              Appointment Date
-            </Typography>
-            <TextField
-              type="date"
-              size="small"
-              value={filter.appointmentDate}
-              onChange={(e) => setFilter((prev) => ({ ...prev, appointmentDate: e.target.value }))}
-              sx={{ width: '100%' }}
-              InputLabelProps={{ shrink: true }}
-            />
-          </Box>
+  <Typography variant="subtitle2" sx={{ mb: 0.5 }}>
+    Appointment Date
+  </Typography>
+  <LocalizationProvider dateAdapter={AdapterDateFns} adapterLocale={enUS}>
+    <DatePicker
+      format="MM/dd/yyyy"
+      value={filter.appointmentDate ? new Date(filter.appointmentDate) : null}
+      onChange={(newDate) => {
+        setFilter((prev) => ({ 
+          ...prev, 
+          appointmentDate: newDate ? format(newDate, 'yyyy-MM-dd') : ''
+        }));
+      }}
+      slotProps={{
+        textField: {
+          size: "small",
+          fullWidth: true,
+          sx: { width: '100%' }
+        }
+      }}
+    />
+  </LocalizationProvider>
+</Box>
 
           <Box sx={{ width: '20rem' }}>
             <Typography variant="subtitle2" sx={{ mb: 0.5 }}>
@@ -437,11 +479,28 @@ const ScheduleAppointmentView = () => {
                 </Select>
               </Grid>
 
+              {/* Filter for Plan Type - New addition */}
+              <Grid item xs={12} md={3}>
+                <Select
+                  size="small"
+                  value={filter.planType}
+                  onChange={(e) => setFilter((prev) => ({ ...prev, planType: e.target.value }))}
+                  displayEmpty
+                  sx={{ width: '100%' }}
+                >
+                  <MenuItem value="">All Plan Types</MenuItem>
+                  {uniquePlanTypes.map((planType) => (
+                    <MenuItem key={planType} value={planType}>
+                      {planType}
+                    </MenuItem>
+                  ))}
+                </Select>
+              </Grid>
+
               <Grid item xs={12} md={3}>
                 <Select
                   size="small"
                   value={filter.insuranceName}
-                  // label="Insurance Name"
                   onChange={(e) =>
                     setFilter((prev) => ({ ...prev, insuranceName: e.target.value }))
                   }
@@ -561,6 +620,7 @@ const ScheduleAppointmentView = () => {
                 <TableCell>SSN</TableCell>
                 <TableCell>Insurance Name</TableCell>
                 <TableCell>Status of Coverage</TableCell>
+                <TableCell>Plan Type</TableCell>
                 <TableCell>PIT Remarks</TableCell>
                 <TableCell>Text Status</TableCell>
                 <TableCell>Agent</TableCell>
@@ -575,7 +635,27 @@ const ScheduleAppointmentView = () => {
                     onClick={() => handleRowClick(appointment)}
                     sx={{
                       cursor: 'pointer',
-                      '&:hover': { backgroundColor: 'rgba(0, 0, 0, 0.04)' },
+                      backgroundColor:
+                        appointment.auditDetails && Object.keys(appointment.auditDetails).length > 0
+                          ? '#D3FCD2'
+                          : appointment.pitDetails && Object.keys(appointment.pitDetails).length > 0
+                            ? '#FFF5CC'
+                            : appointment.ivDetails && Object.keys(appointment.ivDetails).length > 0
+                              ? '#B3ECE5'
+                              : 'inherit',
+                      '&:hover': {
+                        backgroundColor:
+                          appointment.auditDetails &&
+                          Object.keys(appointment.auditDetails).length > 0
+                            ? '#bedd9a'
+                            : appointment.pitDetails &&
+                                Object.keys(appointment.pitDetails).length > 0
+                              ? '#FFE6B3'
+                              : appointment.ivDetails &&
+                                  Object.keys(appointment.ivDetails).length > 0
+                                ? '#A3D1D5'
+                                : 'rgba(0, 0, 0, 0.04)',
+                      },
                     }}
                   >
                     <TableCell>{appointment.office.officeName}</TableCell>
@@ -591,6 +671,7 @@ const ScheduleAppointmentView = () => {
                     <TableCell>{appointment.ssn}</TableCell>
                     <TableCell>{appointment.insuranceName}</TableCell>
                     <TableCell>{appointment.ivDetails?.statusOfCoverage || '-'}</TableCell>
+                    <TableCell>{appointment.ivDetails?.planType || '-'}</TableCell>
                     <TableCell>{appointment.pitDetails?.followUpRemarksByPIT || '-'}</TableCell>
                     <TableCell>{appointment.pitDetails?.textMessage || '-'}</TableCell>
                     <TableCell>{appointment.pitDetails?.agentNameForCall || '-'}</TableCell>
@@ -605,7 +686,7 @@ const ScheduleAppointmentView = () => {
                 ))
               ) : (
                 <TableRow>
-                  <TableCell colSpan={14} align="center">
+                  <TableCell colSpan={15} align="center">
                     No appointments found
                   </TableCell>
                 </TableRow>
@@ -613,7 +694,7 @@ const ScheduleAppointmentView = () => {
             </TableBody>
           </Table>
           <TablePagination
-            rowsPerPageOptions={[5, 10, 25]}
+            rowsPerPageOptions={[25, 50, 100]}
             component="div"
             count={pagination?.total || 0}
             rowsPerPage={pagination?.perPage || 10}

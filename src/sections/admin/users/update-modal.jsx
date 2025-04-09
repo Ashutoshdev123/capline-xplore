@@ -99,7 +99,7 @@ const UpdateModal = ({ open, refetch, onClose, user, roles = [], onUpdate, onDel
         name: user.name || '',
         email: user.email || '',
         mobileNumber: user.mobileNumber || '',
-        roleId: roles?.find((r) => r.name === user.role)?.id || '',
+        roleId: roles?.find((r) => r.alias === user.role)?.id || '',
         teamId: teams?.find((t) => t.name === user.team?.name)?.id || '',
       });
     }

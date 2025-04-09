@@ -43,7 +43,12 @@ export const HmoForm = lazy(() => import('src/pages/hmo-form/hmo-form'));
 export const HmoFormSearchPage = lazy(() => import('src/pages/hmo-form/hmo-form-search'));
 export const HmoFormRuleEngine = lazy(() => import('src/pages/hmo-form/hmo-form-rule-engine'));
 export const ServiceCodesHmo = lazy(() => import('src/pages/admin/hmo-service-codes'));
-export const ScheduleAppointment = lazy(() => import('src/pages/schedule-appointment'));
+export const ScheduleAppointmentTracker = lazy(
+  () => import('src/pages/schedule-appointment/schedule-appointment')
+);
+export const ScheduleAppointmentProduction = lazy(
+  () => import('src/pages/schedule-appointment/sat-production')
+);
 
 export const Page404 = lazy(() => import('src/pages/page-not-found'));
 
@@ -51,7 +56,7 @@ export const Page404 = lazy(() => import('src/pages/page-not-found'));
 
 const protectedRoutes = [
   { path: '/analytics', element: <AnalyticsView /> },
-  {path:'/support', element: <SupportView />},
+  { path: '/support', element: <SupportView /> },
   { path: '/patient-search', element: <PatientSearch /> },
   { path: '/capline-gpt', element: <ChatApp /> },
   { path: '/profile', element: <Profile /> },
@@ -130,7 +135,8 @@ const protectedRoutes = [
   { path: 'hmo/hmo-form', element: <HmoForm /> },
   { path: 'hmo/hmo-search', element: <HmoFormSearchPage /> },
   { path: 'hmo/rule-engine', element: <HmoFormRuleEngine /> },
-  { path: '/schedule-appointment', element: <ScheduleAppointment /> },
+  { path: 'schedule-appointment/tracker', element: <ScheduleAppointmentTracker /> },
+  { path: 'schedule-appointment/production', element: <ScheduleAppointmentProduction /> },
 ];
 
 export default function Router() {

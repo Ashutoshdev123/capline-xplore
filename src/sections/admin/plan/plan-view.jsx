@@ -96,7 +96,7 @@ const PlanView = () => {
     dispatch({
       type: PLAN_ACTIONS.DELETE_PLAN,
       payload: {
-        queryParams: { id: deleteDialog.id },
+        id: deleteDialog.id, // Direct placement of id in the payload
         onSuccess: () => {
           setDeleteDialog({ open: false, id: null });
           fetchPlans();
@@ -217,7 +217,6 @@ const PlanView = () => {
               <TableRow>
                 <TableCell>Employer Name</TableCell>
                 <TableCell>Insurance</TableCell>
-                <TableCell>Plan Type</TableCell>
                 <TableCell>Group Number</TableCell>
                 <TableCell>Annual Max</TableCell>
                 <TableCell>Status</TableCell>
@@ -231,7 +230,6 @@ const PlanView = () => {
                   <TableCell sx={{ textTransform: 'capitalize' }}>
                     {plan?.insurance?.name || ''}
                   </TableCell>
-                  <TableCell>{plan.planType}</TableCell>
                   <TableCell>{plan.groupNumber}</TableCell>
                   <TableCell>{plan.annualMax}</TableCell>
                   <TableCell>

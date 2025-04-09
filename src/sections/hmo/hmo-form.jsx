@@ -369,8 +369,14 @@ const HMOForm = () => {
       });
     }
   }, [formDataFromSearch, dispatch]);
-  
 
+  const handleDateChange = (setFieldValue, fieldName) => (newValue) => {
+    const formattedDate = newValue
+      ? `${newValue.getFullYear()}-${String(newValue.getMonth() + 1).padStart(2, '0')}-${String(newValue.getDate()).padStart(2, '0')}`
+      : null;
+    handleOfficeOrDateChange(setFieldValue)({ target: { value: formattedDate } }, fieldName);
+  };
+  
   return (
     <Container maxWidth="xl">
       <Divider />
@@ -475,17 +481,7 @@ const HMOForm = () => {
                               ? new Date(values[FORM_FIELDS.APPOINTMENT_DATE])
                               : null
                           }
-                          onChange={(newValue) => {
-                            const event = {
-                              target: {
-                                value: newValue ? newValue.toISOString().split('T')[0] : null,
-                              },
-                            };
-                            handleOfficeOrDateChange(setFieldValue)(
-                              event,
-                              FORM_FIELDS.APPOINTMENT_DATE
-                            );
-                          }}
+                          onChange={handleDateChange(setFieldValue, FORM_FIELDS.APPOINTMENT_DATE)}
                           slotProps={{
                             textField: {
                               error:
@@ -716,12 +712,7 @@ const HMOForm = () => {
                               ? new Date(values[FORM_FIELDS.PATIENT_DOB])
                               : null
                           }
-                          onChange={(newValue) => {
-                            setFieldValue(
-                              FORM_FIELDS.PATIENT_DOB,
-                              newValue ? newValue.toISOString().split('T')[0] : null
-                            );
-                          }}
+                          onChange={handleDateChange(setFieldValue, FORM_FIELDS.PATIENT_DOB)}
                           slotProps={{
                             textField: {
                               error:
@@ -840,12 +831,7 @@ const HMOForm = () => {
                               ? new Date(values[FORM_FIELDS.SUBSCRIBER_DOB])
                               : null
                           }
-                          onChange={(newValue) => {
-                            setFieldValue(
-                              FORM_FIELDS.SUBSCRIBER_DOB,
-                              newValue ? newValue.toISOString().split('T')[0] : null
-                            );
-                          }}
+                          onChange={handleDateChange(setFieldValue, FORM_FIELDS.SUBSCRIBER_DOB)}
                           slotProps={{
                             textField: {
                               error:
@@ -925,12 +911,7 @@ const HMOForm = () => {
                               ? new Date(values[FORM_FIELDS.VERIFIED_DATE])
                               : null
                           }
-                          onChange={(newValue) => {
-                            setFieldValue(
-                              FORM_FIELDS.VERIFIED_DATE,
-                              newValue ? newValue.toISOString().split('T')[0] : null
-                            );
-                          }}
+                          onChange={handleDateChange(setFieldValue, FORM_FIELDS.VERIFIED_DATE)}
                           slotProps={{
                             textField: {
                               error:

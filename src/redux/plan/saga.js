@@ -55,15 +55,25 @@ export function* GET_PLAN_BY_INSURANCE_ID({ payload }) {
   }
 }
 
+
 export function* CREATE_PLAN({ payload }) {
   const response = yield doApiCall(planService.createPlan, payload, PLAN_ACTIONS.SET_STATE);
   if (response.success) {
-    toast.success('Plan Created successfully');
-    payload.onSuccess();
+    if (response.data && response.data.status === 'duplicate') {
+      if (payload.onDuplicate) {
+        yield payload.onDuplicate(response.data);
+      } else {
+        toast.error('Duplicate plan detected, but no handler defined.');
+      }
+    } else {
+      toast.success('Plan Created successfully');
+      payload.onSuccess(response.data);
+    }
   } else {
     payload.onFailure();
   }
 }
+
 
 export function* UPDATE_PLAN({ payload }) {
   const response = yield doApiCall(planService.updatePlan, payload, PLAN_ACTIONS.SET_STATE);

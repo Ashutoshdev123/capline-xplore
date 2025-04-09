@@ -26,7 +26,6 @@ import { PLAN_ACTIONS } from 'src/redux/plan/action';
 
 const validationSchema = Yup.object({
   employerName: Yup.string().required('Employer name is required'),
-  planType: Yup.string().required('Group name is required'),
   groupNumber: Yup.string().required('Group number is required'),
   annual_max: Yup.string().required('Annual max is required'),
 });
@@ -40,7 +39,6 @@ const UpdatePlan = ({ open, onClose, plan, refetch }) => {
   const formik = useFormik({
     initialValues: {
       employerName: '',
-      planType: '',
       groupNumber: '',
       annualMax: '',
       ormLink: '',
@@ -70,7 +68,6 @@ const UpdatePlan = ({ open, onClose, plan, refetch }) => {
       const insurance = insurances.find((i) => i.id === plan.insurance.id);
       formik.setValues({
         employerName: plan.employerName || '',
-        planType: plan?.planType || '',
         groupNumber: plan.groupNumber || '',
         annual_max: plan.annualMax || '',
         orm_link: plan.ormLink || '',
@@ -120,24 +117,6 @@ const UpdatePlan = ({ open, onClose, plan, refetch }) => {
               onChange={formik.handleChange}
               error={formik.touched.employerName && Boolean(formik.errors.employerName)}
               helperText={formik.touched.employerName && formik.errors.employerName}
-              InputProps={{
-                sx: {
-                  padding: '4px 8px',
-                  '& input': {
-                    padding: '8px 12px',
-                  },
-                },
-              }}
-            />
-
-            <TextField
-              fullWidth
-              name="planType"
-              label="Plan Type"
-              value={formik.values.planType}
-              onChange={formik.handleChange}
-              error={formik.touched.planType && Boolean(formik.errors.planType)}
-              helperText={formik.touched.planType && formik.errors.planType}
               InputProps={{
                 sx: {
                   padding: '4px 8px',

@@ -45,8 +45,16 @@ export function* CREATE_SERVICE_CODE({ payload }) {
     SERVICE_CODE_ACTIONS.SET_STATE
   );
   if (response.success) {
-    toast.success('Service Code Created successfully');
-    payload.onSuccess();
+    if (response.data && response.data.status === 'duplicate') {
+      if (payload.onDuplicate) {
+        yield payload.onDuplicate(response.data);
+      } else {
+        toast.error('Duplicate service code detected, but no handler defined.');
+      }
+    } else {
+      toast.success('Service Code Created successfully');
+      payload.onSuccess(response.data);
+    }
   } else {
     payload.onFailure();
   }
