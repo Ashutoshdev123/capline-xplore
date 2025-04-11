@@ -21,6 +21,8 @@ import ServiceCodeIcon from '@mui/icons-material/SettingsSuggest';
 import DatasetTwoToneIcon from '@mui/icons-material/DatasetTwoTone';
 import LiveHelpTwoToneIcon from '@mui/icons-material/LiveHelpTwoTone';
 import SummarizeTwoToneIcon from '@mui/icons-material/SummarizeTwoTone';
+import PermPhoneMsgTwoToneIcon from '@mui/icons-material/PermPhoneMsgTwoTone';
+import ContactPhoneOutlinedIcon from '@mui/icons-material/ContactPhoneOutlined';
 import AdminPanelSettingsTwoToneIcon from '@mui/icons-material/AdminPanelSettingsTwoTone';
 
 import SvgColor from 'src/components/svg-color';
@@ -202,6 +204,23 @@ const navConfig = [
       {
         title: 'Admin',
         path: '/schedule-appointment/production',
+        icon: <GridViewIcon />,
+      },
+    ],
+  },
+  {
+    title: 'PIT Guided Tool',
+    path: '/pit-gt',
+    icon: <ContactPhoneOutlinedIcon />,
+    children: [
+      {
+        title: 'Call Flow',
+        path: '/pit-gt/call-flow',
+        icon: <PermPhoneMsgTwoToneIcon />,
+      },
+      {
+        title: 'Admin Panel',
+        path: '/pit-gt/admin-panel',
         icon: <GridViewIcon />,
       },
     ],
