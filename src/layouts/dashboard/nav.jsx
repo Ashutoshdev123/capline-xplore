@@ -83,7 +83,7 @@ export default function Nav({ openNav, onCloseNav }) {
         },
       }}
     >
-      <Logo disabledLink sx={{ mt: 3, ml: 4 }} />
+      <Logo disabledLink sx={{ mt: 3, ml: 4 ,mb:2}} />
       {renderMenu}
       <Box sx={{ flexGrow: 1 }} />
     </Scrollbar>
