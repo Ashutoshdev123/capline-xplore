@@ -1,0 +1,67 @@
+import { all, put, takeEvery } from 'redux-saga/effects';
+
+import { PitGtAPIService } from 'src/services/pit-guided-tool/pit-guided-tool-services';
+
+// eslint-disable-next-line import/no-cycle
+import { doApiCall } from '../helper';
+import { PIT_GT_ACTIONS } from './action';
+
+const pitGtAPIService = new PitGtAPIService();
+
+export function* GET_SESSION({ payload }) {
+  const response = yield doApiCall(
+    pitGtAPIService.getAllSessions,
+    payload,
+    PIT_GT_ACTIONS.SET_STATE
+  );
+  if (response.success) {
+    const {
+      data,
+      meta: { pagination },
+    } = response;
+    yield put({
+      type: PIT_GT_ACTIONS.SET_STATE,
+      payload: {
+        clients: data,
+        pagination,
+      },
+    });
+  }
+}
+
+export function* GET_RESPONSE_BY_SESSION({ payload }) {
+  const response = yield doApiCall(
+    pitGtAPIService.getAllResponsesBySession,
+    payload,
+    PIT_GT_ACTIONS.SET_STATE
+  );
+  if (response.success) {
+    const { data } = response;
+    yield put({
+      type: PIT_GT_ACTIONS.SET_STATE,
+      payload: {
+        client: data,
+      },
+    });
+  }
+}
+export function* UPDATE_PAGINATION({ payload }) {
+  yield put({
+    type: PIT_GT_ACTIONS.SET_STATE,
+    payload: {
+      pagination: {
+        currentPage: payload.pagination.currentPage,
+        perPage: payload.pagination.perPage,
+        total: payload.pagination.total,
+      },
+    },
+  });
+}
+
+export function* pitGtSaga() {
+  yield all([
+    takeEvery(PIT_GT_ACTIONS.GET_SESSION, GET_SESSION),
+    takeEvery(PIT_GT_ACTIONS.GET_RESPONSE_BY_SESSION, GET_RESPONSE_BY_SESSION),
+    takeEvery(PIT_GT_ACTIONS.UPDATE_PAGINATION, UPDATE_PAGINATION),
+  ]);
+}
