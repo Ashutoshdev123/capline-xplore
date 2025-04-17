@@ -9,23 +9,31 @@ import { PIT_GT_ACTIONS } from './action';
 const pitGtAPIService = new PitGtAPIService();
 
 export function* GET_SESSION({ payload }) {
-  const response = yield doApiCall(
-    pitGtAPIService.getAllSessions,
-    payload,
-    PIT_GT_ACTIONS.SET_STATE
-  );
-  if (response.success) {
-    const {
-      data,
-      meta: { pagination },
-    } = response;
-    yield put({
-      type: PIT_GT_ACTIONS.SET_STATE,
-      payload: {
-        clients: data,
-        pagination,
-      },
-    });
+  try {
+    const response = yield doApiCall(
+      pitGtAPIService.getAllSessions,
+      payload,
+      PIT_GT_ACTIONS.SET_STATE
+    );
+
+    if (response && response.success) {
+      const {
+        data,
+        // pagination: { pagination },
+      } = response;
+
+      console.log('###dispatching data to redux:', data);
+
+      yield put({
+        type: PIT_GT_ACTIONS.SET_STATE,
+        payload: {
+          session: data.data, // Make sure this matches your reducer state key
+          // pagination,
+        },
+      });
+    }
+  } catch (error) {
+    console.error('Error in GET_SESSION saga:', error);
   }
 }
 
@@ -40,7 +48,7 @@ export function* GET_RESPONSE_BY_SESSION({ payload }) {
     yield put({
       type: PIT_GT_ACTIONS.SET_STATE,
       payload: {
-        client: data,
+        response: data, // Change client to response
       },
     });
   }
