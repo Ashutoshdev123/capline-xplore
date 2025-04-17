@@ -7,5 +7,5 @@ export const PIT_GT_API_ROUTES = {
   COMPLETE_SESSION: '/pit-gt/complete-session',
   SUBMIT_RESPONSE: '/pit-gt/submit-response',
   GET_SESSION: '/pit-gt/get-session',
-  GET_RESPONSE_BY_SESSION: '/pit-gt/get-session-by-response',
+  GET_RESPONSE_BY_SESSION: '/pit-gt/get-session-by-response/:id',
 };

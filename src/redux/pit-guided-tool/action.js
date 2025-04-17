@@ -4,4 +4,3 @@ export const PIT_GT_ACTIONS = {
   GET_RESPONSE_BY_SESSION: 'pitGt/getAllResponsesBySession',
   UPDATE_PAGINATION: 'pitGt/updatePagination',
 };
-console.log('###PIT_GT_ACTIONS loaded:', PIT_GT_ACTIONS);

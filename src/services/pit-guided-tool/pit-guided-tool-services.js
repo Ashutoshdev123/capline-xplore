@@ -20,14 +20,14 @@ export class PitGtAPIService {
 
   getAllResponsesBySession = async ({ queryParams }) => {
     return this.client.get(
-      `${PIT_GT_API_ROUTES.GET_RESPONSE_BY_SESSION}?${queryString.stringify(queryParams)}`
+      PIT_GT_API_ROUTES.GET_RESPONSE_BY_SESSION.replace(':id', queryParams.sessionId)
     );
   };
 
-  //   // IV Team Section APIs
-  //   createIvTeamSection = async (payload) => {
-  //     return this.client.post(PIT_GT_API_ROUTES.IV_APPOINTMENT_DETAILS, payload);
-  //   };
+  // // IV Team Section APIs
+  // getAllResponsesBySession = async (payload) => {
+  //   return this.client.get(PIT_GT_API_ROUTES.GET_RESPONSE_BY_SESSION, payload);
+  // };
 
   //   getIvTeamDetails = async ({ queryParams }) => {
   //     return this.client.get(

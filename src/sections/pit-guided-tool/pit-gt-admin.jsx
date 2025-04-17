@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/exhaustive-deps */
 import { format } from 'date-fns';
 import enUS from 'date-fns/locale/en-US';
 import React, { useState, useEffect } from 'react';
@@ -45,10 +46,7 @@ const GTAdminView = () => {
 
   // Use safe destructuring with defaults
   const pitGtState = useSelector((state) => state.pitGtReducer) || {};
-  console.log('###pitGtState', pitGtState);
-
-  // Memoize the session data
-  const session = React.useMemo(() => pitGtState.session || [], [pitGtState.session]);
+  const session = pitGtState.session || [];
   const response = pitGtState.response || [];
   const pagination = pitGtState.pagination || {
     currentPage: 1,
@@ -56,6 +54,7 @@ const GTAdminView = () => {
     perPage: 10,
     total: 0,
   };
+
   // Initial data fetch on component mount
   useEffect(() => {
     dispatch({
@@ -67,8 +66,7 @@ const GTAdminView = () => {
         },
       },
     });
-  }, [dispatch]);
-  console.log('###session', session);
+  }, []);
 
   // Extract unique associates whenever session data changes
   useEffect(() => {
@@ -82,25 +80,27 @@ const GTAdminView = () => {
           associates.push(item.associate);
         }
       });
-      console.log('###associates', associates);
 
       setUniqueAssociates(associates);
     }
   }, [session]);
 
+  // Fetch sessions data when search button is clicked
   const fetchSessions = () => {
+    console.log('Dispatching GET_SESSION action');
     dispatch({
       type: PIT_GT_ACTIONS.GET_SESSION,
       payload: {
         queryParams: {
-          page: 1,
-          perPage: 10,
-          associateId: filter?.associateId,
+          associateId: filter.associateId,
           startDate: filter.startDate,
           endDate: filter.endDate,
+          page: pagination.currentPage || 1,
+          perPage: pagination.perPage || 10,
         },
       },
     });
+    console.log('Action dispatched');
   };
 
   const handleRowClick = (sessionId) => {
@@ -112,13 +112,12 @@ const GTAdminView = () => {
       dispatch({
         type: PIT_GT_ACTIONS.GET_RESPONSE_BY_SESSION,
         payload: {
-          queryParams: {
-            sessionId,
-          },
+          sessionId,
         },
       });
     }
   };
+
   const handleChangeRowsPerPage = (event) => {
     const newPerPage = parseInt(event.target.value, 10);
     dispatch({
@@ -264,12 +263,12 @@ const GTAdminView = () => {
             <TableBody>
               {session && session.length > 0 ? (
                 session.map((row) => (
-                  <React.Fragment key={row.id}>
+                  <React.Fragment key={row.uuid || row.uuid}>
                     <TableRow
-                      onClick={() => handleRowClick(row.id)}
+                      onClick={() => handleRowClick(row.uuid)}
                       sx={{
                         cursor: 'pointer',
-                        backgroundColor: expandedRow === row.id ? '#f5f5f5' : 'inherit',
+                        backgroundColor: expandedRow === row.uuid ? '#f5f5f5' : 'inherit',
                         '&:hover': {
                           backgroundColor: '#f0f0f0',
                         },
@@ -283,7 +282,7 @@ const GTAdminView = () => {
                         {row.createdAt ? format(new Date(row.createdAt), 'MM/dd/yyyy') : '-'}
                       </TableCell>
                     </TableRow>
-                    {expandedRow === row.id && (
+                    {expandedRow === row.uuid && (
                       <TableRow>
                         <TableCell colSpan={5} sx={{ padding: 0 }}>
                           <Accordion expanded>

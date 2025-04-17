@@ -38,6 +38,7 @@ export function* GET_SESSION({ payload }) {
 }
 
 export function* GET_RESPONSE_BY_SESSION({ payload }) {
+  console.log('###payload', payload);
   const response = yield doApiCall(
     pitGtAPIService.getAllResponsesBySession,
     payload,
@@ -48,7 +49,7 @@ export function* GET_RESPONSE_BY_SESSION({ payload }) {
     yield put({
       type: PIT_GT_ACTIONS.SET_STATE,
       payload: {
-        response: data, // Change client to response
+        response: data,
       },
     });
   }
