@@ -38,20 +38,40 @@ export function* GET_SESSION({ payload }) {
 }
 
 export function* GET_RESPONSE_BY_SESSION({ payload }) {
-  console.log('###payload', payload);
-  const response = yield doApiCall(
-    pitGtAPIService.getAllResponsesBySession,
-    payload,
-    PIT_GT_ACTIONS.SET_STATE
-  );
-  if (response.success) {
-    const { data } = response;
-    yield put({
-      type: PIT_GT_ACTIONS.SET_STATE,
-      payload: {
-        response: data,
+  try {
+    const servicePayload = {
+      queryParams: {
+        sessionId: payload.sessionId,
       },
-    });
+    };
+
+    const response = yield doApiCall(
+      pitGtAPIService.getAllResponsesBySession,
+      servicePayload,
+      PIT_GT_ACTIONS.SET_STATE
+    );
+
+    if (response && response.success) {
+      const { data } = response;
+      yield put({
+        type: PIT_GT_ACTIONS.SET_STATE,
+        payload: {
+          response: data.data,
+          loading: false,
+        },
+      });
+    } else {
+      // Handle API error response
+      yield put({
+        type: PIT_GT_ACTIONS.SET_STATE,
+        payload: {
+          loading: false,
+          error: response?.message || 'Failed to fetch responses',
+        },
+      });
+    }
+  } catch (error) {
+    console.error('Error in GET_RESPONSE_BY_SESSION saga:', error);
   }
 }
 export function* UPDATE_PAGINATION({ payload }) {
