@@ -16,7 +16,11 @@ import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import PersonOutlineIcon from '@mui/icons-material/PersonOutline';
 import CalendarTodayIcon from '@mui/icons-material/CalendarToday';
 import LocalHospitalIcon from '@mui/icons-material/LocalHospital';
+import DialpadRoundedIcon from '@mui/icons-material/DialpadRounded';
 import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns';
+import BusinessRoundedIcon from '@mui/icons-material/BusinessRounded';
+import AutorenewRoundedIcon from '@mui/icons-material/AutorenewRounded';
+import CalendarMonthRoundedIcon from '@mui/icons-material/CalendarMonthRounded';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import {
   Box,
@@ -482,10 +486,30 @@ const GTAdminView = () => {
                         <Typography fontWeight="bold">Patient Name</Typography>
                       </Stack>
                     </TableCell>
-                    <TableCell>Phone</TableCell>
-                    <TableCell>Office</TableCell>
-                    <TableCell>Date</TableCell>
-                    <TableCell align="center">Status</TableCell>
+                    <TableCell>
+                      <Stack direction="row" spacing={1} alignItems="center">
+                        <DialpadRoundedIcon fontSize="small" color="primary" />
+                        <Typography fontWeight="bold">Phone</Typography>
+                      </Stack>
+                    </TableCell>
+                    <TableCell>
+                      <Stack direction="row" spacing={1} alignItems="center">
+                        <BusinessRoundedIcon fontSize="small" color="primary" />
+                        <Typography fontWeight="bold">Office</Typography>
+                      </Stack>
+                    </TableCell>
+                    <TableCell>
+                      <Stack direction="row" spacing={1} alignItems="center">
+                        <CalendarMonthRoundedIcon fontSize="small" color="primary" />
+                        <Typography fontWeight="bold">Date</Typography>
+                      </Stack>
+                    </TableCell>
+                    <TableCell>
+                      <Stack direction="row" spacing={1} alignItems="center">
+                        <AutorenewRoundedIcon fontSize="small" color="primary" />
+                        <Typography fontWeight="bold">Status</Typography>
+                      </Stack>
+                    </TableCell>
                   </TableRow>
                 </TableHead>
                 <TableBody>
