@@ -57,7 +57,7 @@ export function* GET_RESPONSE_BY_SESSION({ payload }) {
         type: PIT_GT_ACTIONS.SET_STATE,
         payload: {
           response: data.data,
-          loading: false,
+          responseLoading: false,
         },
       });
     } else {
@@ -65,7 +65,7 @@ export function* GET_RESPONSE_BY_SESSION({ payload }) {
       yield put({
         type: PIT_GT_ACTIONS.SET_STATE,
         payload: {
-          loading: false,
+          responseLoading: false,
           error: response?.message || 'Failed to fetch responses',
         },
       });

@@ -13,6 +13,7 @@ const initialState = {
     perPage: 10,
     total: 0,
   },
+  responseLoading: false,
 };
 
 // eslint-disable-next-line default-param-last

@@ -534,9 +534,31 @@ const GTAdminView = () => {
                         </TableRow>
                         <TableRow>
                           <TableCell colSpan={6} sx={{ padding: 0, border: 0 }}>
-                            <Collapse in={expandedRow === row.uuid} timeout="auto" unmountOnExit>
+                            <Collapse
+                              in={expandedRow === row.uuid}
+                              timeout="auto"
+                              unmountOnExit
+                              easing="cubic-bezier(0.4, 0, 0.2, 1)"
+                            >
                               <Box
-                                sx={{ py: 2, px: 3, backgroundColor: 'rgba(25, 118, 210, 0.04)' }}
+                                sx={{
+                                  py: 2,
+                                  px: 3,
+                                  backgroundColor: 'rgba(25, 118, 210, 0.04)',
+                                  transform: 'translateY(0)',
+                                  animation:
+                                    expandedRow === row.uuid ? 'fadeIn 0.3s ease-out' : 'none',
+                                  '@keyframes fadeIn': {
+                                    '0%': {
+                                      opacity: 0.7,
+                                      transform: 'translateY(-10px)',
+                                    },
+                                    '100%': {
+                                      opacity: 1,
+                                      transform: 'translateY(0)',
+                                    },
+                                  },
+                                }}
                               >
                                 <Stack spacing={1}>
                                   <Typography variant="h6" color="primary" gutterBottom>
