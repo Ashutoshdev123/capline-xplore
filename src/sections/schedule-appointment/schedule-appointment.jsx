@@ -2,18 +2,14 @@
 /* eslint-disable react-hooks/exhaustive-deps */
 import { format } from 'date-fns';
 import enUS from 'date-fns/locale/en-US';
-import enUS from 'date-fns/locale/en-US';
 import { useDispatch, useSelector } from 'react-redux';
 import React, { useMemo, useState, useEffect } from 'react';
 
 import SearchIcon from '@mui/icons-material/Search';
 import ResetIcon from '@mui/icons-material/RestartAlt';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
-import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import FilterListIcon from '@mui/icons-material/FilterList';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
-import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns';
-import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import {
@@ -138,7 +134,6 @@ const ScheduleAppointmentView = () => {
       });
     }
   }, [pagination.currentPage, filter?.officeId, filter?.appointmentDate]);
-  }, [pagination.currentPage, filter?.officeId, filter?.appointmentDate]);
 
   useEffect(() => {
     fetchAppointmentsByOffice();
@@ -152,8 +147,6 @@ const ScheduleAppointmentView = () => {
         queryParams: {
           page: 1,
           perPage: newPerPage,
-          officeId: filter?.officeId,
-          appointmentDate: filter?.appointmentDate,
           officeId: filter?.officeId,
           appointmentDate: filter?.appointmentDate,
         },
@@ -194,8 +187,6 @@ const ScheduleAppointmentView = () => {
   const uniqueInsuranceNames = useMemo(() => {
     const baseData =
       filter.officeId || filter.appointmentDate ? appointmentsByOffice : appointments;
-    const baseData =
-      filter.officeId || filter.appointmentDate ? appointmentsByOffice : appointments;
     const insuranceSet = new Set();
 
     if (baseData && baseData.length > 0) {
@@ -217,10 +208,7 @@ const ScheduleAppointmentView = () => {
     uniqueFollowUpTexts,
     uniqueStatusOfCoverage,
     uniquePlanTypes,
-    uniquePlanTypes,
   } = useMemo(() => {
-    const baseData =
-      filter.officeId || filter.appointmentDate ? appointmentsByOffice : appointments;
     const baseData =
       filter.officeId || filter.appointmentDate ? appointmentsByOffice : appointments;
     const remarksSet = new Set();
@@ -228,7 +216,6 @@ const ScheduleAppointmentView = () => {
     const agentNameSet = new Set();
     const followUpTextSet = new Set();
     const statusOfCoverageSet = new Set();
-    const planTypeSet = new Set();
     const planTypeSet = new Set();
 
     if (baseData && baseData.length > 0) {
@@ -276,7 +263,6 @@ const ScheduleAppointmentView = () => {
       uniqueAgentNames: Array.from(agentNameSet).sort(),
       uniqueFollowUpTexts: Array.from(followUpTextSet).sort(),
       uniqueStatusOfCoverage: Array.from(statusOfCoverageSet).sort(),
-      uniquePlanTypes: Array.from(planTypeSet).sort(),
       uniquePlanTypes: Array.from(planTypeSet).sort(),
     };
   }, [appointments, appointmentsByOffice, filter.officeId]);
@@ -681,27 +667,6 @@ const ScheduleAppointmentView = () => {
                                 ? '#A3D1D5'
                                 : 'rgba(0, 0, 0, 0.04)',
                       },
-                      backgroundColor:
-                        appointment.auditDetails && Object.keys(appointment.auditDetails).length > 0
-                          ? '#D3FCD2'
-                          : appointment.pitDetails && Object.keys(appointment.pitDetails).length > 0
-                            ? '#FFF5CC'
-                            : appointment.ivDetails && Object.keys(appointment.ivDetails).length > 0
-                              ? '#B3ECE5'
-                              : 'inherit',
-                      '&:hover': {
-                        backgroundColor:
-                          appointment.auditDetails &&
-                          Object.keys(appointment.auditDetails).length > 0
-                            ? '#bedd9a'
-                            : appointment.pitDetails &&
-                                Object.keys(appointment.pitDetails).length > 0
-                              ? '#FFE6B3'
-                              : appointment.ivDetails &&
-                                  Object.keys(appointment.ivDetails).length > 0
-                                ? '#A3D1D5'
-                                : 'rgba(0, 0, 0, 0.04)',
-                      },
                     }}
                   >
                     <TableCell>{appointment.office.officeName}</TableCell>
@@ -731,7 +696,6 @@ const ScheduleAppointmentView = () => {
               ) : (
                 <TableRow>
                   <TableCell colSpan={15} align="center">
-                  <TableCell colSpan={15} align="center">
                     No appointments found
                   </TableCell>
                 </TableRow>
@@ -739,7 +703,6 @@ const ScheduleAppointmentView = () => {
             </TableBody>
           </Table>
           <TablePagination
-            rowsPerPageOptions={[25, 50, 100]}
             rowsPerPageOptions={[25, 50, 100]}
             component="div"
             count={pagination?.total || 0}
