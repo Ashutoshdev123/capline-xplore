@@ -94,7 +94,8 @@ export function* CREATE_GT_PATIENT({ payload }) {
         type: PIT_GT_ACTIONS.SET_STATE,
         payload: { loading: false },
       });
-      payload.onSuccess?.();
+      console.log('###CREATE_GT_PATIENT response data:', response.data);
+      payload.onSuccess?.(response.data);
     } else {
       toast.error(response?.message || 'Failed to update Patient');
       yield put({
