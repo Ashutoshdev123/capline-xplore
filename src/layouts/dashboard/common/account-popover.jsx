@@ -13,6 +13,9 @@ import IconButton from '@mui/material/IconButton';
 import { alpha, styled } from '@mui/material/styles';
 
 import { account } from 'src/_mock/account';
+import { useThemeContext } from 'src/theme';
+
+import Iconify from 'src/components/iconify';
 
 import { AUTH_ACTIONS } from '../../../redux/auth/actions';
 
@@ -38,7 +41,7 @@ const MENU_OPTIONS = [
 
 const StyledLink = styled(Link)({
   textDecoration: 'none',
-  color: 'black',
+  color: 'inherit',
   '&:hover': {
     textDecoration: 'none',
   },
@@ -48,8 +51,8 @@ const StyledLink = styled(Link)({
 
 export default function AccountPopover() {
   const [open, setOpen] = useState(null);
-
   const dispatch = useDispatch();
+  const { mode, toggleTheme } = useThemeContext();
 
   const handleOpen = (event) => {
     setOpen(event.currentTarget);
@@ -122,10 +125,21 @@ export default function AccountPopover() {
         {MENU_OPTIONS.map((option) => (
           <StyledLink to={option?.route} key={option.route}>
             <MenuItem key={option.label} onClick={handleClose}>
+              <Iconify icon={option.icon} sx={{ mr: 2, width: 24, height: 24 }} />
               {option.label}
             </MenuItem>
           </StyledLink>
         ))}
+
+        <Divider sx={{ borderStyle: 'dashed' }} />
+
+        <MenuItem onClick={toggleTheme} sx={{ py: 1 }}>
+          <Iconify
+            icon={mode === 'light' ? 'eva:moon-fill' : 'eva:sun-fill'}
+            sx={{ mr: 2, width: 24, height: 24 }}
+          />
+          {mode === 'light' ? 'Dark Mode' : 'Light Mode'}
+        </MenuItem>
 
         <Divider sx={{ borderStyle: 'dashed', m: 0 }} />
 
@@ -135,6 +149,7 @@ export default function AccountPopover() {
           onClick={handleLogout}
           sx={{ typography: 'body2', color: 'error.main', py: 1.5 }}
         >
+          <Iconify icon="eva:log-out-fill" sx={{ mr: 2, width: 24, height: 24 }} />
           Logout
         </MenuItem>
       </Popover>

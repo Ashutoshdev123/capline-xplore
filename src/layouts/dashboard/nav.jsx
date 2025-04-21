@@ -95,7 +95,7 @@ export default function Nav({ openNav, onCloseNav }) {
         flexShrink: { lg: 0 },
         width: { lg: NAV.WIDTH },
         zIndex: 50,
-        background: '#fff',
+        background: (theme) => theme.palette.background.paper,
       }}
     >
       {upLg ? (
@@ -116,6 +116,7 @@ export default function Nav({ openNav, onCloseNav }) {
           PaperProps={{
             sx: {
               width: NAV.WIDTH,
+              background: (theme) => theme.palette.background.paper,
             },
           }}
         >

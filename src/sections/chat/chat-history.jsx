@@ -17,6 +17,7 @@ const SidebarContainer = styled(Box)(({ theme, open }) => ({
   flexDirection: 'column',
   height: '100vh',
   position: 'absolute',
+  backgroundColor: theme.palette.background.paper,
   transition: theme.transitions.create('transform', {
     duration: theme.transitions.duration.standard,
   }),
@@ -39,9 +40,18 @@ const ToggleButton = styled(Box)(({ theme, open }) => ({
   transition: theme.transitions.create(['left'], {
     duration: theme.transitions.duration.standard,
   }),
+  backgroundColor: theme.palette.background.paper,
+  borderRadius: '50%',
+  width: '24px',
+  height: '24px',
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  boxShadow: theme.shadows[2],
   '& .chevron-icon': {
     animation: `${wiggleAnimation} 2s ease-in-out infinite`,
     animationPlayState: 'paused', // Initially paused
+    color: theme.palette.primary.main,
   },
   '&.animate-initially .chevron-icon': {
     animationPlayState: 'running', // Will run when animate-initially class is present
@@ -63,11 +73,14 @@ const ChatHistoryItem = ({ title, snippet, time, isActive, conversationId, toggl
       sx={{
         borderRadius: 1,
         cursor: 'pointer',
-        background: isActive ? '#e5e7eb' : '',
+        background: (theme) => (isActive ? theme.palette.action.selected : 'transparent'),
         textTransform: 'capitalize',
         my: 0.5,
         '&.Mui-selected': {
           backgroundColor: 'action.selected',
+        },
+        '&:hover': {
+          backgroundColor: 'action.hover',
         },
       }}
     >
@@ -109,7 +122,7 @@ export default function ChatHistorySidebar({ isOpen, toggle }) {
 
   return (
     <Box sx={{ zIndex: 20 }} position="relative" height="100vh">
-      <SidebarContainer sx={{ background: 'white' }} open={isOpen}>
+      <SidebarContainer open={isOpen}>
         <Box p={2}>
           <IconButton
             onClick={onNewChat}
