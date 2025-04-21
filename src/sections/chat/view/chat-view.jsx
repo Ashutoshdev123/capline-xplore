@@ -7,7 +7,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import React, { useRef, useState, useEffect } from 'react';
 
 import { Send } from '@mui/icons-material';
-import { styled } from '@mui/material/styles';
+import { alpha, styled } from '@mui/material/styles';
 import {
   Box,
   Paper,
@@ -39,34 +39,76 @@ const ChatContainer = styled(Box)(({ theme }) => ({
   },
 }));
 
-const StyledMessageBubble = styled(Paper)(({ theme, isUser }) => ({
-  padding: theme.spacing(2),
-  maxWidth: isUser ? '70%' : '80%', // Adjust width for messages
-  width: 'fit-content',
-  marginBottom: theme.spacing(1),
-  backgroundColor: isUser ? theme.palette.primary.lighter : theme.palette.background.default,
-  [theme.breakpoints.down('sm')]: {
-    maxWidth: '90%', // Increase bubble width on smaller screens
-    fontSize: '0.875rem', // Smaller font size on mobile
-  },
-  '& .section-header': {
-    fontSize: '1.1em',
-    fontWeight: 'bold',
-    marginTop: '1em',
-    marginBottom: '0.5em',
+const StyledMessageBubble = styled(Paper)(({ theme, isUser }) => {
+  // Determine background color based on user and theme mode
+  let backgroundColor;
+  if (isUser) {
+    if (theme.palette.mode === 'dark') {
+      backgroundColor = theme.palette.primary.dark;
+    } else {
+      backgroundColor = theme.palette.primary.lighter;
+    }
+  } else if (theme.palette.mode === 'dark') {
+    backgroundColor = theme.palette.grey[800];
+  } else {
+    backgroundColor = theme.palette.background.default;
+  }
+
+  // Determine text color based on user and theme mode
+  let textColor;
+  if (isUser) {
+    if (theme.palette.mode === 'dark') {
+      textColor = theme.palette.primary.contrastText;
+    } else {
+      textColor = theme.palette.primary.dark;
+    }
+  } else {
+    textColor = theme.palette.text.primary;
+  }
+
+  // Determine header color based on user and theme mode
+  let headerColor;
+  if (isUser) {
+    if (theme.palette.mode === 'dark') {
+      headerColor = theme.palette.primary.light;
+    } else {
+      headerColor = theme.palette.primary.dark;
+    }
+  } else {
+    headerColor = theme.palette.primary.main;
+  }
+
+  return {
+    padding: theme.spacing(2),
+    maxWidth: isUser ? '70%' : '80%',
+    width: 'fit-content',
+    marginBottom: theme.spacing(1),
+    backgroundColor,
+    color: textColor,
     [theme.breakpoints.down('sm')]: {
-      fontSize: '1rem', // Adjust header font size for mobile
+      maxWidth: '90%',
+      fontSize: '0.875rem',
     },
-  },
-  '& .list-item': {
-    marginTop: '0.5em',
-    marginBottom: '0.5em',
-    paddingLeft: '1em',
-  },
-  '& strong': {
-    fontWeight: 'bold',
-  },
-}));
+    '& .section-header': {
+      fontSize: '1.1em',
+      fontWeight: 'bold',
+      marginTop: '1em',
+      marginBottom: '0.5em',
+      color: headerColor,
+      [theme.breakpoints.down('sm')]: {
+        fontSize: '1rem',
+      },
+    },
+    '& .list-item': {
+      marginTop: '0.5em',
+      marginBottom: '0.5em',
+      paddingLeft: '1em',
+    },
+    '& strong': {
+      fontWeight: 'bold',
+    },
+  };
+});
 
 const MessageBubble = ({ message, isUser }) => {
   const createMarkup = (content) => ({
@@ -131,7 +173,7 @@ const Header = React.memo(() => (
     top={0}
     width="100%"
     zIndex={1000}
-    bgcolor="white"
+    bgcolor={(theme) => theme.palette.background.paper}
     p={2}
   >
     <Box display="flex" alignItems="center">
@@ -318,10 +360,10 @@ export default function ChatComponent() {
             sx={{
               transform: 'translate(-50%, -50%)',
               textAlign: 'center',
-              backgroundColor: 'rgba(255, 244, 229, 0.9)',
+              backgroundColor: (theme) => alpha(theme.palette.warning.lighter, 0.9),
               padding: 3,
               borderRadius: 2,
-              border: '1px solid #FFB74D',
+              border: (theme) => `1px solid ${theme.palette.warning.main}`,
               maxWidth: '90%',
               zIndex: 1000,
             }}
@@ -353,7 +395,7 @@ export default function ChatComponent() {
           borderColor="divider"
           position="sticky"
           bottom={0}
-          bgcolor="white"
+          bgcolor={(theme) => theme.palette.background.paper}
           width="100%"
         >
           <form onSubmit={handleSubmit}>

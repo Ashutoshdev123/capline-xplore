@@ -101,23 +101,25 @@ const base = {
 
 // ----------------------------------------------------------------------
 
-export function palette() {
+export function palette(mode = 'light') {
+  const isLight = mode === 'light';
+
   return {
     ...base,
-    mode: 'light',
+    mode,
     text: {
-      primary: grey[800],
-      secondary: grey[600],
-      disabled: grey[500],
+      primary: isLight ? grey[800] : grey[100],
+      secondary: isLight ? grey[600] : grey[400],
+      disabled: isLight ? grey[500] : grey[600],
     },
     background: {
-      paper: '#FFFFFF',
-      default: grey[100],
-      neutral: grey[200],
+      paper: isLight ? '#FFFFFF' : grey[800],
+      default: isLight ? grey[100] : grey[900],
+      neutral: isLight ? grey[200] : grey[800],
     },
     action: {
       ...base.action,
-      active: grey[600],
+      active: isLight ? grey[600] : grey[400],
     },
   };
 }
