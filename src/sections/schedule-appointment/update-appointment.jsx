@@ -42,6 +42,7 @@ import { SCHEDULE_APPOINTMENT_ACTIONS } from 'src/redux/schedule-appointment/act
 const AppointmentDetailModal = ({ open, onClose, appointmentData, refetch }) => {
   const [loading, setLoading] = useState(false);
   const [expanded, setExpanded] = useState('appointmentDetails');
+  const [firstFollowUpSubmitted, setFirstFollowUpSubmitted] = useState(false); // Add state to track submission
   const dispatch = useDispatch();
 
   // Get user details and team data from reducers
@@ -72,8 +73,6 @@ const AppointmentDetailModal = ({ open, onClose, appointmentData, refetch }) => 
   };
 
   // Fetch team details when appointment data changes or modal opens
-  // Add this improved useEffect to the AppointmentDetailModal component
-
   useEffect(() => {
     // Reset state when the modal opens or appointment changes
     if (open && appointmentData) {
@@ -87,6 +86,9 @@ const AppointmentDetailModal = ({ open, onClose, appointmentData, refetch }) => 
 
       // Reset loading state
       setLoading(false);
+
+      // Reset first follow-up submission state
+      setFirstFollowUpSubmitted(false);
 
       // Fetch data for the current appointment
       if (appointmentData.esAppointmentId) {
@@ -131,25 +133,6 @@ const AppointmentDetailModal = ({ open, onClose, appointmentData, refetch }) => 
     }
   }, [ivTeamDetails]);
 
-  // useEffect(() => {
-  //   if (pitTeamDetails?.id) {
-  //     pitTeamFormik.setValues({
-  //       ...pitTeamFormik.values,
-  //       followUpRemarksByPIT: pitTeamDetails.followUpRemarksByPIT || '',
-  //       notesToBeEnteredInES: pitTeamDetails.notesToBeEnteredInES || '',
-  //       textMessage: pitTeamDetails.textMessage || '',
-  //       dateOfCallMade: pitTeamDetails.dateOfCallMade || '',
-  //       agentNameForCall: pitTeamDetails.agentNameForCall || '',
-  //       followUpText: pitTeamDetails.followUpText || '',
-  //       dateOfFollowUpTextSent: pitTeamDetails.dateOfFollowUpTextSent || '',
-  //       agentNameForFollowUp: pitTeamDetails.agentNameForFollowUp || '',
-  //       schedulingAgentName: pitTeamDetails.schedulingAgentName || '',
-  //       dateWorked: pitTeamDetails.dateWorked || '',
-  //       _esUpdateRequiredByPIT: ivTeamFormik.values.esUpdateRequiredByPIT || '',
-  //     });
-  //   }
-  // }, [pitTeamDetails]);
-
   useEffect(() => {
     if (pitTeamDetails?.id) {
       // If we have existing data, use it but override agent names with current user
@@ -180,6 +163,11 @@ const AppointmentDetailModal = ({ open, onClose, appointmentData, refetch }) => 
           pitTeamDetails.secondEsUpdateRequiredByPit === true ? 'YES' : 'NO',
         _esUpdateRequiredByPIT: ivTeamFormik.values.esUpdateRequiredByPIT || '',
       });
+
+      // Set firstFollowUpSubmitted to true if we have existing PIT team data with textMessage
+      if (pitTeamDetails.textMessage === 'SENT') {
+        setFirstFollowUpSubmitted(true);
+      }
     } else {
       // For new entries, set default values
       const currentDateFormatted = formatDateForInput(new Date());
@@ -287,8 +275,7 @@ const AppointmentDetailModal = ({ open, onClose, appointmentData, refetch }) => 
     }
   };
 
-  // Apply similar patterns to the other submission handlers
-  // Example for First Follow-up Section
+  // Example for First Follow-up Section - Modified to set firstFollowUpSubmitted
   const handleSubmitFirstFollowUp = async () => {
     if (loading) return; // Prevent multiple submissions
 
@@ -356,6 +343,9 @@ const AppointmentDetailModal = ({ open, onClose, appointmentData, refetch }) => 
         onSuccess: (response) => {
           setLoading(false);
 
+          // Set the submitted state to true after successful submission
+          setFirstFollowUpSubmitted(true);
+
           // Update local state immediately
           const updatedPitDetails = {
             ...pitTeamDetails,
@@ -419,8 +409,8 @@ const AppointmentDetailModal = ({ open, onClose, appointmentData, refetch }) => 
   // Handler for Second Follow-up Section
   const handleSubmitSecondFollowUp = async () => {
     try {
-      // Only validate and submit if text message is "SENT"
-      if (!pitTeamFormik.values.textMessage?.toLowerCase().includes('sent')) {
+      // Only validate and submit if text message is "SENT" and first follow-up is submitted
+      if (pitTeamFormik.values.textMessage !== 'SENT' || !firstFollowUpSubmitted) {
         return;
       }
 
@@ -825,22 +815,22 @@ const AppointmentDetailModal = ({ open, onClose, appointmentData, refetch }) => 
 
     // Conditional validation for second follow-up section
     followUpText: Yup.string().when('textMessage', {
-      is: (val) => val && val.toLowerCase().includes('sent'),
+      is: (val) => val === 'SENT',
       then: (schema) => schema.required('Follow-up text is required'),
       otherwise: (schema) => schema.notRequired(),
     }),
     dateOfFollowUpTextSent: Yup.date().when('textMessage', {
-      is: (val) => val && val.toLowerCase().includes('sent'),
+      is: (val) => val === 'SENT',
       then: (schema) => schema.required('Follow-up text date is required'),
       otherwise: (schema) => schema.notRequired(),
     }),
     agentNameForFollowUp: Yup.string().when('textMessage', {
-      is: (val) => val && val.toLowerCase().includes('sent'),
+      is: (val) => val === 'SENT',
       then: (schema) => schema.required('Follow-up agent name is required'),
       otherwise: (schema) => schema.notRequired(),
     }),
     secondEsUpdateRequiredByPit: Yup.string().when('textMessage', {
-      is: (val) => val && val.toLowerCase().includes('sent'),
+      is: (val) => val === 'SENT',
       then: (schema) => schema.required('Required'),
       otherwise: (schema) => schema.notRequired(),
     }),
@@ -916,6 +906,7 @@ const AppointmentDetailModal = ({ open, onClose, appointmentData, refetch }) => 
 
     // Reset any local component state if needed
     setLoading(false);
+    setFirstFollowUpSubmitted(false);
   };
 
   // Then use this in the useEffect
@@ -1251,9 +1242,10 @@ const AppointmentDetailModal = ({ open, onClose, appointmentData, refetch }) => 
                   p: 2,
                   border: '1px solid #e0e0e0',
                   borderRadius: 1,
-                  backgroundColor: !pitTeamFormik.values.textMessage?.toLowerCase().includes('sent')
-                    ? '#f5f5f5'
-                    : 'transparent',
+                  backgroundColor:
+                    pitTeamFormik.values.textMessage !== 'SENT' || !firstFollowUpSubmitted
+                      ? '#f5f5f5'
+                      : 'transparent',
                 }}
               >
                 <Typography variant="subtitle1" sx={{ mb: 2, fontWeight: 'bold' }}>
@@ -1274,7 +1266,9 @@ const AppointmentDetailModal = ({ open, onClose, appointmentData, refetch }) => 
                       helperText={
                         pitTeamFormik.touched.followUpText && pitTeamFormik.errors.followUpText
                       }
-                      disabled={!pitTeamFormik.values.textMessage?.toLowerCase().includes('sent')}
+                      disabled={
+                        pitTeamFormik.values.textMessage !== 'SENT' || !firstFollowUpSubmitted
+                      }
                     />
                   </Grid>
                   <Grid item xs={4}>
@@ -1358,7 +1352,9 @@ const AppointmentDetailModal = ({ open, onClose, appointmentData, refetch }) => 
                   <Button
                     variant="outlined"
                     disabled={
-                      loading || !pitTeamFormik.values.textMessage?.toLowerCase().includes('sent')
+                      loading ||
+                      pitTeamFormik.values.textMessage !== 'SENT' ||
+                      !firstFollowUpSubmitted
                     }
                     sx={{ minWidth: 160 }}
                     onClick={() => handleSubmitSecondFollowUp()}

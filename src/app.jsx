@@ -6,13 +6,13 @@ import 'src/global.css';
 import { useScrollToTop } from 'src/hooks/use-scroll-to-top';
 
 import Router from 'src/routes/router';
-import ThemeProvider from 'src/theme';
 
 import { history } from 'src/main';
 import store from 'store';
 import { useDispatch } from 'react-redux';
 import { useEffect } from 'react';
 import { AUTH_ACTIONS } from './redux/auth/actions';
+import { ThemeProvider } from './theme';
 
 // ----------------------------------------------------------------------//
 
