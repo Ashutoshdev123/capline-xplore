@@ -24,44 +24,23 @@ export class PitGtAPIService {
     );
   };
 
-  // // IV Team Section APIs
-  // getAllResponsesBySession = async (payload) => {
-  //   return this.client.get(PIT_GT_API_ROUTES.GET_RESPONSE_BY_SESSION, payload);
-  // };
+  createGtPatient = async (payload) => {
+    return this.client.post(PIT_GT_API_ROUTES.GT_PATIENT, payload);
+  };
 
-  //   getIvTeamDetails = async ({ queryParams }) => {
-  //     return this.client.get(
-  //       `${PIT_GT_API_ROUTES.IV_APPOINTMENT_DETAILS}?${queryString.stringify(queryParams)}`
-  //     );
-  //   };
+  submitResponse = async (payload) => {
+    return this.client.post(PIT_GT_API_ROUTES.SUBMIT_RESPONSE, payload);
+  };
 
-  //   // PIT Team Section APIs
+  createSession = async (payload) => {
+    return this.client.post(PIT_GT_API_ROUTES.CREATE_SESSION, payload);
+  };
 
-  //   createPitTeamSection = async (payload) => {
-  //     return this.client.post(PIT_GT_API_ROUTES.PIT_APPOINTMENT_DETAILS, payload);
-  //   };
+  abortSession = async (payload) => {
+    return this.client.post(PIT_GT_API_ROUTES.ABORT_SESSION, payload);
+  };
 
-  //   getPitTeamDetails = async ({ queryParams }) => {
-  //     return this.client.get(
-  //       `${PIT_GT_API_ROUTES.PIT_APPOINTMENT_DETAILS}?${queryString.stringify(queryParams)}`
-  //     );
-  //   };
-
-  //   // Audit Team Section APIs
-  //   createAuditTeamSection = async (payload) => {
-  //     return this.client.post(PIT_GT_API_ROUTES.AUDIT_APPOINTMENT_DETAILS, payload);
-  //   };
-
-  //   getAuditTeamDetails = async ({ queryParams }) => {
-  //     return this.client.get(
-  //       `${PIT_GT_API_ROUTES.AUDIT_APPOINTMENT_DETAILS}?${queryString.stringify(queryParams)}`
-  //     );
-  //   };
-
-  //   // Production Count APIs
-  //   getIvUserProductionByOfficeAndDate = async ({ queryParams }) => {
-  //     return this.client.get(
-  //       `${PIT_GT_API_ROUTES.IV_TEAM_PRODUCTION}?${queryString.stringify(queryParams)}`
-  //     );
-  //   };
+  completeSession = async (payload) => {
+    return this.client.post(PIT_GT_API_ROUTES.COMPLETE_SESSION, payload);
+  };
 }

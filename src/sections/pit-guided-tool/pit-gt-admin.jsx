@@ -63,7 +63,7 @@ const GTAdminView = () => {
   const [expandedRow, setExpandedRow] = useState(null);
   const [uniqueAssociates, setUniqueAssociates] = useState([]);
   const [allAssociates, setAllAssociates] = useState([]);
-  const [filtersVisible, setFiltersVisible] = useState(true);
+  const [filtersVisible, setFiltersVisible] = useState(false);
   const [isSearching, setIsSearching] = useState(false);
 
   const dispatch = useDispatch();

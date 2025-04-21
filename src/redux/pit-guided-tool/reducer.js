@@ -14,6 +14,12 @@ const initialState = {
     total: 0,
   },
   responseLoading: false,
+  sessionLoading: false,
+  submittingResponse: false,
+  creatingSession: false,
+  abortingSession: false,
+  completingSession: false,
+  error: null,
 };
 
 // eslint-disable-next-line default-param-last
