@@ -143,7 +143,7 @@ const PatientInfoCard = ({
                     }
 
                     const selectedOffice = offices.find((office) => office.id === selected);
-                    return selectedOffice ? selectedOffice.name : 'Select an office';
+                    return selectedOffice ? selectedOffice.officeName : 'Select an office';
                   }}
                 >
                   {!Array.isArray(offices) || offices.length === 0 ? (
@@ -153,7 +153,7 @@ const PatientInfoCard = ({
                   ) : (
                     offices.map((office) => (
                       <MenuItem key={office.id} value={office.id}>
-                        {office.name}
+                        {office.officeName}
                       </MenuItem>
                     ))
                   )}

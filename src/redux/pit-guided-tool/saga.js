@@ -1,3 +1,4 @@
+/* eslint-disable no-unused-vars */
 import { toast } from 'react-toastify';
 import { all, put, takeEvery } from 'redux-saga/effects';
 
@@ -128,23 +129,35 @@ export function* SUBMIT_RESPONSE({ payload }) {
       payload: { submittingResponse: true, error: null },
     });
 
+    const { sessionId, questionId, optionId, textResponse, onSuccess, onFailure, ...rest } =
+      payload;
+
+    // Create the request payload
+    const requestPayload = { sessionId, questionId };
+    if (optionId) {
+      requestPayload.optionId = optionId;
+    } else if (textResponse !== undefined) {
+      requestPayload.textResponse = textResponse;
+    }
+
     const response = yield doApiCall(
       pitGtAPIService.submitResponse,
-      payload,
+      requestPayload,
       PIT_GT_ACTIONS.SET_STATE
     );
 
     if (response && response.success) {
-      toast.success('Response submitted successfully');
+      toast.success('###Response submitted successfully');
       yield put({
         type: PIT_GT_ACTIONS.SET_STATE,
         payload: {
           submittingResponse: false,
-          // If you want to update the responses list immediately after submission:
-          // response: [...state.response, response.data]
         },
       });
-      payload.onSuccess?.();
+
+      // Pass the full response to onSuccess
+      console.log('###SUBMIT_RESPONSE saga response:', response);
+      payload.onSuccess?.(response);
     } else {
       toast.error(response?.message || 'Failed to submit response');
       yield put({
@@ -157,7 +170,7 @@ export function* SUBMIT_RESPONSE({ payload }) {
       payload.onFailure?.();
     }
   } catch (error) {
-    console.error('Error in SUBMIT_RESPONSE saga:', error);
+    console.error('###Error in SUBMIT_RESPONSE saga:', error);
     toast.error(error.message || 'An unexpected error occurred');
     yield put({
       type: PIT_GT_ACTIONS.SET_STATE,

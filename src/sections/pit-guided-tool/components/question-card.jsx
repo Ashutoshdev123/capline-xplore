@@ -95,7 +95,7 @@ const QuestionCard = ({
                   <OptionItem
                     value={option.value}
                     control={<Radio color="primary" />}
-                    label={<Typography variant="body1">{option.label}</Typography>}
+                    label={<Typography variant="body1">{option.text}</Typography>}
                   />
                 </Paper>
               ))}
@@ -116,7 +116,7 @@ const QuestionCard = ({
                       color="primary"
                     />
                   }
-                  label={<Typography variant="body1">{option.label}</Typography>}
+                  label={<Typography variant="body1">{option.text}</Typography>}
                 />
               </Paper>
             ))}

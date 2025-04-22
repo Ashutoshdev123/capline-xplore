@@ -86,7 +86,7 @@ const GTCallFlowView = () => {
 
   // Add debugging for offices
   useEffect(() => {
-    console.log('Current offices:', officeData);
+    console.log('###Current offices:', officeData);
   }, [officeData]);
 
   // Handle patient info changes
@@ -234,9 +234,9 @@ const GTCallFlowView = () => {
   };
 
   // Submit answer and get next question
+  // Submit answer and get next question
   const handleSubmitAnswer = (questionId) => {
     if (!answers[questionId] && answers[questionId] !== false) return;
-    console.log('###', questionId);
 
     setIsSubmitting(true);
 
@@ -261,7 +261,6 @@ const GTCallFlowView = () => {
       }
     } else if (currentQuestion.type === 'BOOLEAN') {
       // Boolean is typically handled as a special case of single select
-      // Assuming your API has option IDs for true/false values
       const boolValue = answers[questionId] ? 'true' : 'false';
       const selectedOption = currentQuestion.options.find((opt) => opt.value === boolValue);
       if (selectedOption) {
@@ -272,7 +271,6 @@ const GTCallFlowView = () => {
       }
     } else if (currentQuestion.type === 'MULTI_SELECT') {
       // For multi-select, you might need to adjust based on your API
-      // Here we're assuming you send the first selected option's ID
       if (Array.isArray(answers[questionId]) && answers[questionId].length > 0) {
         const firstSelectedValue = answers[questionId][0];
         const selectedOption = currentQuestion.options.find(
@@ -292,16 +290,22 @@ const GTCallFlowView = () => {
         ...payload,
         onSuccess: (responseData) => {
           setIsSubmitting(false);
+          console.log('###Response data received:', responseData);
+
+          // Check for the nested data structure
+          const responseNestedData = responseData?.data?.data;
 
           // If there's a next question in the response
-          if (responseData.nextQuestion) {
-            console.log('####', responseData);
-            setCurrentQuestions((prev) => [...prev, responseData.nextQuestion]);
+          if (responseNestedData && responseNestedData.nextQuestion) {
+            console.log('###Next question found:', responseNestedData.nextQuestion);
+            setCurrentQuestions((prev) => [...prev, responseNestedData.nextQuestion]);
             // Move to next question card
             sliderRef.current.slickNext();
-          } else if (responseData.isTerminal) {
+          } else if (responseNestedData && responseNestedData.isLastQuestion) {
             // This was the final question, complete session
             handleCompleteSession();
+          } else {
+            console.error('###No next question found in response:', responseData);
           }
         },
         onFailure: () => {

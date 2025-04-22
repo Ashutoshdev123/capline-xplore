@@ -95,6 +95,18 @@ const PatientTypeCard = ({ patientType, onChange, onSubmit, onBack, isSubmitting
                 }
               />
             </Paper>
+            <Paper elevation={1} sx={{ mb: 2, borderRadius: 2 }}>
+              <OptionItem
+                value="OTHERS"
+                control={<Radio color="primary" />}
+                label={
+                  <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                    <PersonIcon sx={{ mr: 1 }} />
+                    <Typography variant="body1">Others-Non Patient</Typography>
+                  </Box>
+                }
+              />
+            </Paper>
           </RadioGroup>
         </FormControl>
       </CardContent>
