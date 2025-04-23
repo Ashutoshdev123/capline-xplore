@@ -1,3 +1,4 @@
+/* eslint-disable no-shadow */
 /* eslint-disable prefer-const */
 /* eslint-disable no-unused-vars */
 import Slider from 'react-slick';
@@ -164,12 +165,13 @@ const GTCallFlowView = () => {
   const handlePatientTypeChange = (e) => {
     setPatientType(e.target.value);
   };
-
+  // Start session
   // Start session
   const handleStartSession = () => {
-    if (!patientType) return;
+    if (!patientType || isSubmitting) return; // Prevent multiple submissions
 
     setIsSubmitting(true);
+    console.log('Starting session...');
 
     dispatch({
       type: PIT_GT_ACTIONS.CREATE_SESSION,
@@ -179,29 +181,30 @@ const GTCallFlowView = () => {
         status: 1,
         patientId: patientInfo.patientId,
         onSuccess: (sessionData) => {
-          console.log('Session creation response:', sessionData);
+          console.log('Session created successfully:', sessionData);
 
-          // Set current session from the response
-          setCurrentSession(sessionData.data?.session || sessionData);
-          console.log('###sessionData', sessionData);
+          // First set the session data
+          const sessionInfo = sessionData.data?.session || sessionData;
+          setCurrentSession(sessionInfo);
 
-          // Check for first question in the correct location in the response
-          const { firstQuestion } = sessionData;
-          console.log('###firstQuestion', firstQuestion);
-
+          // Then check for and set the first question
+          const firstQuestion = sessionData.data?.firstQuestion || sessionData.firstQuestion;
           if (firstQuestion) {
             console.log('First question found:', firstQuestion);
             setCurrentQuestions([firstQuestion]);
-            setIsSubmitting(false);
-            sliderRef.current.slickNext();
+
+            // Finally, navigate to the next slide and clear submission state
+            setTimeout(() => {
+              sliderRef.current.slickNext();
+              setIsSubmitting(false);
+            }, 100);
           } else {
             console.error('No first question found in response:', sessionData);
             setIsSubmitting(false);
-            // Still proceed to next slide even if no question found
-            sliderRef.current.slickNext();
           }
         },
-        onFailure: () => {
+        onFailure: (error) => {
+          console.error('Failed to create session:', error);
           setIsSubmitting(false);
         },
       },
@@ -354,6 +357,7 @@ const GTCallFlowView = () => {
       patientName: '',
       patientNumber: '',
       officeId: '',
+      patientId: '',
     });
     setPatientInfoErrors({});
     setPatientType('');
@@ -361,7 +365,11 @@ const GTCallFlowView = () => {
     setCurrentQuestions([]);
     setAnswers({});
     setShowCompletionCard(false);
-    sliderRef.current.slickGoTo(0);
+    setTimeout(() => {
+      if (sliderRef.current) {
+        sliderRef.current.slickGoTo(0);
+      }
+    }, 50);
   };
 
   // Generate cards for current questions
@@ -380,6 +388,15 @@ const GTCallFlowView = () => {
       />
     ));
 
+  // Effect to monitor session creation and first question loading
+  useEffect(() => {
+    if (currentSession && currentQuestions.length > 0 && activeStep === 1) {
+      // We have a session and questions, but we're still on the second card
+      // This means we need to move to the next card
+      sliderRef.current.slickNext();
+    }
+  }, [currentSession, currentQuestions, activeStep]);
+
   return (
     <Box sx={{ width: '100%', p: 3, bgcolor: '#F8F9FA' }}>
       <Typography variant="h4" gutterBottom sx={{ mb: 4, fontWeight: 500 }}>
@@ -396,15 +413,15 @@ const GTCallFlowView = () => {
         {/* Previous/Next buttons outside carousel */}
         {activeStep > 0 && (
           <Button
-            variant="outlined"
+            variant="contained"
             onClick={() => sliderRef.current.slickPrev()}
             sx={{
               position: 'absolute',
-              left: 0,
+              left: -100,
               top: '50%',
               transform: 'translateY(-50%)',
               zIndex: 1,
-              bgcolor: 'white',
+              bgcolor: 'primary',
             }}
           >
             Previous
@@ -441,14 +458,16 @@ const GTCallFlowView = () => {
         </Slider>
 
         {/* Next button outside carousel for custom control */}
-        {activeStep < currentQuestions.length + 1 && !showCompletionCard && (
+        {/* Next button outside carousel for custom control */}
+        {activeStep < currentQuestions.length + 2 && !showCompletionCard && (
           <Button
-            variant="outlined"
+            variant="contained"
             onClick={() => {
               // Different action based on which step we're on
               if (activeStep === 0) {
                 handleCreatePatient();
               } else if (activeStep === 1) {
+                // Only call handleStartSession - it will handle navigation
                 handleStartSession();
               } else if (activeStep >= 2) {
                 const questionIndex = activeStep - 2;
@@ -457,17 +476,18 @@ const GTCallFlowView = () => {
                 }
               }
             }}
-            disabled={isSubmitting}
+            disabled={isSubmitting || (activeStep === 1 && !patientType)}
             sx={{
               position: 'absolute',
-              right: 0,
+              right: -100,
               top: '50%',
               transform: 'translateY(-50%)',
               zIndex: 1,
-              bgcolor: 'white',
+              bgcolor: 'primary.main',
+              size: 'large',
             }}
           >
-            Next
+            {isSubmitting ? 'Processing...' : 'Next'}
           </Button>
         )}
       </Box>

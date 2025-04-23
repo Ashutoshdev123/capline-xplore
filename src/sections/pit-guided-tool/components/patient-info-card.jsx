@@ -8,7 +8,7 @@ import BusinessIcon from '@mui/icons-material/Business';
 import {
   Box,
   Card,
-  Button,
+  // Button,
   Select,
   Divider,
   MenuItem,
@@ -16,10 +16,10 @@ import {
   Typography,
   InputLabel,
   CardContent,
-  CardActions,
+  // CardActions,
   FormControl,
   FormHelperText,
-  CircularProgress,
+  // CircularProgress,
 } from '@mui/material';
 
 // Styled components
@@ -61,7 +61,7 @@ const PatientInfoCard = ({
 }) => {
   const { patientName, patientNumber, officeId } = patientInfo;
 
-  const isFormValid = patientName && patientNumber && officeId;
+  // const isFormValid = patientName && patientNumber && officeId;
 
   return (
     <Box sx={{ px: 2 }}>
@@ -166,7 +166,7 @@ const PatientInfoCard = ({
 
         <Divider />
 
-        <CardActions sx={{ justifyContent: 'flex-end', p: 2 }}>
+        {/* <CardActions sx={{ justifyContent: 'flex-end', p: 2 }}>
           <Button
             variant="contained"
             color="primary"
@@ -183,7 +183,7 @@ const PatientInfoCard = ({
           >
             {isSubmitting ? 'Submitting...' : 'Next'}
           </Button>
-        </CardActions>
+        </CardActions> */}
       </StyledCard>
     </Box>
   );

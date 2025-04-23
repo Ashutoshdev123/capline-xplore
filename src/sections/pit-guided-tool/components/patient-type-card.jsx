@@ -9,15 +9,11 @@ import {
   Card,
   Radio,
   Paper,
-  Button,
-  Divider,
   Typography,
   RadioGroup,
   CardContent,
-  CardActions,
   FormControl,
   FormControlLabel,
-  CircularProgress,
 } from '@mui/material';
 
 // Styled components
@@ -110,23 +106,6 @@ const PatientTypeCard = ({ patientType, onChange, onSubmit, onBack, isSubmitting
           </RadioGroup>
         </FormControl>
       </CardContent>
-
-      <Divider />
-
-      <CardActions sx={{ justifyContent: 'space-between', p: 2 }}>
-        <Button variant="outlined" onClick={onBack} disabled={isSubmitting}>
-          Back
-        </Button>
-        <Button
-          variant="contained"
-          color="primary"
-          onClick={onSubmit}
-          disabled={!patientType || isSubmitting}
-          endIcon={isSubmitting ? <CircularProgress size={20} color="inherit" /> : null}
-        >
-          {isSubmitting ? 'Starting...' : 'Start Session'}
-        </Button>
-      </CardActions>
     </StyledCard>
   </Box>
 );
