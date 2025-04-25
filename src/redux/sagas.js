@@ -14,6 +14,7 @@ import { gptChatSaga } from './gpt-chat/saga';
 import { hmoFormSaga } from './hmo-form/saga';
 import { analyticsSaga } from './analytics/saga';
 import { insuranceSaga } from './insurance/saga';
+import { pitGtSaga } from './pit-guided-tool/saga';
 import { serviceCodeSaga } from './service-codes/saga';
 import { hmoInsuranceSaga } from './hmo-insurance/saga';
 import { credentialingSaga } from './credentialing/saga';
@@ -39,7 +40,7 @@ export default function* rootSaga() {
     hmoFormSaga(),
     aliasSaga(),
     hmoServiceCodeSaga(),
-
     scheduleAppointmentSaga(),
+    pitGtSaga(),
   ]);
 }
