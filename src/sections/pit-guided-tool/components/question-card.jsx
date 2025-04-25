@@ -74,7 +74,6 @@ const QuestionCard = ({
   questionNumber,
 }) => {
   if (!question) return null;
-  console.log('###question form card', question);
 
   // Check if answer exists or is boolean false
   const hasAnswer =

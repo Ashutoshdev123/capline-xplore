@@ -86,9 +86,7 @@ const GTCallFlowView = () => {
   };
 
   // Add debugging for offices
-  useEffect(() => {
-    console.log('###Current offices:', officeData);
-  }, [officeData]);
+  useEffect(() => {}, [officeData]);
 
   // Handle patient info changes
   const handlePatientInfoChange = (e) => {
@@ -171,7 +169,6 @@ const GTCallFlowView = () => {
     if (!patientType || isSubmitting) return; // Prevent multiple submissions
 
     setIsSubmitting(true);
-    console.log('Starting session...');
 
     dispatch({
       type: PIT_GT_ACTIONS.CREATE_SESSION,
@@ -181,8 +178,6 @@ const GTCallFlowView = () => {
         status: 1,
         patientId: patientInfo.patientId,
         onSuccess: (sessionData) => {
-          console.log('Session created successfully:', sessionData);
-
           // First set the session data
           const sessionInfo = sessionData.data?.session || sessionData;
           setCurrentSession(sessionInfo);
@@ -190,7 +185,6 @@ const GTCallFlowView = () => {
           // Then check for and set the first question
           const firstQuestion = sessionData.data?.firstQuestion || sessionData.firstQuestion;
           if (firstQuestion) {
-            console.log('First question found:', firstQuestion);
             setCurrentQuestions([firstQuestion]);
 
             // Finally, navigate to the next slide and clear submission state
@@ -289,22 +283,16 @@ const GTCallFlowView = () => {
       }
     }
 
-    console.log('###Submitting answer payload:', payload);
-
     dispatch({
       type: PIT_GT_ACTIONS.SUBMIT_RESPONSE,
       payload: {
         ...payload,
         onSuccess: (responseData) => {
-          console.log('###Response data received:', responseData);
-
           // Check for the nested data structure
           const responseNestedData = responseData?.data?.data;
 
           // If there's a next question in the response
           if (responseNestedData && responseNestedData.nextQuestion) {
-            console.log('###Next question found:', responseNestedData.nextQuestion);
-
             // First update the questions array
             setCurrentQuestions((prev) => [...prev, responseNestedData.nextQuestion]);
 

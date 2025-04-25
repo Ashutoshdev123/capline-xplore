@@ -192,7 +192,6 @@ export function* RUN_RULE_ENGINE_BY_IVF_ID({ payload }) {
       payload,
       HMO_FORM_ACTIONS.SET_STATE
     );
-    console.log('API response received:', response);
     yield put({
       type: HMO_FORM_ACTIONS.SET_STATE,
       payload: {

@@ -57,9 +57,9 @@ const SessionCompleteCard = ({ sessionData, onStartNew }) => (
               Session Summary
             </Typography>
 
-            <Typography variant="body2" paragraph>
+            {/* <Typography variant="body2" paragraph>
               <strong>Session ID:</strong> {sessionData.id}
-            </Typography>
+            </Typography> */}
 
             <Typography variant="body2" paragraph>
               <strong>Patient Type:</strong>{' '}

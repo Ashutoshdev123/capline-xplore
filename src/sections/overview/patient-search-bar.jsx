@@ -20,34 +20,29 @@ const PatientSearchBar = ({ officeId, onPatientSelect }) => {
 
   // Get patients data from Redux store
   const { data: patientsByName } = useSelector((reducer) => reducer.patientReducer);
-  console.log('Duplicate Patient Name Count:', patientsByName);
 
   useEffect(() => {
     if (patientsByName) {
-      console.log("Raw Data from API:", patientsByName);
-
       const uniqueOptions = patientsByName.reduce((acc, current) => {
         const key = `${current.primarySubscriberPatientId}-${current.office?.id || 'no-office'}-${current.patientID}`;
-        
+
         const isDuplicate = acc.some(
           (item) => `${item.primarySubscriberPatientId}-${item.office?.id || 'no-office'}` === key
         );
-      
+
         if (!isDuplicate) {
           acc.push(current);
         } else {
-          console.log("Removed duplicate:", current);
+          console.log('Removed duplicate:', current);
         }
-      
+
         return acc;
       }, []);
 
       setOptions(uniqueOptions);
       setLoading(false);
     }
-
   }, [patientsByName]);
-
 
   useEffect(() => {
     return () => {
