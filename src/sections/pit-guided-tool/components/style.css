@@ -1,0 +1,21 @@
+.center-mode-slider .slick-slide {
+    visibility: hidden;
+    transition: all 0.3s ease;
+    opacity: 0;
+  }
+  
+  .center-mode-slider .slick-slide.slick-active {
+    visibility: visible;
+    opacity: 1;
+  }
+  
+  /* Add additional spacing between slider content */
+  .center-mode-slider {
+    margin-bottom: 40px;
+    position: relative;
+  }
+  
+  /* Ensure the cards don't overlap */
+  .slick-list {
+    overflow: visible !important;
+  }

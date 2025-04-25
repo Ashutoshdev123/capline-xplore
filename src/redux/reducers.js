@@ -14,6 +14,7 @@ import { gptChatReducer } from './gpt-chat/reducer';
 import { hmoFormReducer } from './hmo-form/reducers';
 import { insuranceReducer } from './insurance/reducer';
 import { analyticsReducer } from './analytics/reducers';
+import { pitGtReducer } from './pit-guided-tool/reducer';
 import { serviceCodeReducer } from './service-codes/reducer';
 import { hmoInsuranceReducer } from './hmo-insurance/reducer';
 import { credentialingReducer } from './credentialing/reducer';
@@ -41,4 +42,5 @@ export default (history) =>
     aliasReducer,
     hmoServiceCodeReducer,
     scheduleAppointmentReducer,
+    pitGtReducer,
   });

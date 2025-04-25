@@ -49,6 +49,8 @@ export const ScheduleAppointmentTracker = lazy(
 export const ScheduleAppointmentProduction = lazy(
   () => import('src/pages/schedule-appointment/sat-production')
 );
+export const GTCallFlow = lazy(() => import('src/pages/pit-guided-tool/pit-gt-call-flow'));
+export const GTAdmin = lazy(() => import('src/pages/pit-guided-tool/pit-gt-admin'));
 
 export const Page404 = lazy(() => import('src/pages/page-not-found'));
 
@@ -137,6 +139,8 @@ const protectedRoutes = [
   { path: 'hmo/rule-engine', element: <HmoFormRuleEngine /> },
   { path: 'schedule-appointment/tracker', element: <ScheduleAppointmentTracker /> },
   { path: 'schedule-appointment/production', element: <ScheduleAppointmentProduction /> },
+  { path: '/pit-gt/admin-panel', element: <GTAdmin /> },
+  { path: '/pit-gt/call-flow', element: <GTCallFlow /> },
 ];
 
 export default function Router() {
