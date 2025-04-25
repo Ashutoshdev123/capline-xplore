@@ -238,8 +238,12 @@ const GTCallFlowView = () => {
 
   // Submit answer and get next question
   // Submit answer and get next question
+  // Submit answer and get next question
   const handleSubmitAnswer = (questionId) => {
     if (!answers[questionId] && answers[questionId] !== false) return;
+
+    // Prevent multiple submissions
+    if (isSubmitting) return;
 
     setIsSubmitting(true);
 
@@ -292,7 +296,6 @@ const GTCallFlowView = () => {
       payload: {
         ...payload,
         onSuccess: (responseData) => {
-          setIsSubmitting(false);
           console.log('###Response data received:', responseData);
 
           // Check for the nested data structure
@@ -301,14 +304,22 @@ const GTCallFlowView = () => {
           // If there's a next question in the response
           if (responseNestedData && responseNestedData.nextQuestion) {
             console.log('###Next question found:', responseNestedData.nextQuestion);
+
+            // First update the questions array
             setCurrentQuestions((prev) => [...prev, responseNestedData.nextQuestion]);
-            // Move to next question card
-            sliderRef.current.slickNext();
+
+            // Then navigate to next slide with a small delay to ensure state is updated
+            setTimeout(() => {
+              sliderRef.current.slickNext();
+              setIsSubmitting(false);
+            }, 100);
           } else if (responseNestedData && responseNestedData.isLastQuestion) {
             // This was the final question, complete session
+            setIsSubmitting(false);
             handleCompleteSession();
           } else {
             console.error('###No next question found in response:', responseData);
+            setIsSubmitting(false);
           }
         },
         onFailure: () => {
@@ -459,6 +470,7 @@ const GTCallFlowView = () => {
 
         {/* Next button outside carousel for custom control */}
         {/* Next button outside carousel for custom control */}
+        {/* Next button outside carousel for custom control */}
         {activeStep < currentQuestions.length + 2 && !showCompletionCard && (
           <Button
             variant="contained"
@@ -467,7 +479,6 @@ const GTCallFlowView = () => {
               if (activeStep === 0) {
                 handleCreatePatient();
               } else if (activeStep === 1) {
-                // Only call handleStartSession - it will handle navigation
                 handleStartSession();
               } else if (activeStep >= 2) {
                 const questionIndex = activeStep - 2;
@@ -476,7 +487,14 @@ const GTCallFlowView = () => {
                 }
               }
             }}
-            disabled={isSubmitting || (activeStep === 1 && !patientType)}
+            disabled={
+              isSubmitting ||
+              (activeStep === 1 && !patientType) ||
+              (activeStep >= 2 &&
+                currentQuestions[activeStep - 2] &&
+                !answers[currentQuestions[activeStep - 2].id] &&
+                answers[currentQuestions[activeStep - 2].id] !== false)
+            }
             sx={{
               position: 'absolute',
               right: -100,
