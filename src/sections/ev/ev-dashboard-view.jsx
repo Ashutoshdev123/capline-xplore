@@ -6,6 +6,7 @@ import { format } from 'timeago.js';
 import { useState, useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 
+import { useTheme } from '@mui/material/styles';
 import EditIcon from '@mui/icons-material/Edit';
 import SheetIcon from '@mui/icons-material/ListAlt';
 import SearchIcon from '@mui/icons-material/Search';
@@ -66,6 +67,8 @@ TabPanel.propTypes = {
 
 const EvDashboardView = () => {
   const dispatch = useDispatch();
+  const theme = useTheme();
+  const isDarkMode = theme.palette.mode === 'dark';
   const [tab, setTab] = useState(0);
   const [status, setStatus] = useState('');
   const [query, setQuery] = useState('');
@@ -209,7 +212,11 @@ const EvDashboardView = () => {
                     {client.isEmailVerified ? (
                       <VerifiedIcon sx={{ color: 'green' }} />
                     ) : (
-                      <FailedIcon sx={{ color: 'red' }} />
+                      isDarkMode ? (
+                        <FailedIcon color="error" />
+                      ) : (
+                        <FailedIcon sx={{ color: 'red' }} />
+                      )
                     )}
                   </TableCell>
                   <TableCell sx={{ textTransform: 'uppercase' }}>{client.officeName}</TableCell>

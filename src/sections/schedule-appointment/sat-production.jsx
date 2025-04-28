@@ -209,7 +209,7 @@ const ScheduleAppointmentProduction = () => {
                 label="From Date"
                 value={startDate}
                 onChange={(newDate) => setStartDate(newDate)}
-                format="MM/dd/yyyy" 
+                format="MM/dd/yyyy"
                 slotProps={{
                   textField: {
                     fullWidth: true,
@@ -227,7 +227,7 @@ const ScheduleAppointmentProduction = () => {
                 label="To Date"
                 value={endDate}
                 onChange={(newDate) => setEndDate(newDate)}
-                format="MM/dd/yyyy" 
+                format="MM/dd/yyyy"
                 slotProps={{
                   textField: {
                     fullWidth: true,

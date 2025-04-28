@@ -55,7 +55,7 @@ const navConfig = [
     icon: <CredentialingIcon />,
   },
   {
-    title: 'Ev Dashboard',
+    title: 'EV Dashboard',
     path: '/ev',
     icon: <DashboardIcon />,
   },
@@ -87,7 +87,7 @@ const navConfig = [
         ],
       },
       {
-        title: 'Hmo',
+        title: 'HMO',
         path: '/lookup/hmo',
         icon: <HmoIcon />,
         children: [
@@ -97,7 +97,7 @@ const navConfig = [
             icon: <HmoInsuranceIcon />,
           },
           {
-            title: 'Pcs',
+            title: 'PCS',
             path: '/lookup/hmo/pcs',
             icon: <HmoPcsIcon />,
           },

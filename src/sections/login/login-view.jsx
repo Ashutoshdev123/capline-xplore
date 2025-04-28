@@ -29,7 +29,7 @@ import {
 import { bgGradient } from 'src/theme/css';
 import { AUTH_API_ROUTES } from 'src/services/auth/constants';
 
-import Logo from 'src/components/logo';
+// import Logo from 'src/components/logo';
 import Iconify from 'src/components/iconify';
 
 import { AUTH_ACTIONS } from '../../redux/auth/actions';
@@ -299,7 +299,8 @@ export default function LoginView() {
                 }}
               >
                 <Stack spacing={1} alignItems="center">
-                  <Logo sx={{ width: 50, height: 50 }} />
+                  {/* <Logo sx={{ width: 50, height: 50 }} /> */}
+                  <Box component='img' src='../../../assets/background/PNG-03.png' sx={{ width: 50, height: 50 }} />
 
                   <Stack spacing={1} alignItems="center">
                     <Typography variant="h4" fontWeight="bold">
@@ -385,7 +386,16 @@ export default function LoginView() {
                           type="submit"
                           variant="contained"
                           loading={isSubmitting}
-                          color="inherit"
+                          color={theme.palette.mode === 'light' ? 'inherit' : undefined}
+                          sx={{
+                            ...(theme.palette.mode === 'dark' && {
+                              bgcolor: alpha(theme.palette.primary.main, 0.8),
+                              color: '#fff',
+                              '&:hover': {
+                                bgcolor: alpha(theme.palette.primary.dark, 0.9),
+                              },
+                            }),
+                          }}
                         >
                           Sign In
                         </LoadingButton>

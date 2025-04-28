@@ -1201,7 +1201,7 @@ const AppointmentDetailModal = ({ open, onClose, appointmentData, refetch }) => 
                         pitTeamFormik.touched.agentNameForCall &&
                         pitTeamFormik.errors.agentNameForCall
                       }
-                      // disabled={true} // Disable the field
+                    // disabled={true} // Disable the field
                     />
                   </Grid>
                   <Grid item xs={4}>

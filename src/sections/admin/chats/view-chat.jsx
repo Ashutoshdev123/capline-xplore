@@ -65,7 +65,7 @@ const MessageBubble = ({ message, conversation }) => {
         sx={{
           position: 'relative',
           bgcolor: isAssistant ? alpha('#E8EAF6', 0.7) : 'primary.main',
-          color: isAssistant ? 'text.primary' : 'white',
+          color: isAssistant ? 'black' : 'white',
           p: 2.5,
           borderRadius: 3,
           maxWidth: '70%',

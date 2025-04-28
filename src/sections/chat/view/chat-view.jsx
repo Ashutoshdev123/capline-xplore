@@ -123,16 +123,16 @@ const MessageBubble = ({ message, isUser }) => {
       {!isUser && (
         <Box
           component="img"
-          src="/favicon/Untitled-1-02.png"
+          src="../../../assets/background/PNG-03.png"
           alt="GPT Icon"
           sx={{
-            width: 40,
-            height: 40,
+            width: 30,
+            height: 30,
             borderRadius: '50px',
             position: 'relative',
             marginRight: '8px',
             padding: '2px',
-            border: '1px solid lightgrey',
+            // border: '1px solid lightgrey',
           }}
         />
       )}

@@ -6,6 +6,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import React, { useMemo, useState, useEffect } from 'react';
 
 import Switch from '@mui/material/Switch';
+import { useTheme } from '@mui/material/styles';
 import SearchIcon from '@mui/icons-material/Search';
 import ResetIcon from '@mui/icons-material/RestartAlt';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
@@ -66,7 +67,7 @@ const ScheduleAppointmentView = () => {
   const debouncedQuery = useDebounce(query, 500);
 
   const dispatch = useDispatch();
-
+  const theme = useTheme();
   const { appointments, appointmentsByOffice, pagination } = useSelector(
     (state) => state.scheduleAppointmentReducer
   );
@@ -329,9 +330,7 @@ const ScheduleAppointmentView = () => {
 
     // NEW: Apply Call Back Required filter
     if (filter.callBackRequired === 'YES' && result && result.length > 0) {
-      result = result.filter(
-        (appointment) => appointment.ivDetails?.callBackRequired === true
-      );
+      result = result.filter((appointment) => appointment.ivDetails?.callBackRequired === true);
     }
 
     // Apply search query filter
@@ -371,9 +370,9 @@ const ScheduleAppointmentView = () => {
   };
 
   const handleCallBackFilterChange = (event) => {
-    setFilter(prev => ({
+    setFilter((prev) => ({
       ...prev,
-      callBackRequired: event.target.checked ? 'YES' : ''
+      callBackRequired: event.target.checked ? 'YES' : '',
     }));
   };
 
@@ -670,23 +669,37 @@ const ScheduleAppointmentView = () => {
                     sx={{
                       cursor: 'pointer',
                       backgroundColor:
-                        appointment.auditDetails && Object.keys(appointment.auditDetails).length > 0
-                          ? '#D3FCD2'
-                          : appointment.pitDetails && Object.keys(appointment.pitDetails).length > 0
-                            ? '#FFF5CC'
-                            : appointment.ivDetails && Object.keys(appointment.ivDetails).length > 0
-                              ? '#B3ECE5'
-                              : 'inherit',
+                        theme.palette.mode === 'dark'
+                          ? appointment.auditDetails &&
+                            Object.keys(appointment.auditDetails).length > 0
+                            ? '#D3FCD2'
+                            : appointment.pitDetails &&
+                                Object.keys(appointment.pitDetails).length > 0
+                              ? '#dfba56'
+                              : appointment.ivDetails &&
+                                  Object.keys(appointment.ivDetails).length > 0
+                                ? '#4974cb'
+                                : 'inherit'
+                          : appointment.auditDetails &&
+                              Object.keys(appointment.auditDetails).length > 0
+                            ? '#D3FCD2'
+                            : appointment.pitDetails &&
+                                Object.keys(appointment.pitDetails).length > 0
+                              ? '#FFF5CC'
+                              : appointment.ivDetails &&
+                                  Object.keys(appointment.ivDetails).length > 0
+                                ? '#B3ECE5'
+                                : 'inherit',
                       '&:hover': {
                         backgroundColor:
                           appointment.auditDetails &&
-                            Object.keys(appointment.auditDetails).length > 0
+                          Object.keys(appointment.auditDetails).length > 0
                             ? '#bedd9a'
                             : appointment.pitDetails &&
-                              Object.keys(appointment.pitDetails).length > 0
+                                Object.keys(appointment.pitDetails).length > 0
                               ? '#FFE6B3'
                               : appointment.ivDetails &&
-                                Object.keys(appointment.ivDetails).length > 0
+                                  Object.keys(appointment.ivDetails).length > 0
                                 ? '#A3D1D5'
                                 : 'rgba(0, 0, 0, 0.04)',
                       },

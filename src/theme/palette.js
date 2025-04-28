@@ -113,7 +113,7 @@ export function palette(mode = 'light') {
       disabled: isLight ? grey[500] : grey[600],
     },
     background: {
-      paper: isLight ? '#FFFFFF' : grey[800],
+      paper: isLight ? '#FFFFFF' : grey[900],
       default: isLight ? grey[100] : grey[900],
       neutral: isLight ? grey[200] : grey[800],
     },
