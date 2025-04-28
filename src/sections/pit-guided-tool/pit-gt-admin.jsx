@@ -8,11 +8,13 @@ import React, { useState, useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 
 import SearchIcon from '@mui/icons-material/Search';
+import CancelIcon from '@mui/icons-material/Cancel';
 import ResetIcon from '@mui/icons-material/RestartAlt';
 import FilterAltIcon from '@mui/icons-material/FilterAlt';
 import DashboardIcon from '@mui/icons-material/Dashboard';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
+import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import PersonOutlineIcon from '@mui/icons-material/PersonOutline';
 import CalendarTodayIcon from '@mui/icons-material/CalendarToday';
 import LocalHospitalIcon from '@mui/icons-material/LocalHospital';
@@ -33,6 +35,7 @@ import {
   Select,
   Button,
   Tooltip,
+  Divider,
   Collapse,
   TableRow,
   MenuItem,
@@ -594,12 +597,6 @@ const GTAdminView = () => {
                                     spacing={2}
                                     sx={{ mb: 2 }}
                                   >
-                                    {/* <Box>
-                                      <Typography variant="subtitle2" color="text.secondary">
-                                        Session ID
-                                      </Typography>
-                                      <Typography variant="body2">{row.uuid || '-'}</Typography>
-                                    </Box> */}
                                     <Box>
                                       <Typography variant="subtitle2" color="text.secondary">
                                         Patient Type
@@ -628,6 +625,44 @@ const GTAdminView = () => {
                                           : '-'}
                                       </Typography>
                                     </Box>
+
+                                    {/* Add Abort Reason section for abandoned calls */}
+                                    {row.callStatus === 'abandoned' && row.abortReason && (
+                                      <Box>
+                                        <Typography
+                                          variant="subtitle2"
+                                          color="error"
+                                          sx={{
+                                            display: 'flex',
+                                            alignItems: 'center',
+                                            gap: 0.5,
+                                          }}
+                                        >
+                                          <CancelIcon fontSize="small" />
+                                          Abort Reason
+                                        </Typography>
+                                        <Paper
+                                          elevation={0}
+                                          sx={{
+                                            p: 0.5,
+                                            mt: 0.5,
+                                            backgroundColor: 'error.lighter',
+                                            borderLeft: '3px solid',
+                                            borderColor: 'error.main',
+                                            borderRadius: 1,
+                                            maxWidth: '500px',
+                                          }}
+                                        >
+                                          <Typography
+                                            variant="body2"
+                                            color="error.dark"
+                                            sx={{ whiteSpace: 'pre-wrap' }}
+                                          >
+                                            {row.abortReason}
+                                          </Typography>
+                                        </Paper>
+                                      </Box>
+                                    )}
                                   </Stack>
 
                                   <Typography variant="h6" color="primary" gutterBottom>
