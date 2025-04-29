@@ -285,8 +285,8 @@ export default function TemproryLoginView() {
                 }}
               >
                 <Stack spacing={3} alignItems="center">
-                  <Logo sx={{ width: 50, height: 50 }} />
-
+                  {/* <Logo sx={{ width: 50, height: 50 }} /> */}
+                  <Box component='img' src='../../../assets/background/PNG-03.png' sx={{ width: 50, height: 50 }} />
                   <Stack spacing={1} alignItems="center">
                     <Typography variant="h4" fontWeight="bold">
                       Welcome Back

@@ -539,8 +539,12 @@ const AppointmentDetailModal = ({ open, onClose, appointmentData, refetch }) => 
   // Handler for Scheduling Section
   const handleSubmitScheduling = async () => {
     try {
-      // Only validate and submit if ES Update is required
-      if (ivTeamFormik.values.esUpdateRequiredByPIT !== 'YES') {
+      // Only validate and submit if any ES Update is required
+      if (
+        ivTeamFormik.values.esUpdateRequiredByPIT !== 'YES' &&
+        pitTeamFormik.values.firstEsUpdateRequiredByPit !== 'YES' &&
+        pitTeamFormik.values.secondEsUpdateRequiredByPit !== 'YES'
+      ) {
         return;
       }
 
@@ -840,7 +844,10 @@ const AppointmentDetailModal = ({ open, onClose, appointmentData, refetch }) => 
       'conditionally-required',
       'Scheduling agent name is required',
       function (value) {
-        const isRequired = this.parent._esUpdateRequiredByPIT === 'YES';
+        const isRequired =
+          this.parent._esUpdateRequiredByPIT === 'YES' ||
+          this.parent.firstEsUpdateRequiredByPit === 'YES' ||
+          this.parent.secondEsUpdateRequiredByPit === 'YES';
         return !isRequired || (isRequired && !!value);
       }
     ),
@@ -848,7 +855,10 @@ const AppointmentDetailModal = ({ open, onClose, appointmentData, refetch }) => 
       'conditionally-required',
       'Date worked is required',
       function (value) {
-        const isRequired = this.parent._esUpdateRequiredByPIT === 'YES';
+        const isRequired =
+          this.parent._esUpdateRequiredByPIT === 'YES' ||
+          this.parent.firstEsUpdateRequiredByPit === 'YES' ||
+          this.parent.secondEsUpdateRequiredByPit === 'YES';
         return !isRequired || (isRequired && !!value);
       }
     ),
@@ -938,7 +948,7 @@ const AppointmentDetailModal = ({ open, onClose, appointmentData, refetch }) => 
           </AccordionSummary>
           <AccordionDetails>
             <Grid container spacing={2}>
-              <Grid container spacing={2}>
+              <Grid container spacing={2} ml={0}>
                 {fields.map(({ label, key }) => (
                   <Grid item xs={4} key={key}>
                     <Box>
@@ -1201,7 +1211,7 @@ const AppointmentDetailModal = ({ open, onClose, appointmentData, refetch }) => 
                         pitTeamFormik.touched.agentNameForCall &&
                         pitTeamFormik.errors.agentNameForCall
                       }
-                      // disabled={true} // Disable the field
+                    // disabled={true} // Disable the field
                     />
                   </Grid>
                   <Grid item xs={4}>
@@ -1372,8 +1382,17 @@ const AppointmentDetailModal = ({ open, onClose, appointmentData, refetch }) => 
                   border: '1px solid #e0e0e0',
                   borderRadius: 1,
                   backgroundColor:
-                    ivTeamFormik.values.esUpdateRequiredByPIT === 'YES' ? 'transparent' : '#f5f5f5',
-                  display: ivTeamFormik.values.esUpdateRequiredByPIT === 'YES' ? 'block' : 'none',
+                    ivTeamFormik.values.esUpdateRequiredByPIT === 'YES' ||
+                      pitTeamFormik.values.firstEsUpdateRequiredByPit === 'YES' ||
+                      pitTeamFormik.values.secondEsUpdateRequiredByPit === 'YES'
+                      ? 'transparent'
+                      : '#f5f5f5',
+                  display:
+                    ivTeamFormik.values.esUpdateRequiredByPIT === 'YES' ||
+                      pitTeamFormik.values.firstEsUpdateRequiredByPit === 'YES' ||
+                      pitTeamFormik.values.secondEsUpdateRequiredByPit === 'YES'
+                      ? 'block'
+                      : 'none',
                 }}
               >
                 <Typography variant="subtitle1" sx={{ mb: 2, fontWeight: 'bold' }}>
@@ -1442,7 +1461,12 @@ const AppointmentDetailModal = ({ open, onClose, appointmentData, refetch }) => 
                 <Box sx={{ mt: 2, display: 'flex', justifyContent: 'flex-end' }}>
                   <Button
                     variant="outlined"
-                    disabled={loading || ivTeamFormik.values.esUpdateRequiredByPIT !== 'YES'}
+                    disabled={
+                      loading ||
+                      (ivTeamFormik.values.esUpdateRequiredByPIT !== 'YES' &&
+                        pitTeamFormik.values.firstEsUpdateRequiredByPit !== 'YES' &&
+                        pitTeamFormik.values.secondEsUpdateRequiredByPit !== 'YES')
+                    }
                     sx={{ minWidth: 160 }}
                     onClick={() => handleSubmitScheduling()}
                   >

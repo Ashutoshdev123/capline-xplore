@@ -20,12 +20,15 @@ const NoTeamAndRoleSelected = () => {
         p: 8,
         mt: 4,
         textAlign: 'center',
-        background: `linear-gradient(145deg, ${theme.palette.background.paper} 0%, ${theme.palette.grey[50]} 100%)`,
+        background: `linear-gradient(145deg, ${theme.palette.background.paper} 0%)`,
         border: '1px solid',
-        borderColor: 'grey.200',
+        borderColor: theme.palette.mode === 'dark' ? 'grey.800' : 'grey.200',
         borderRadius: 4,
         position: 'relative',
         overflow: 'hidden',
+        boxShadow: theme.palette.mode === 'dark'
+          ? '0 4px 20px 0 rgba(255, 255, 255, 0.1), 0 8px 16px 0 rgba(208, 206, 206, 0.05)'
+          : 'none',
       }}
     >
       <Box

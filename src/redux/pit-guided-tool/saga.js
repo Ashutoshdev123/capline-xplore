@@ -88,7 +88,7 @@ export function* CREATE_GT_PATIENT({ payload }) {
     );
 
     if (response && response.success) {
-      toast.success('Patient updated successfully');
+      // toast.success('Patient updated successfully');
       yield put({
         type: PIT_GT_ACTIONS.SET_STATE,
         payload: { loading: false },
@@ -144,7 +144,7 @@ export function* SUBMIT_RESPONSE({ payload }) {
     );
 
     if (response && response.success) {
-      toast.success('###Response submitted successfully');
+      // toast.success('###Response submitted successfully');
       yield put({
         type: PIT_GT_ACTIONS.SET_STATE,
         payload: {
@@ -193,7 +193,7 @@ export function* CREATE_SESSION({ payload }) {
     );
 
     if (response && response.success) {
-      toast.success('Session created successfully');
+      // toast.success('Session created successfully');
       yield put({
         type: PIT_GT_ACTIONS.SET_STATE,
         payload: {

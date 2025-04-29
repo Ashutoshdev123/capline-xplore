@@ -1,14 +1,16 @@
 /* eslint-disable no-unused-vars */
 import PropTypes from 'prop-types';
 import { useSelector } from 'react-redux';
-import { useState, useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
+import { useRef, useState, useEffect } from 'react';
 
 import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
 import Drawer from '@mui/material/Drawer';
+import Popover from '@mui/material/Popover';
 import { alpha } from '@mui/material/styles';
 import Collapse from '@mui/material/Collapse';
+import Typography from '@mui/material/Typography';
 import ListItemButton from '@mui/material/ListItemButton';
 import KeyboardArrowUpIcon from '@mui/icons-material/KeyboardArrowUp';
 import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
@@ -83,7 +85,7 @@ export default function Nav({ openNav, onCloseNav }) {
         },
       }}
     >
-      <Logo disabledLink sx={{ mt: 3, ml: 4 ,mb:2}} />
+      <Logo disabledLink sx={{ mt: 3, ml: 4, mb: 2 }} />
       {renderMenu}
       <Box sx={{ flexGrow: 1 }} />
     </Scrollbar>
@@ -135,14 +137,42 @@ Nav.propTypes = {
 function NavItem({ item }) {
   const [open, setOpen] = useState(false);
   const { pathname } = useLocation();
+  const [anchorEl, setAnchorEl] = useState(null);
+  const [showAfterDelay, setShowAfterDelay] = useState(false);
+  const timerRef = useRef(null);
 
   const isActive =
     pathname === item.path ||
     (item.children && item.children.some((child) => pathname.startsWith(child.path)));
-  // console.log('PATH ', pathname, ' === ', item.path);
 
   // Check if this is a parent item with children
   const hasChildren = item.children && item.children.length > 0;
+
+  const isPcsItem = item.path === '/lookup/hmo/pcs';
+
+  const handlePopoverOpen = (event) => {
+    if (isPcsItem) {
+      clearTimeout(timerRef.current);
+      setAnchorEl(event.currentTarget);
+      timerRef.current = setTimeout(() => {
+        setAnchorEl(null);
+      }, 5000);
+    }
+  };
+
+  const handlePopoverClose = () => {
+    if (isPcsItem) {
+      clearTimeout(timerRef.current);
+      setAnchorEl(null);
+    }
+  };
+  const popoverOpen = Boolean(anchorEl);
+
+  useEffect(() => () => {
+    if (timerRef.current) {
+      clearTimeout(timerRef.current);
+    }
+  }, []);
 
   const handleClick = () => {
     if (hasChildren) {
@@ -177,6 +207,10 @@ function NavItem({ item }) {
         component={hasChildren ? 'div' : RouterLink}
         href={hasChildren ? undefined : item.path}
         onClick={handleClick}
+        onMouseEnter={handlePopoverOpen}
+        onMouseLeave={handlePopoverClose}
+        aria-owns={isPcsItem && popoverOpen ? 'pcs-mouse-over-popover' : undefined}
+        aria-haspopup={isPcsItem ? "true" : undefined}
         sx={commonSx}
       >
         <Box component="div" sx={{ width: 24, height: 24, mr: 2 }}>
@@ -193,6 +227,27 @@ function NavItem({ item }) {
           </Box>
         )}
       </ListItemButton>
+
+      {isPcsItem && (
+        <Popover
+          id="pcs-mouse-over-popover"
+          sx={{ pointerEvents: 'none' }}
+          open={popoverOpen}
+          anchorEl={anchorEl}
+          anchorOrigin={{
+            vertical: 'top',
+            horizontal: 'center',
+          }}
+          transformOrigin={{
+            vertical: 'center',
+            horizontal: 'center',
+          }}
+          onClose={handlePopoverClose}
+          disableRestoreFocus
+        >
+          <Typography sx={{ p: 0.5, pl: 1, pr: 1, fontSize: 13 }}>Patient Charge Schedule </Typography>
+        </Popover>
+      )}
 
       {hasChildren && (
         <Collapse in={open} timeout="auto" unmountOnExit>

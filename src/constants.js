@@ -90,6 +90,7 @@ export const HMO_ACCESS_EMAILS = [
   'sumitsingh@caplineservices.com',
   'pankajverma@caplineservices.com',
   'vaibhavarya@caplineservices.com',
+  'nikunjsharma@caplineservices.com',
 ];
 
 export const SAT_ACCESS_EMAIL = [

@@ -3,37 +3,27 @@ import { forwardRef } from 'react';
 
 import Box from '@mui/material/Box';
 import Link from '@mui/material/Link';
+import { useTheme } from '@mui/material/styles';
 
 import { RouterLink } from 'src/routes/components';
 
 // ----------------------------------------------------------------------
 
 const Logo = forwardRef(({ disabledLink = false, sx, ...other }, ref) => {
-  // OR using local (public folder)
-  // -------------------------------------------------------
+  const theme = useTheme();
+  const isDarkMode = theme.palette.mode === 'dark';
+  const logoSrc = isDarkMode
+    ? "../../../assets/background/PNG-02.png"
+    : "../../../assets/background/PNG-001.png";
   const logo = (
     <Box
       component="img"
-      src="../../../assets/background/PNG-03.png"
-      sx={{ width: 50, height: 50, cursor: 'pointer', ...sx }}
+      src={logoSrc}
+      sx={{ width: 180, height: 50, cursor: 'pointer', ...sx }}
+      ref={ref}
+      {...other}
     />
   );
-
-  //   const logo = (
-  //     <Box
-  //       ref={ref}
-  //       component="div"
-  //       sx={{
-  //         width: 50,
-  //         height: 50,
-  //         display: 'inline-flex',
-  //         ...sx,
-  //       }}
-  //       {...other}
-  //     >
-  //       <img src="../../../public/favicon/android-chrome-192x192.png" alt="Capline Logo" />
-  //     </Box>
-  //   );
 
   if (disabledLink) {
     return logo;

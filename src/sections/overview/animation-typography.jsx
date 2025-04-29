@@ -2,7 +2,7 @@
 import React, { useState, useEffect } from 'react';
 
 import { Typography } from '@mui/material';
-import { styled } from '@mui/material/styles';
+import { styled, useTheme } from '@mui/material/styles';
 
 const AnimatedTypography = styled(Typography)`
   @keyframes fadeInDown {
@@ -21,6 +21,8 @@ const AnimatedTypography = styled(Typography)`
 `;
 
 const AnimatedGreeting = ({ displayName }) => {
+  const theme = useTheme();
+  const isDarkMode = theme.palette.mode === 'dark';
   const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
@@ -34,7 +36,12 @@ const AnimatedGreeting = ({ displayName }) => {
   return (
     <AnimatedTypography
       variant="h3"
-      sx={{ fontFamily: 'Tinos', fontWeight: 500, mb: 5, color: '#454F5B' }}
+      sx={{
+        fontFamily: 'Tinos',
+        fontWeight: 500,
+        mb: 5,
+        color: isDarkMode ? '#FFFFFF' : '#454F5B',
+      }}
     >
       {displayName}
     </AnimatedTypography>

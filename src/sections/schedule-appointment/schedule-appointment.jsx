@@ -5,11 +5,14 @@ import enUS from 'date-fns/locale/en-US';
 import { useDispatch, useSelector } from 'react-redux';
 import React, { useMemo, useState, useEffect } from 'react';
 
+import Switch from '@mui/material/Switch';
+import { useTheme } from '@mui/material/styles';
 import SearchIcon from '@mui/icons-material/Search';
 import ResetIcon from '@mui/icons-material/RestartAlt';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import FilterListIcon from '@mui/icons-material/FilterList';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
+import FormControlLabel from '@mui/material/FormControlLabel';
 import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import {
@@ -54,6 +57,7 @@ const ScheduleAppointmentView = () => {
     esUpdateRequired: '', // Filter for ES Update Required By PIT
     statusOfCoverage: '', // Filter for Status of Coverage
     planType: '', // Filter for Plan Type
+    callBackRequired: '', // New filter for call back required status
   });
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedAppointment, setSelectedAppointment] = useState(null);
@@ -63,7 +67,7 @@ const ScheduleAppointmentView = () => {
   const debouncedQuery = useDebounce(query, 500);
 
   const dispatch = useDispatch();
-
+  const theme = useTheme();
   const { appointments, appointmentsByOffice, pagination } = useSelector(
     (state) => state.scheduleAppointmentReducer
   );
@@ -178,6 +182,7 @@ const ScheduleAppointmentView = () => {
       esUpdateRequired: '',
       statusOfCoverage: '',
       planType: '',
+      callBackRequired: '',
     });
     setQuery('');
     setExpandedFilters(false);
@@ -243,11 +248,6 @@ const ScheduleAppointmentView = () => {
         // Extract Status of Coverage from ivDetails
         if (appointment.ivDetails?.statusOfCoverage) {
           statusOfCoverageSet.add(appointment.ivDetails.statusOfCoverage);
-        }
-
-        // Extract Plan Type from ivDetails
-        if (appointment.ivDetails?.planType) {
-          planTypeSet.add(appointment.ivDetails.planType);
         }
 
         // Extract Plan Type from ivDetails
@@ -328,9 +328,9 @@ const ScheduleAppointmentView = () => {
       result = result.filter((appointment) => appointment.ivDetails?.planType === filter.planType);
     }
 
-    // Apply Plan Type filter
-    if (filter.planType && result && result.length > 0) {
-      result = result.filter((appointment) => appointment.ivDetails?.planType === filter.planType);
+    // NEW: Apply Call Back Required filter
+    if (filter.callBackRequired === 'YES' && result && result.length > 0) {
+      result = result.filter((appointment) => appointment.ivDetails?.callBackRequired === true);
     }
 
     // Apply search query filter
@@ -354,7 +354,6 @@ const ScheduleAppointmentView = () => {
     filter.officeId,
     filter.insuranceName,
     filter.appointmentDate,
-    filter.appointmentDate,
     filter.pitRemarks,
     filter.textMessage,
     filter.agentNameForCall,
@@ -362,11 +361,19 @@ const ScheduleAppointmentView = () => {
     filter.esUpdateRequired,
     filter.statusOfCoverage,
     filter.planType,
+    filter.callBackRequired,
     debouncedQuery,
   ]);
 
   const toggleFilters = () => {
     setExpandedFilters(!expandedFilters);
+  };
+
+  const handleCallBackFilterChange = (event) => {
+    setFilter((prev) => ({
+      ...prev,
+      callBackRequired: event.target.checked ? 'YES' : '',
+    }));
   };
 
   return (
@@ -457,6 +464,20 @@ const ScheduleAppointmentView = () => {
               Reset
             </Button>
           </Box>
+
+          {/* IV Team Call Back Required Filter - Moved to same line */}
+          <Box sx={{ display: 'flex', alignItems: 'flex-end' }}>
+            <FormControlLabel
+              control={
+                <Switch
+                  checked={filter.callBackRequired === 'YES'}
+                  onChange={handleCallBackFilterChange}
+                  name="callBackRequired"
+                />
+              }
+              label="PIT Cases"
+            />
+          </Box>
         </Stack>
 
         {/* Advanced Filters Accordion */}
@@ -490,7 +511,7 @@ const ScheduleAppointmentView = () => {
                 </Select>
               </Grid>
 
-              {/* Filter for Plan Type - New addition */}
+              {/* Filter for Plan Type */}
               <Grid item xs={12} md={3}>
                 <Select
                   size="small"
@@ -636,6 +657,7 @@ const ScheduleAppointmentView = () => {
                 <TableCell>Text Status</TableCell>
                 <TableCell>Agent</TableCell>
                 <TableCell>ES Update</TableCell>
+                <TableCell>Call Back Required</TableCell>
               </TableRow>
             </TableHead>
             <TableBody>
@@ -647,23 +669,37 @@ const ScheduleAppointmentView = () => {
                     sx={{
                       cursor: 'pointer',
                       backgroundColor:
-                        appointment.auditDetails && Object.keys(appointment.auditDetails).length > 0
-                          ? '#D3FCD2'
-                          : appointment.pitDetails && Object.keys(appointment.pitDetails).length > 0
-                            ? '#FFF5CC'
-                            : appointment.ivDetails && Object.keys(appointment.ivDetails).length > 0
-                              ? '#B3ECE5'
-                              : 'inherit',
+                        theme.palette.mode === 'dark'
+                          ? appointment.auditDetails &&
+                            Object.keys(appointment.auditDetails).length > 0
+                            ? '#8ae17c'
+                            : appointment.pitDetails &&
+                              Object.keys(appointment.pitDetails).length > 0
+                              ? '#dfba56'
+                              : appointment.ivDetails &&
+                                Object.keys(appointment.ivDetails).length > 0
+                                ? '#4974cb'
+                                : 'inherit'
+                          : appointment.auditDetails &&
+                            Object.keys(appointment.auditDetails).length > 0
+                            ? '#D3FCD2'
+                            : appointment.pitDetails &&
+                              Object.keys(appointment.pitDetails).length > 0
+                              ? '#FFF5CC'
+                              : appointment.ivDetails &&
+                                Object.keys(appointment.ivDetails).length > 0
+                                ? '#B3ECE5'
+                                : 'inherit',
                       '&:hover': {
                         backgroundColor:
                           appointment.auditDetails &&
-                          Object.keys(appointment.auditDetails).length > 0
+                            Object.keys(appointment.auditDetails).length > 0
                             ? '#bedd9a'
                             : appointment.pitDetails &&
-                                Object.keys(appointment.pitDetails).length > 0
+                              Object.keys(appointment.pitDetails).length > 0
                               ? '#FFE6B3'
                               : appointment.ivDetails &&
-                                  Object.keys(appointment.ivDetails).length > 0
+                                Object.keys(appointment.ivDetails).length > 0
                                 ? '#A3D1D5'
                                 : 'rgba(0, 0, 0, 0.04)',
                       },
@@ -680,7 +716,6 @@ const ScheduleAppointmentView = () => {
                     <TableCell>{appointment.insuranceName}</TableCell>
                     <TableCell>{appointment.ivDetails?.statusOfCoverage || '-'}</TableCell>
                     <TableCell>{appointment.ivDetails?.planType || '-'}</TableCell>
-                    <TableCell>{appointment.ivDetails?.planType || '-'}</TableCell>
                     <TableCell>{appointment.pitDetails?.followUpRemarksByPIT || '-'}</TableCell>
                     <TableCell>{appointment.pitDetails?.textMessage || '-'}</TableCell>
                     <TableCell>{appointment.pitDetails?.agentNameForCall || '-'}</TableCell>
@@ -688,6 +723,13 @@ const ScheduleAppointmentView = () => {
                       {appointment.ivDetails?.esUpdateRequiredByPIT === true
                         ? 'Yes'
                         : appointment.ivDetails?.esUpdateRequiredByPIT === false
+                          ? 'No'
+                          : '-'}
+                    </TableCell>
+                    <TableCell>
+                      {appointment.ivDetails?.callBackRequired === true
+                        ? 'Yes'
+                        : appointment.ivDetails?.callBackRequired === false
                           ? 'No'
                           : '-'}
                     </TableCell>
