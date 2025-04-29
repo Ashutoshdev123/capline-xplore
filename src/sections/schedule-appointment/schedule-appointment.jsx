@@ -672,34 +672,34 @@ const ScheduleAppointmentView = () => {
                         theme.palette.mode === 'dark'
                           ? appointment.auditDetails &&
                             Object.keys(appointment.auditDetails).length > 0
-                            ? '#D3FCD2'
+                            ? '#8ae17c'
                             : appointment.pitDetails &&
-                                Object.keys(appointment.pitDetails).length > 0
+                              Object.keys(appointment.pitDetails).length > 0
                               ? '#dfba56'
                               : appointment.ivDetails &&
-                                  Object.keys(appointment.ivDetails).length > 0
+                                Object.keys(appointment.ivDetails).length > 0
                                 ? '#4974cb'
                                 : 'inherit'
                           : appointment.auditDetails &&
-                              Object.keys(appointment.auditDetails).length > 0
+                            Object.keys(appointment.auditDetails).length > 0
                             ? '#D3FCD2'
                             : appointment.pitDetails &&
-                                Object.keys(appointment.pitDetails).length > 0
+                              Object.keys(appointment.pitDetails).length > 0
                               ? '#FFF5CC'
                               : appointment.ivDetails &&
-                                  Object.keys(appointment.ivDetails).length > 0
+                                Object.keys(appointment.ivDetails).length > 0
                                 ? '#B3ECE5'
                                 : 'inherit',
                       '&:hover': {
                         backgroundColor:
                           appointment.auditDetails &&
-                          Object.keys(appointment.auditDetails).length > 0
+                            Object.keys(appointment.auditDetails).length > 0
                             ? '#bedd9a'
                             : appointment.pitDetails &&
-                                Object.keys(appointment.pitDetails).length > 0
+                              Object.keys(appointment.pitDetails).length > 0
                               ? '#FFE6B3'
                               : appointment.ivDetails &&
-                                  Object.keys(appointment.ivDetails).length > 0
+                                Object.keys(appointment.ivDetails).length > 0
                                 ? '#A3D1D5'
                                 : 'rgba(0, 0, 0, 0.04)',
                       },

@@ -36,6 +36,7 @@ import {
 } from '@mui/material';
 
 import './components/style.css'; // Import custom slider styles
+
 import { PATIENT_ACTIONS } from 'src/redux/patient/action';
 import { PIT_GT_ACTIONS } from 'src/redux/pit-guided-tool/action';
 
@@ -49,18 +50,21 @@ const PageContainer = styled(Box)(({ theme }) => ({
   // width: 'calc(100% - 225px)', // Adjusted width to account for sidebar (assuming sidebar is 225px)
   // marginLeft: '225px', // Add margin to align with sidebar width
   padding: theme.spacing(4),
-  backgroundColor: '#F8F9FA',
+  backgroundColor: theme.palette.mode === 'dark' ? '#121212' : '#F8F9FA',
   minHeight: '100vh',
-  backgroundImage:
-    'radial-gradient(circle at 10% 20%, rgba(216, 241, 230, 0.46) 0%, rgba(233, 226, 226, 0.28) 90.2%)',
+  backgroundImage: theme.palette.mode === 'dark'
+    ? 'radial-gradient(circle at 10% 20%, rgba(30, 41, 59, 0.4) 0%, rgba(30, 41, 59, 0.2) 90.2%)'
+    : 'radial-gradient(circle at 10% 20%, rgba(216, 241, 230, 0.46) 0%, rgba(233, 226, 226, 0.28) 90.2%)',
+  color: theme.palette.mode === 'dark' ? theme.palette.text.primary : 'inherit',
+  transition: 'background-color 0.3s ease, background-image 0.3s ease',
 }));
 
 const PageTitle = styled(Typography)(({ theme }) => ({
   marginBottom: theme.spacing(4),
   fontWeight: 600,
-  color: theme.palette.text.primary,
   position: 'relative',
   display: 'inline-block',
+  color: theme => theme.palette.mode === 'dark' ? theme.palette.primary.light : theme.palette.text.primary,
   '&:after': {
     content: '""',
     position: 'absolute',
@@ -110,9 +114,26 @@ const StyledStepper = styled(Stepper)(({ theme }) => ({
   marginBottom: theme.spacing(4),
   padding: theme.spacing(2, 4),
   borderRadius: theme.spacing(2),
-  backgroundColor: 'rgba(255, 255, 255, 0.7)',
+  backgroundColor: theme.palette.mode === 'dark'
+    ? 'rgba(30, 30, 30, 0.7)'
+    : 'rgba(255, 255, 255, 0.7)',
   backdropFilter: 'blur(10px)',
-  boxShadow: '0 4px 12px rgba(0, 0, 0, 0.05)',
+  boxShadow: theme.palette.mode === 'dark'
+    ? '0 4px 12px rgba(0, 0, 0, 0.15)'
+    : '0 4px 12px rgba(0, 0, 0, 0.05)',
+  '& .MuiStepLabel-label': {
+    color: theme.palette.mode === 'dark' ? 'rgba(255, 255, 255, 0.7)' : 'inherit'
+  },
+  '& .MuiStepIcon-root': {
+    color: theme.palette.mode === 'dark' ? 'rgba(255, 255, 255, 0.3)' : 'rgba(0, 0, 0, 0.3)'
+  },
+  '& .MuiStepIcon-root.Mui-active': {
+    color: theme.palette.mode === 'dark' ? theme.palette.primary.light : theme.palette.primary.main
+  },
+  '& .MuiStepIcon-root.Mui-completed': {
+    color: theme.palette.mode === 'dark' ? theme.palette.success.light : theme.palette.success.main
+  },
+  transition: 'background-color 0.3s ease, box-shadow 0.3s ease'
 }));
 
 const StyledStep = styled(Step)(({ theme }) => ({
