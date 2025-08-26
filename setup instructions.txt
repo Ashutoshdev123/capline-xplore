@@ -1,0 +1,3 @@
+add vite to this project run below command
+
+yarn add vite --dev
